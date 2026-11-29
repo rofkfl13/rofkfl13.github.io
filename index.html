@@ -3277,6 +3277,8 @@ Object.keys(IT).forEach(k=>{const it=IT[k];if(it.cat==='hat'&&!it._dyfix){it.dy=
 // 작물이 더 빨리 자라요 (5배)
 CROPS.forEach(c=>{const it=IT[c[0]];if(it&&it.t&&!it._tfix){it.t=Math.round(it.t/5);it._tfix=1}});
 
+{const st=document.createElement('style');st.textContent='#dlg,#modal{z-index:30}#toast{z-index:31}';document.head.appendChild(st)}
+
 const BG=document.createElement('canvas');BG.width=MW*T;BG.height=MH*T;
 function buildBG(){const P=SPAL[season()];const b=BG.getContext('2d');const tufts=(X,Y,h,c,c2)=>{b.fillStyle=c;for(let k=0;k<3;k++){const px=(h>>(k*5))%13,py=(h>>(k*5+3))%12;b.fillRect(X+px,Y+py+1,1,2);b.fillRect(X+px+1,Y+py,1,2)}b.fillStyle=c2;b.fillRect(X+(h>>12)%15,Y+(h>>17)%15,1,1)};
 for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=MAP[y][x],X=x*T,Y=y*T,h=hash(x,y),d=Math.min(x,y,MW-1-x,MH-1-y);
