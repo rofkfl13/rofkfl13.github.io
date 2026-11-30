@@ -1680,22 +1680,22 @@ const TALL={tomato:1,cucumber:1,pepper:1,corn:1,eggplant:1,blueberry:1,melon:1,w
 const wpOf=c=>WP[c]||[30,80,1,1,'보통'];
 const anySeason=c=>Object.values(CSEA).some(a=>a.includes(c));
 const offSeason=(p,t)=>!p.gh&&anySeason(p.c)&&!CSEA[season(t)].includes(p.c);
-const SIMC=new WeakMap();
+const SIMC=new WeakMap();const DYG=24*3600e3;
 function simP(p,now){now=now||nowS();const ck=SIMC.get(p);const sk=Math.floor(now/10000);if(ck&&ck.k===sk)return ck.r;
-const c=p.c,t=IT[c]?IT[c].t:60,[lo,hi,dr,sen]=wpOf(c);let g=+p.g0||0,m=p.m!=null?+p.m:Math.round((lo+hi)/2),n=p.n!=null?+p.n:(p.f?60:0),h=p.h!=null?+p.h:100,qs=+p.qs||0,qt=+p.qt||0,qn=+p.qn||0,dead=!!p.dead;
+const c=p.c,t=IT[c]?IT[c].t:60,[lo,hi,dr,sen]=wpOf(c);let g=+p.g0||0,m=p.m!=null?+p.m:Math.round((lo+hi)/2),n=p.n!=null?+p.n:(p.f?60:0),h=p.h!=null?+p.h:100,qs=+p.qs||0,qt=+p.qt||0,qn=+p.qn||0,dead=!!p.dead;let dyT=+p.dy||((p.h!=null&&+p.h<=0&&!dead)?(+p.t0||now):0);
 let tt=+p.t0||now;const end=Math.min(now,tt+10*864e5);const STEP=300000;
 while(tt<end&&!dead&&g<t*3){const d=Math.min(STEP,end-tt)/60000,ts=tt;const off=offSeason(p,ts);const wd=!p.gh&&p.wa&&ts>=+p.wa;const pe=!p.gh&&p.pa&&ts>=+p.pa;const nt=((new Date(ts+324e5).getUTCHours()+1)%24)<7;const drain=dr*(off?1.4:1)*(p.gh?.8:1)*(nt?.4:1);m=Math.max(0,m-drain*d*DSM);n=Math.max(0,n-.5*d*DSN*(wd?2:1)*(pe?1.5:1));
-const dry=m<lo,wet=m>hi;let rate=dry?.35:wet?.7:1;if(n>25)rate*=1.2;if(p.gh)rate*=1.5;if(wd)rate*=.7;if(TALL[c]&&g>=t&&!p.stk)rate*=.7;if(g>=t*2&&!p.pol)rate*=.75;g=Math.min(t*3,g+rate*d*60);
-let dh=0;if(dry)dh-=.55*sen*(m<lo*.4?1.6:1);else if(wet)dh-=.45*sen;else dh+=.6;if(off)dh-=.25*sen;if(wd)dh-=.15*sen;if(pe)dh-=.3*sen;h=Math.max(0,Math.min(100,h+(dh<0&&nt?dh*.4:dh)*d*DS));if(h<=0)dead=true;
+const dry=m<lo,wet=m>hi;let rate=dry?.35:wet?.7:1;if(n>25)rate*=1.2;if(p.gh)rate*=1.5;if(wd)rate*=.7;if(TALL[c]&&g>=t&&!p.stk)rate*=.7;if(g>=t*2&&!p.pol)rate*=.75;if(dyT)rate=0;g=Math.min(t*3,g+rate*d*60);
+let dh=0;if(dry)dh-=.55*sen*(m<lo*.4?1.6:1);else if(wet)dh-=.45*sen;else dh+=.6;if(off)dh-=.25*sen;if(wd)dh-=.15*sen;if(pe)dh-=.3*sen;if(dyT){h=0;if(ts+d*60000-dyT>=DYG)dead=true}else{h=Math.max(0,Math.min(100,h+(dh<0&&nt?dh*.4:dh)*d*DS));if(h<=0)dyT=ts}
 if(g<t*3){const wst=(+p.ws||0)>0||!!p.w;qs+=((dry||wet||!wst)?0:1)*d;qn+=(n>25?1:0)*d;qt+=d}tt+=Math.min(STEP,end-tt)}
-const st=Math.floor(g/t);const r={pe:!p.gh&&!!p.pa&&now>=+p.pa,stk:!!(TALL[c]&&g>=t&&!p.stk),pol:!!(g>=t*2&&!p.pol),wd:!p.gh&&!!p.wa&&now>=+p.wa,g,m,n,h,qs,qt,qn,dead,ratio:qt>0?qs/qt:0,fr:qt>0?qn/qt:0,watered:(+p.ws||0)>0||!!p.w,lo,hi,ripe:g>=t*3};SIMC.set(p,{k:sk,r});return r}
+const st=Math.floor(g/t);const r={dy:dead?0:dyT,dying:!!dyT&&!dead,pe:!p.gh&&!!p.pa&&now>=+p.pa,stk:!!(TALL[c]&&g>=t&&!p.stk),pol:!!(g>=t*2&&!p.pol),wd:!p.gh&&!!p.wa&&now>=+p.wa,g,m,n,h,qs,qt,qn,dead,ratio:qt>0?qs/qt:0,fr:qt>0?qn/qt:0,watered:(+p.ws||0)>0||!!p.w,lo,hi,ripe:g>=t*3};SIMC.set(p,{k:sk,r});return r}
 function plotG(p){return simP(p).g}
 function wateredX(p){const s=simP(p);return s.m>=s.lo}
 function qualOf(s,p){if(!s.watered||s.ratio<.45)return 0;if(s.ratio>=.6&&s.fr>=.6){const hid=p&&(p.gf||Object.keys(p.wb||{}).length>=2);return hid&&s.ratio>=.75?3:2}return 1}
 const QN=['보통','동별','은별','금별'],QSF=['','_b','_s','_g'];
 // 물 · 비료
 const CANW=[30,45,65];
-function plotAct(key,kind){const path='island/plots/'+key;once('p'+key,async()=>{let res=null;const r=await NET.tx(path,cur=>{if(!cur||!IT[cur.c])return undefined;const s=simP(cur,nowS());if(s.dead||s.ripe)return undefined;const o={c:cur.c,g0:s.g,t0:nowS(),m:s.m,n:s.n,h:s.h,qs:s.qs,qt:s.qt,qn:s.qn,wb:Object.assign({},cur.wb||{}),f:!!cur.f,gf:!!cur.gf,gh:cur.gh?1:0,ws:cur.ws||0,w:true,rd:cur.rd||false,wa:cur.wa||(cur.gh?0:nowS()+(6+Math.random()*6)*3600e3),pa:cur.pa||(cur.gh?0:nowS()+(10+Math.random()*10)*3600e3),stk:cur.stk||0,pol:cur.pol||0,big:cur.big||0};
+function plotAct(key,kind){const path='island/plots/'+key;once('p'+key,async()=>{let res=null;const r=await NET.tx(path,cur=>{if(!cur||!IT[cur.c])return undefined;const s=simP(cur,nowS());if(s.dead||s.ripe)return undefined;const o={c:cur.c,g0:s.g,t0:nowS(),m:s.m,n:s.n,h:s.h,qs:s.qs,qt:s.qt,qn:s.qn,wb:Object.assign({},cur.wb||{}),f:!!cur.f,gf:!!cur.gf,gh:cur.gh?1:0,ws:cur.ws||0,w:true,rd:cur.rd||false,wa:cur.wa||(cur.gh?0:nowS()+(6+Math.random()*6)*3600e3),pa:cur.pa||(cur.gh?0:nowS()+(10+Math.random()*10)*3600e3),stk:cur.stk||0,pol:cur.pol||0,big:cur.big||0,dy:s.dy||0};
 if(kind==='water'){o.wb[ME]=1;o.m=s.m>=s.hi-2?s.m:Math.min(s.hi-2,s.m+CANW[S.tools.can||0]);o.ws=(o.ws|(1<<Math.min(2,Math.floor(s.g/IT[cur.c].t))))}
 if(kind==='fert'){if(!cnt('fert'))return undefined;o.n=Math.min(100,s.n+60);o.f=true}
 if(kind==='gfert'){if(!cnt('gfert'))return undefined;o.n=100;o.gf=true;o.h=Math.min(100,s.h+30)}
@@ -2510,6 +2510,29 @@ if(S.scene!=='m_carni')return;for(const k in FIXS.m_carni){const[x,y]=k.split(',
 L.push([9e9,()=>{for(let i=0;i<6;i++){const bx=(hash(i,9)%(12*T))+T+Math.sin(t*1.3+i)*14,by=(hash(i,4)%(4*T))+4*T+Math.cos(t*1.7+i)*8;if(Math.floor(t*8+i)%2){R('#ffffff',bx-2,by,2,1);R('#ffffff',bx+1,by,2,1)}R('#3a3a3a',bx,by,1,2)}}])}}
 {const _esP=enterScene;enterScene=function(nm){_esP(nm);if(nm==='m_carni'){const M=S.museum||{};toast(`식충식물관 · 전시 ${CARNI.filter(v=>M[v[0]]).length}/${CARNI.length}`)}}}
 TIPS.push('식충식물 씨앗은 화석·조개를 캐거나 잡초를 뽑다가 가끔 나와요. 랜덤 씨앗에서도 가끔 자라요! 키우면 주변에 곤충이 모이고, 박물관 식충식물관에 기증할 수 있어요.');
+// ===== 마다가스카르 벌레잡이통풀 (씨앗 따로) =====
+(function(){const f=(c,G)=>{c('#3a8a3a',2,1,2,11);c(G,0,5,4,2);c(G,1,9,3,2);c('#e8a040',6,4,7,10);c('#d07a20',7,8,5,6);c('#ffd060',5,3,9,2);c('#c05a1a',6,2,7,1);c('#8a3a1a',7,6,5,2);c('#fff0b0',8,11,1,2);c('#ffd060',12,1,2,2)};
+ CARNI.push(['madnep','마다가스카르 벌레잡이통풀',3500,4,60,f]);def('madnep','마다가스카르 벌레잡이통풀',3500,mkC(14,16,c=>f(c,'#5ab84a')),'carni',{r:4,where:'텃밭 (마다가스카르 씨앗)',carni:1});IT.madnep.t=Math.round(60*3600*1.2/3);WP.madnep=[55,95,1.3,1.1,'따뜻하고 축축한 걸 좋아해요 · 곤충을 불러요'];
+ def('seed_mad','마다가스카르 식충식물 씨앗',900,mkC(12,12,c=>{c('#7a5a3a',1,3,10,8);c('#a07a50',2,4,8,6);c('#e8a040',4,5,4,3);c('#ffd060',5,4,2,1);c('#5ab84a',4,8,4,1)}),'seed',{desc:'마다가스카르에서 온 귀한 씨앗! 주황빛 벌레잡이통풀이 자라요'});
+ const d=DEX.find(v=>v[0]==='carni');if(d&&!d[2].includes('madnep'))d[2].push('madnep');DEXN=DEX.reduce((a,v)=>a+v[2].length,0);{const a=ACH.find(v=>v[0]==='dex');if(a)a[3]=[20,60,120,DEXN]}})();
+{const _pl=plant;plant=function(tx,ty,sid){if(sid!=='seed_mad')return _pl(tx,ty,sid);if(!cnt(sid))return;const key=tx+','+ty;
+ once('p'+key,async()=>{const r=await NET.tx('island/plots/'+key,cur=>cur?undefined:{c:'madnep',g0:0,t0:nowS(),w:false,f:false,rd:true,wa:nowS()+(6+Math.random()*6)*3600e3,pa:nowS()+9e9});if(!r.committed){toast('이미 무언가 심겨 있어요');return}remItem(sid);beep(600,.05);save(true);toast('마다가스카르 씨앗을 심었다! 🌴')})}}
+{const _ghp=ghPlant;ghPlant=function(i,sid){if(sid!=='seed_mad')return _ghp(i,sid);if(!cnt(sid))return;once('pg'+i,async()=>{const r=await NET.tx('island/plots/g'+i,cur=>cur?undefined:{c:'madnep',g0:0,t0:nowS(),w:false,f:false,gh:1});if(r.committed){remItem(sid);save(true);beep(600,.05);toast('마다가스카르 씨앗을 심었다!')}})}}
+{const _ctM=catchThing;catchThing=function(id,verb,n=1){const ok=_ctM(id,verb,n);try{const it=IT[id];if(ok&&it&&(it.cat==='fossil'||it.cat==='beach')&&Math.random()<.015&&addItem('seed_mad')){setTimeout(()=>{beep(1200,.08);toast('흙 속에서 마다가스카르 식충식물 씨앗을 찾았어요! 🌴')},900);save(true)}}catch(e){}return ok}}
+{const _mhM=mHook;mHook=function(c,n=1){_mhM(c,n);if(c==='weed'&&Math.random()<.012&&addItem('seed_mad')){setTimeout(()=>{beep(1200,.08);toast('풀 사이에서 마다가스카르 식충식물 씨앗을 찾았어요! 🌴')},900);save(true)}}}
+// ===== 시든 식물 치우기 (서버가 늦게 와도 확실하게) =====
+clearDead=function(key){const path='island/plots/'+key;once('p'+key,async()=>{const p=S.plots[key];if(!p||!simP(p).dead)return;try{await NET.tx(path,cur=>cur==null?null:(simP(cur,nowS()).dead?null:undefined))}catch(e){}
+ const q=S.plots[key];if(q&&simP(q).dead){try{await NET.remove(path)}catch(e){}}delete S.plots[key];beep(300,.06);toast('시든 식물을 치웠어요. 다시 심을 수 있어요')})};
+// ===== 시들기 직전: 황금 비료 한 번의 기회 (24시간) =====
+function reviveK(key){const path='island/plots/'+key;if(!cnt('gfert')){toast('황금 비료가 있어야 살릴 수 있어요');return}
+ once('p'+key,async()=>{let ok=false;const r=await NET.tx(path,cur=>{if(!cur||!IT[cur.c])return undefined;const s=simP(cur,nowS());if(!s.dying)return undefined;ok=true;return Object.assign({},cur,{dead:false,dy:0,g0:s.g,t0:nowS(),m:Math.round((s.lo+s.hi)/2),n:100,h:60,qs:s.qs,qt:s.qt,qn:s.qn,gf:true})});
+  if(r.committed&&ok){remItem('gfert');beep(1100,.1);save(true);toast('✨ 황금 비료로 살렸어요! 다시 잘 자라요')}else toast('살리지 못했어요. 다시 해 볼까요?')})}
+function dyLeft(p){const s=simP(p);return Math.max(1,Math.ceil((s.dy+DYG-nowS())/3600e3))}
+{const _pl=plotLook;plotLook=function(key){const p=S.plots[key];if(p&&IT[p.c]&&simP(p).dying){const hl=dyLeft(p);return cnt('gfert')?{l:`🥀 곧 시들어요! ✨ 황금 비료로 살리기 (${hl}시간 남음)`,fn:()=>reviveK(key)}:{l:`🥀 곧 시들어요! 황금 비료가 필요해요 (${hl}시간 남음)`,fn:()=>toast('황금 비료를 주면 살아나요. 못 주면 시든 식물이 돼요')}}return _pl(key)}}
+{const _df=doFert;doFert=function(kind){const{tx,ty}=front();let k=null;if(S.scene==='gh'){const i=ghAt(tx,ty);if(i>=0)k='g'+i}else if((S.scene||'out')==='out')k=tx+','+ty;
+ if(k&&S.plots[k]&&IT[S.plots[k].c]&&simP(S.plots[k]).dying){if(kind==='gfert')reviveK(k);else toast('🥀 곧 시들어요! 일반 비료로는 안 돼요. 황금 비료(G)가 필요해요');return}return _df(kind)}}
+{const _pi=plantIcons;plantIcons=function(s){return s&&s.dying?'🆘':_pi(s)}}
+{const _pm=plantMsg;plantMsg=function(p){const s=simP(p);if(s.dying)return[`🆘 곧 시들어요! 황금 비료로 살려요 (${dyLeft(p)}시간)`,'#d0402a'];return _pm(p)}}
 
 // ===== pcm.js : 동쪽 섬 이웃 · 캠핑장 · 주간 곤충 대회 =====
 // --- 새 이웃 ---
@@ -2677,11 +2700,11 @@ const go=()=>{closeModal();if(BT){BT.paused=false;BT.last=bnow()}};$('bpc').oncl
 const BIN={jy:0,jPrev:false,up:false};
 (function(){const J=document.getElementById('joy');if(!J)return;const f=e=>{const r=J.getBoundingClientRect();BIN.jy=(e.clientY-(r.top+r.height/2))/40};J.addEventListener('pointerdown',f);J.addEventListener('pointermove',f);['pointerup','pointercancel','lostpointercapture'].forEach(t=>J.addEventListener(t,()=>{BIN.jy=0}))})();
 window.addEventListener('keydown',e=>{if(!BT||mOpen||dlg)return;const tg=e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;const c=e.code;
-if(c==='ArrowUp'||c==='KeyW'){BIN.up=true;return}if(c==='Space'||c==='KeyZ'){BT.hold=true;return}if(c==='KeyX'||c==='KeyQ'){e.preventDefault();e.stopImmediatePropagation();btSkill(0);return}
+if(c==='ArrowUp'||c==='KeyW'){BIN.up=true;return}if(c==='Space'){e.preventDefault();BT.hold=true;return}if(c==='KeyR'){e.preventDefault();e.stopImmediatePropagation();btSkill(0);return}if(c==='KeyT'){e.preventDefault();e.stopImmediatePropagation();btSkill(1);return}if(c==='Digit4'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)fEat();return}
 if(c==='Digit1'||c==='Digit2'||c==='Digit3'){e.preventDefault();e.stopImmediatePropagation();btUse(+c.slice(5)-1);return}
-if(c==='Escape'){e.preventDefault();e.stopImmediatePropagation();btPause();return}
-if(['KeyI','KeyK','KeyN','KeyM','KeyP','Enter','KeyE','KeyF','KeyG','KeyR','KeyB'].includes(c)){e.preventDefault();e.stopImmediatePropagation()}},true);
-window.addEventListener('keyup',e=>{if(e.code==='ArrowUp'||e.code==='KeyW')BIN.up=false;if((e.code==='Space'||e.code==='KeyZ')&&BT)BT.hold=false},true);
+if(c==='KeyE'){e.preventDefault();e.stopImmediatePropagation();btSkill(1);return}if(c==='Escape'){e.preventDefault();e.stopImmediatePropagation();btPause();return}
+if(['KeyI','KeyK','KeyN','KeyM','KeyP','Enter','KeyE','KeyF','KeyG','KeyB','KeyZ','KeyX','KeyQ','KeyC','KeyJ','KeyL','KeyV','KeyH','KeyU','KeyO','KeyY','Tab','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0'].includes(c)){e.preventDefault();e.stopImmediatePropagation()}},true);
+window.addEventListener('keyup',e=>{if(e.code==='ArrowUp'||e.code==='KeyW')BIN.up=false;if(e.code==='Space'&&BT)BT.hold=false},true);
 {const _act=act;act=function(){if(BT&&!dlg&&!mOpen){btAttack();return}_act()}}
 (function(){const b=$('bA');if(!b)return;b.onclick=()=>{if(BT)return;act()};b.addEventListener('pointerdown',e=>{if(BT&&!dlg&&!mOpen){e.preventDefault();BT.hold=true;btAttack()}});['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>{if(BT)BT.hold=false}))})();
 // ---------- 전투 행동 ----------
@@ -2696,7 +2719,7 @@ function btDmgMob(m,base,kb,opt={}){const dx=bst().dex[m.type]||0,dexB=dx>=100?1
 m.hp-=d;m.hurt=bnow()+.18;if(!m.boss){m.vx=kb*90;m.vy=m.ground?-80:m.vy}if(opt.slow)m.slow=bnow()+3;btNum(m.x+m.w/2,m.y-4-(BT.nums.length%3)*7,String(d),crit?'#ff4a5a':'#ffb02a',crit);
 BT.combo++;BT.comboT=bnow()+2.5;if(m.hp<=0)btKill(m)}
 function btKill(m){const L=BT.L,b=bst(),dm=L.danger?2:1;btXp(Math.round((2+BT.f*.4)*(m.boss?20:m.mid?6:1)*dm));b.dex[m.type]=(b.dex[m.type]||0)+1;b.kills++;btMission('kill',1);
-const jc=Math.round((3+BT.f*.6)*dm*(m.boss?25:m.mid?10:1));for(let i=0;i<Math.min(6,1+Math.floor(jc/8));i++)L.drops.push({x:m.x+m.w/2,y:m.y,vx:(Math.random()-.5)*120,vy:-120-Math.random()*80,k:'jc',v:Math.ceil(jc/Math.min(6,1+Math.floor(jc/8))),t:0});
+const jc=Math.round((3+BT.f*.6)*dm*(m.boss?25:m.mid?10:1)*.5);for(let i=0;i<Math.min(6,1+Math.floor(jc/8));i++)L.drops.push({x:m.x+m.w/2,y:m.y,vx:(Math.random()-.5)*120,vy:-120-Math.random()*80,k:'jc',v:Math.ceil(jc/Math.min(6,1+Math.floor(jc/8))),t:0});
 if(Math.random()<(m.boss?1:m.mid?1:.3))L.drops.push({x:m.x+m.w/2,y:m.y,vx:(Math.random()-.5)*80,vy:-150,k:'jd',v:m.boss?5+L.z*2:m.mid?3:1,t:0});
 btBurst(m.x+m.w/2,m.y+m.h/2,m.col);if(b.dex[m.type]===30)setTimeout(()=>toast(`도감: ${MT[m.type]?MT[m.type][0]:m.n} 30마리! 데미지 +5%`),300);
 if(m.boss||m.mid){btMission('boss',1);const z=L.z,key=(m.boss?'b':'m')+z;const first=!b.boss[key];b.boss[key]=(b.boss[key]||0)+1;
@@ -2705,7 +2728,7 @@ if(m.boss&&first){BT.run.items.push('btro'+z,'h_bz'+z);btBanner('첫 처치! 트
 }
 sfx(m.boss?300:660,.06)}
 function btBurst(x,y,c){for(let i=0;i<10;i++){const a=Math.random()*6.28,s=40+Math.random()*80;BT.L.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,t:0,life:.5,c})}}
-function btOpenChest(c){c.open=true;const R=Math.random(),run=BT.run;const jc=Math.round((40+BT.f*4)*(c.big?2:1));run.jc+=jc;btNum(c.x,c.y-24,'+'+jc,'#ff9ac0',true);run.jd+=c.big?4:2;
+function btOpenChest(c){c.open=true;const R=Math.random(),run=BT.run;const jc=Math.round((40+BT.f*4)*(c.big?2:1)*.7);run.jc+=jc;btNum(c.x,c.y-24,'+'+jc,'#ff9ac0',true);run.jd+=c.big?4:2;
 const roll=Math.random();let it=null;if(roll<.3)it='glowfl';else if(roll<.45)it='clamp';else if(roll<.6)it='scush';else if(roll<.8){bst().inv.potion++;btNum(c.x,c.y-36,'물약 +1','#7ae08a')}
 if(it){run.items.push(it);btNum(c.x,c.y-36,IT[it].n+'!','#ffe86a')}btBurst(c.x,c.y-8,'#ffd84a');sfx(990,.08)}
 function btSkill(){if(!BT||BT.paused||BT.dead)return;const s=mySkill();if(!s){toast('동굴 입구 → 스킬에서 스킬을 찍어요');return}const n=bnow(),p=BT.p;if(n<p.skT)return;p.skT=n+s[3];const st=stats(),cx=p.x+p.w/2,cy=p.y+8;BT.skFx={k:s[0],t:n};
@@ -2788,7 +2811,7 @@ function btBossAI(m,dt,n,dx,dy){const L=BT.L,hpR=m.hp/m.mx;const fast=hpR<.5?.7:
 if(m.tele&&n>m.tele){m.tele=0;const k=m.next;if(k==='jump'){m.vy=-340;m.vx=Math.max(-170,Math.min(170,dx/1.1));m.landFx=1}else if(k==='charge'){m.dir=Math.sign(dx)||1;m.chg=n+.9}else if(k==='summon'){if(L.mobs.filter(q=>q.hp>0).length<6)for(let i=0;i<2;i++){const tp=ZMOB[L.z][Math.floor(Math.random()*3)],R=Math.random;const base=MT[tp];const hp=Math.round(18*base[3]*(1+(BT.f-1)*.16));L.mobs.push({type:tp,n:base[0],spr:base[1],col:base[2],beh:base[4]==='float'?'float':base[4],x:m.x+m.w/2+(i?20:-30),y:m.y,vx:0,vy:-150,w:14,h:12,s:1,hp,mx:hp,atk:Math.round(5+BT.f*.9),dir:i?1:-1,t:R()*2,hurt:0,slow:0,ground:false,cd:2,ph:0})}}
 else{for(let i=-2;i<=2;i++)L.shots.push({x:m.x+m.w/2,y:m.y+10,vx:(Math.sign(dx)||1)*130,vy:i*45,r:5,dmg:m.atk,from:'m',col:ZTH[L.z].ac[0],life:2.2})}}
 if(m.ground&&!m.tele&&!(m.chg>n)&&(m.cd-=0)<=0){m.cd=(2.4+Math.random())*fast;const pats=L.z===2||L.z>=4?['jump','shoot','summon','charge']:['jump','charge','summon','shoot'];m.next=pats[Math.floor(Math.random()*pats.length)];m.tele=n+.45}}
-function btNext(){const L=BT.L,b=bst(),f=BT.f,fk=BT.inf?f-CMAX:f;if(L.kind!=='treasure'){BT.run.jc+=Math.round((10+f*2)*(L.danger?2:1));btMission('floor',1);if(!BT.hitFloor)btMission('nohit',1);
+function btNext(){const L=BT.L,b=bst(),f=BT.f,fk=BT.inf?f-CMAX:f;if(L.kind!=='treasure'){BT.run.jc+=Math.round((10+f*2)*(L.danger?2:1)*.7);btMission('floor',1);if(!BT.hitFloor)btMission('nohit',1);
 if(!BT.inf){if(f>b.max)b.max=f;if(f%10===0&&f<CMAX&&!b.cp.includes(f+1)){b.cp.push(f+1);b.cp.sort((a,c)=>a-c);toast(`${f+1}층부터 시작할 수 있게 됐어요!`)}}else if(fk>b.inf)b.inf=fk;
 const st=stats();BT.hp=Math.min(st.hp,BT.hp+Math.round(st.hp*.15))}BT.hitFloor=false;save(true);
 if(!BT.inf&&f>=CMAX&&L.kind!=='treasure'){btEnd(false);setTimeout(()=>toast(CMAX+'층 정복! 이제 무한의 탑이 열렸어요'),400);return}
@@ -3118,7 +3141,7 @@ else if(k==='chain'){let pts=[[cx+p.dir*6,cy]],hit=[],cur=near(170,1)[0],mul=1.4
 sfx(440,.08)};
 btSkBtn=function(){if(!BT)return;const ss=mySkills(),p=BT.p;p.skT2=p.skT2||{};['btsk','btsk2'].forEach((id,i)=>{const e=$(id);if(!e)return;const s=ss[i];if(!s){e.style.display=i?'none':'';if(!i){e.innerHTML='스킬<br><span style="font-size:9px">없음</span>';e.style.opacity=.6}return}e.style.display='';const left=Math.max(0,(p.skT2[s[0]]||0)-bnow());e.style.opacity=left>0?.55:1;const h=`<span style="font-size:15px">${SKIC[s[0]]||''}</span><br>${left>0?Math.ceil(left)+'초':s[1].slice(0,4)}`;if(e.innerHTML!==h)e.innerHTML=h})};
 {const _mu=btMountUI;btMountUI=function(){_mu();const ui=$('btui');if(ui&&!$('btsk2')){ui.insertAdjacentHTML('beforeend','<button id="btsk2" style="position:absolute;right:8px;bottom:72px;pointer-events:auto;width:58px;height:58px;border-radius:50%;border:3px solid #e8c8a8;background:#fff6e8;font-weight:800;font-size:11px;color:#8a5a3a;padding:0;line-height:1.15;overflow:hidden;display:none"></button>');$('btsk2').addEventListener('pointerdown',e=>{e.preventDefault();btSkill(1)})}const b1=$('btsk');if(b1){const nb=b1.cloneNode(true);b1.replaceWith(nb);nb.addEventListener('pointerdown',e=>{e.preventDefault();btSkill(0)})}}}
-window.addEventListener('keydown',e=>{if(!BT||mOpen||dlg)return;if(e.code==='KeyC'){e.preventDefault();e.stopImmediatePropagation();btSkill(1)}},true);
+window.addEventListener('keydown',e=>{if(!BT||mOpen||dlg)return;},true);
 // ---------- 기본 공격: 콤보 · 넓은 범위 · 마법 구슬 크게 ----------
 btAttack=function(){if(!BT||BT.paused||BT.dead)return;const p=BT.p,n=bnow();if(n<p.atkT)return;const st=stats();p.atkT=n+(st.ranged?.42:.36);p.swing=n;
 p.cmbN=n-(p.cmbT||0)<.85?(p.cmbN||0)+1:1;p.cmbT=n;const fin=p.cmbN>=3;if(fin){p.cmbN=0;btNum(p.x+5,p.y-14,'콤보!','#ffe86a',true)}const mul=fin?1.7:1;
@@ -3129,7 +3152,7 @@ const ham=bst().eq.w==='hammer',rg=ham?22:34,ry=ham?14:18;btHitArea(p.x+p.w/2+p.
 // ---------- 몬스터: 엘리트 · 분열 · 순간이동 · 침 뱉기 ----------
 const SPLIT={gslime:1,rslime:1,fslime:1},SPIT={sslime:1,islime:1,lslime:1},TELE={vgem:1};
 {const _gf=genFloor;genFloor=function(f,kind){const L=_gf(f,kind);if(kind==='norm'||kind==='mid')L.mobs.forEach(m=>{if(!m.boss&&!m.mid&&f>=3&&Math.random()<.08){m.elite=1;m.hp=m.mx=Math.round(m.hp*2.5);m.atk=Math.round(m.atk*1.3);m.n='엘리트 '+m.n;m.s=1.25;m.w=17;m.h=15}});return L}}
-{const _bk=btKill;btKill=function(m){_bk(m);if(!BT)return;const L=BT.L;if(m.elite){BT.run.jc+=Math.round((3+BT.f*.6)*4);BT.run.jd+=2;btNum(m.x+m.w/2,m.y-16,'엘리트 보상!','#ffe86a',true)}
+{const _bk=btKill;btKill=function(m){_bk(m);if(!BT)return;const L=BT.L;if(m.elite){BT.run.jc+=Math.round((3+BT.f*.6)*2);BT.run.jd+=2;btNum(m.x+m.w/2,m.y-16,'엘리트 보상!','#ffe86a',true)}
 if(SPLIT[m.type]&&!m.mini&&!m.boss&&!m.mid&&!BT.guest){for(let j=0;j<2;j++){const hp=Math.max(3,Math.round(m.mx*.3));L.mobs.push(Object.assign({},m,{x:m.x+(j?8:-4),y:m.y-4,vy:-160,vx:0,kb:(j?1:-1)*80,hp,mx:hp,w:10,h:9,s:.7,mini:1,elite:0,n:'꼬마 '+MT[m.type][0],ground:false,t:Math.random()}))}btNum(m.x+m.w/2,m.y-10,'분열!','#bff4ff')}}}
 {const _up=btUpdate;btUpdate=function(dt){if(BT&&BT.paused&&!mOpen&&!BT.dead){BT.paused=false;BT.hp=Math.min(BT.hp,stats().hp);btQsDraw()}if(BT&&BT.stop>bnow())return;_up(dt);if(!BT||BT.paused||((mOpen||dlg)&&!BT.live))return;const n=bnow(),L=BT.L,p=BT.p,px=p.x+p.w/2,py=p.y+p.h/2;
 L.fx.forEach(f=>{if(f.st){f.vx*=.9;f.vy*=.9}});
@@ -4051,6 +4074,17 @@ const GEMS={
  blizz:['눈보라','🌨','ma ar ic','v',9,.5,'한 곳에 3초 동안 계속 피해'],
  blade:['회전 칼날','🌟','ma ar','s',9,.4,'4초 동안 칼이 내 주위를 돌아요'],
  iwall:['얼음 벽','🧱','ma ic','f',10,.3,'앞에 벽을 세워 총알을 막아요'],
+ split:['분열 화살','🏹','pr','l',4,.8,'화살 5발을 부채꼴로',0,1],
+ rapid:['연사','🎯','pr','l',5,.6,'앞으로 빠르게 5발 연속',0,1],
+ pshot:['관통 화살','➵','pr','l',5,2.6,'한 줄로 쭉 뚫는 강한 한 발',0,1],
+ farrow:['불화살','🔥','pr fi','l',4,1.6,'맞으면 화상 + 작게 펑',0,1],
+ iarrow:['얼음 화살','❄','pr ic','l',4,1.5,'맞으면 깨지면서 주변이 느려져요',0,1],
+ larrow:['번개 화살','⚡','pr bo','l',4,1.5,'맞으면 옆 2마리로 번개가 튀어요',0,1],
+ arain:['화살 비','🌧','pr ar','v',8,.7,'앞쪽 하늘에서 화살이 쏟아져요',1,1],
+ earrow:['폭발 화살','💣','pr ar fi','l',9,3.2,'박히고 1초 뒤 크게 폭발',1,1],
+ fwhirl:['불꽃 회오리','🌀','me ar fi','s',6,1.5,'불을 두르고 빙글 돌며 양옆을 베요 (화상)'],
+ islam:['얼음 내려찍기','🧊','me ar ic','f',7,1.8,'땅을 내려찍어 앞쪽을 얼려요 (느려짐)'],
+ bdash:['번개 돌진','⚡','me mv bo','l',6,1.6,'번개처럼 달려가며 베요 (감전)'],
  meteor:['유성 낙하','🌠','ma ar fi','v',10,4,'큰 유성이 떨어져요',1],
  zero:['절대 영도','🥶','ma ar ic','s',14,1.5,'주변 몬스터를 2초 얼려요',1],
  thammer:['천둥 망치','🔨','me ar bo','f',7,2.6,'내려치면 번개가 터져요',1],
@@ -4116,12 +4150,15 @@ function gCast(c,mul){const p=BT.p,L=BT.L,dir=p.dir,cx=p.x+p.w/2,cy=p.y+p.h/2,A=
  const tgt=(r)=>{const m=gNear(cx+dir*r*.5,cy,r,1)[0];return m?m.x+m.w/2:cx+dir*80};const id=c.id;
  if(id==='bash'||id==='fslash'||id==='islash'||id==='bpunch'){const w=(id==='bpunch'?30:38)*A,h=24*A;gBox(fr(w),cy-h/2,w,h,D,c,{},col);GX.fx.push({k:'slash',x:cx+dir*w*.5,y:cy,r:w*.6,dir,c:col,t:0,life:.25})}
  else if(id==='stab'){for(let i=0;i<3;i++)setTimeout(()=>{if(!BT)return;const q=BT.p,x=q.x+q.w/2,y=q.y+q.h/2,w=42*A;gBox(q.dir>0?x+4:x-4-w,y-7*A,w,14*A,D,c,{},col)},i*120)}
- else if(id==='whirl'){const r=46*A;gRing(cx,cy,r,D,c,{},col);GX.fx.push({k:'spin',x:cx,y:cy,r,c:col,t:0,life:.4})}
- else if(id==='slam'||id==='quake'){const w=70*A,h=20*A;gBox(fr(w),L.gy-h,w,h+4,D,c,{stun:id==='slam'?.5:0},null);GX.fx.push({k:'wave',x:fr(w),y:L.gy,w,h,c:'#e8c890',t:0,life:.45});BT.shake=n+.2;
+ else if(id==='whirl'||id==='fwhirl'){const r=46*A;gRing(cx,cy,r,D,c,{},col);GX.fx.push({k:'spin',x:cx,y:cy,r,c:col,t:0,life:.4})}
+ else if(id==='slam'||id==='quake'||id==='islam'){const w=70*A,h=20*A;gBox(fr(w),L.gy-h,w,h+4,D,c,{stun:id==='slam'?.5:0},null);GX.fx.push({k:'wave',x:fr(w),y:L.gy,w,h,c:id==='islam'?'#9adfff':'#e8c890',t:0,life:.45});BT.shake=n+.2;
   if(id==='quake')setTimeout(()=>{if(!BT)return;const w2=95*A,x2=dir>0?cx+4:cx-4-w2;gBox(x2,L.gy-h*1.4,w2,h*1.4+4,D*1.3,c,{},null);GX.fx.push({k:'wave',x:x2,y:L.gy,w:w2,h:h*1.4,c:'#c8a070',t:0,life:.5});BT.shake=bnow()+.25},900)}
- else if(id==='dash'){const x0=cx;p.dash=n+.3*c.spd;p.inv=Math.max(p.inv,.5);p.vx=dir*380*c.spd;for(let j=0;j<5;j++)setTimeout(()=>{if(BT)BT.L.fx.push({k:'after',x:BT.p.x,y:BT.p.y,dir:BT.p.dir,t:0,life:.3})},j*50);
+ else if(id==='dash'||id==='bdash'){const x0=cx;p.dash=n+.3*c.spd;p.inv=Math.max(p.inv,.5);p.vx=dir*380*c.spd;for(let j=0;j<5;j++)setTimeout(()=>{if(BT)BT.L.fx.push({k:'after',x:BT.p.x,y:BT.p.y,dir:BT.p.dir,t:0,life:.3})},j*50);
   setTimeout(()=>{if(!BT)return;const x1=BT.p.x+BT.p.w/2,a=Math.min(x0,x1),w=Math.abs(x1-x0)+16;gBox(a-8,BT.p.y-4,w,BT.p.h+8,D,c,{},col)},330)}
  else if(id==='arrow'||id==='fball'||id==='ispear'){const cnt=1+c.N;for(let i=0;i<cnt;i++){const a=(i-(cnt-1)/2)*.18;gShot({x:cx+dir*8,y:cy-2,vx:Math.cos(a)*dir*(id==='arrow'?330:260)*c.spd,vy:Math.sin(a)*260,d:D,c,col,kind:id,pierce:id==='ispear'||c.pierce,boom:id==='fball'?30*A:0,r:id==='fball'?6:4})}}
+ else if(['split','pshot','farrow','iarrow','larrow','earrow'].includes(id)){const base=id==='split'?5:1,cnt=base+c.N,sp=id==='split'?.13:.16;for(let i=0;i<cnt;i++){const a=(i-(cnt-1)/2)*sp;gShot({x:cx+dir*8,y:cy-2,vx:Math.cos(a)*dir*(id==='pshot'?430:340)*c.spd,vy:Math.sin(a)*300,d:D,c,col:id==='farrow'?'#ff8a3a':id==='iarrow'?'#9adfff':id==='larrow'?'#ffe84a':id==='earrow'?'#ff5a3a':'#e8d8b0',kind:'arrow',pierce:id==='pshot'||c.pierce,boom:id==='farrow'?18*A:id==='iarrow'?26*A:0,lch:id==='larrow'?2:0,stick:id==='earrow'?55*A:0,life:1.1,r:id==='pshot'?5:4})}}
+ else if(id==='rapid'){const cnt=5+c.N;for(let i=0;i<cnt;i++)setTimeout(()=>{if(!BT||BT.dead)return;const q=BT.p,x=q.x+q.w/2,y=q.y+q.h/2;gShot({x:x+q.dir*8,y:y-2+(Math.random()-.5)*4,vx:q.dir*380*c.spd,vy:0,d:D,c,col:'#e8d8b0',kind:'arrow',pierce:c.pierce,life:1,r:4})},i*90)}
+ else if(id==='arain'){const cnt=10+c.N*2,bx=cx+dir*95;for(let i=0;i<cnt;i++)setTimeout(()=>{if(!BT)return;const x=bx+(Math.random()-.5)*150*A;gShot({x:x-20,y:(BT.cam?BT.cam.y:0)-10,vx:40,vy:460*c.spd,d:D,c,col:'#e8d8b0',kind:'rain',life:1.5,r:4,boom:12*A})},i*70)}
  else if(id==='wind'){const cnt=1+c.N;for(let i=0;i<cnt;i++){const a=(i-(cnt-1)/2)*.16;gShot({x:cx+dir*8,y:cy-2,vx:Math.cos(a)*dir*300*c.spd,vy:Math.sin(a)*260,d:D,c,col:'#c8f0e8',kind:'wind',pierce:true,life:1,r:6})}}
  else if(id==='knife'){const cnt=3+c.N;for(let i=0;i<cnt;i++){const a=(i-(cnt-1)/2)*.22;gShot({x:cx+dir*6,y:cy-2,vx:Math.cos(a)*dir*300*c.spd,vy:Math.sin(a)*300,d:D,c,col:'#e8eef8',kind:'knife',pierce:c.pierce,life:.8})}}
  else if(id==='boom'){const cnt=1+c.N;for(let i=0;i<cnt;i++)gShot({x:cx+dir*8,y:cy-4-i*10,vx:dir*300*c.spd,vy:0,d:D,c,col:'#c89a5a',kind:'boom',pierce:true,life:1.6,ret:1,r:6})}
@@ -4153,15 +4190,17 @@ btSkill=function(i){if(!BT||BT.paused||BT.dead)return;i=i||0;const ts=[];['w','a
   if(s.home){const m=gNear(s.x,s.y,160,1,s.hit)[0];if(m){const ax=m.x+m.w/2-s.x,ay=m.y+m.h/2-s.y,dd=Math.hypot(ax,ay)||1,sp=Math.hypot(s.vx,s.vy);s.vx+=(ax/dd*sp-s.vx)*Math.min(1,dt*5);s.vy+=(ay/dd*sp-s.vy)*Math.min(1,dt*5)}}
   if(s.ret&&s.t>s.life*.45){const ax=p.x+p.w/2-s.x,ay=p.y+p.h/2-s.y,dd=Math.hypot(ax,ay)||1;s.vx=ax/dd*320;s.vy=ay/dd*320;if(!s.back){s.back=1;s.hit=[]}if(dd<10)return false}
   if(s.bounce){s.vy+=500*dt;if(s.y>L.gy-s.r&&s.vy>0){s.y=L.gy-s.r;s.vy*=-.75}}
-  s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.kind==='star'&&s.y>L.gy-4){gRing(s.x,L.gy-6,s.boom,s.d,s.c,{},null);GX.fx.push({k:'boom',x:s.x,y:L.gy-6,r:s.boom,c:'#ffe070',t:0,life:.3});return false}
+  s.x+=s.vx*dt;s.y+=s.vy*dt;if((s.kind==='star'||s.kind==='rain')&&s.y>L.gy-4){gRing(s.x,L.gy-6,s.boom,s.d,s.c,{},null);GX.fx.push({k:'boom',x:s.x,y:L.gy-6,r:s.boom,c:'#ffe070',t:0,life:.3});return false}
   if(s.x<-40||s.x>L.W+40)return false;
   if(s.tick){s.a=(s.a||0)+dt;if(s.a>=s.tick){s.a=0;gRing(s.x,s.y,s.r+6,s.d,s.c,{},null)}if(s.pull)L.mobs.forEach(m=>{if(m.hp>0&&!m.boss&&Math.abs(m.x+m.w/2-s.x)<s.r*2.5&&Math.abs(m.y-s.y)<40)m.x+=(s.x-(m.x+m.w/2))*Math.min(1,dt*3)});return true}
   for(const m of L.mobs){if(m.hp<=0||s.hit.includes(m))continue;if(Math.abs(m.x+m.w/2-s.x)<m.w/2+s.r&&Math.abs(m.y+m.h/2-s.y)<m.h/2+s.r){s.hit.push(m);
+   if(s.stick){GX.zn.push({k:'ebomb',x:s.x,y:s.y,m,r:s.stick,d:s.d,c:s.c,e:bnow()+1,tk:9,a:0});return false}
    if(s.boom){gRing(s.x,s.y,s.boom,s.d,s.c,{},null);GX.fx.push({k:'boom',x:s.x,y:s.y,r:s.boom,c:s.col,t:0,life:.35})}else gHit(m,s.d,s.c);
+   if(s.lch){const ns=gNear(s.x,s.y,90,s.lch,[m]),pts=[[s.x,s.y]];ns.forEach(q=>{gHit(q,s.d*.7,s.c);pts.push([q.x+q.w/2,q.y+q.h/2])});if(ns.length)GX.fx.push({k:'chain',pts,c:'#ffe84a',t:0,life:.3})}
    if(s.c.chain&&!s.ch){const nx=gNear(s.x,s.y,110,1,s.hit)[0];if(nx){s.ch=(s.ch||0)+1;const ax=nx.x+nx.w/2-s.x,ay=nx.y+nx.h/2-s.y,dd=Math.hypot(ax,ay)||1,sp=Math.hypot(s.vx,s.vy);s.vx=ax/dd*sp;s.vy=ay/dd*sp;s.chn=(s.chn||0)+1;if(s.chn<s.c.chain){s.ch=0}continue}}
    if(!s.pierce)return false}}
   (L.chests||[]).forEach(ch=>{if(!ch.open&&Math.abs(ch.x-s.x)<14&&Math.abs(ch.y-8-s.y)<14)btOpenChest(ch)});return true});
- GX.zn=GX.zn.filter(z=>{if(n>z.e)return false;z.a+=dt;const tk=z.a>=z.tk;if(tk)z.a-=z.tk;const cx=p.x+p.w/2,cy=p.y+p.h/2;
+ GX.zn=GX.zn.filter(z=>{if(n>z.e){if(z.k==='ebomb'){const x=z.m&&z.m.hp>0?z.m.x+z.m.w/2:z.x,y=z.m&&z.m.hp>0?z.m.y+z.m.h/2:z.y;gRing(x,y,z.r,z.d,z.c,{},null);GX.fx.push({k:'boom',x,y,r:z.r,c:'#ff7a3a',t:0,life:.45});BT.shake=n+.25}return false}z.a+=dt;const tk=z.a>=z.tk;if(tk)z.a-=z.tk;const cx=p.x+p.w/2,cy=p.y+p.h/2;
   if(z.k==='blizz'&&tk)gBox(z.x,z.y,z.w,z.h,z.d,z.c,{},null);
   if(z.k==='blade'){z.ang+=dt*7;if(tk)gRing(cx,cy,z.r+8,z.d,z.c,{},null)}
   if(z.k==='wall'){L.shots=L.shots.filter(s=>!(s.from!=='p'&&s.x>z.x-4&&s.x<z.x+z.w+4&&s.y>z.y-10&&s.y<L.gy));L.mobs.forEach(m=>{if(m.hp>0&&m.x+m.w>z.x&&m.x<z.x+z.w&&m.y+m.h>z.y){m.x=m.x+m.w/2<z.x+z.w/2?z.x-m.w:z.x+z.w;if(tk)gHit(m,z.d,z.c,{slow:2})}})}
@@ -4180,9 +4219,11 @@ btSkill=function(i){if(!BT||BT.paused||BT.dead)return;i=i||0;const ts=[];['w','a
   if(z.k==='wall'){A('#bff4ff',.75);g.fillRect(X(z.x),Y(z.y),z.w*k,z.h*k);A('#ffffff',.9);g.fillRect(X(z.x+2),Y(z.y+2),2*k,(z.h-4)*k)}
   if(z.k==='shadow'){A('#3a2a5a',.45+.1*Math.sin(n*8));g.fillRect(X(p.x-p.dir*14),Y(p.y),p.w*k,p.h*k)}
   if(z.k==='hole'){A('#2a1040',.55);g.beginPath();g.arc(X(z.x),Y(z.y),12*k,0,7);g.fill();A('#b89aff',.35);g.beginPath();g.arc(X(z.x),Y(z.y),z.r*(.6+.4*((n*1.5)%1))*k,0,7);g.stroke();A('#b89aff',.15);g.beginPath();g.arc(X(z.x),Y(z.y),z.r*k,0,7);g.stroke()}
+  if(z.k==='ebomb'){const x=z.m&&z.m.hp>0?z.m.x+z.m.w/2:z.x,y=z.m&&z.m.hp>0?z.m.y+z.m.h/2:z.y,bl=((n*10)|0)%2;A(bl?'#ff3a3a':'#ffd040',.95);g.beginPath();g.arc(X(x),Y(y),3*k,0,7);g.fill();A('#ff5a3a',.25);g.beginPath();g.arc(X(x),Y(y),z.r*(1-(z.e-n))*k,0,7);g.fill()}
   if(z.k==='breath'){const w=z.w,x0=p.dir>0?p.x+p.w/2+4:p.x+p.w/2-4-w;A('#ff8a3a',.18);g.fillRect(X(x0),Y(p.y+p.h/2-z.h/2),w*k,z.h*k)}
   g.globalAlpha=1});
  GX.pj.forEach(s=>{A(s.col,1);if(s.kind==='arrow'){g.fillRect(X(s.x)-5*k,Y(s.y)-k/2,10*k,1.5*k);A('#fff',1);g.fillRect(X(s.x)+(s.vx>0?4:-6)*k,Y(s.y)-1.5*k,2*k,3*k)}
+  else if(s.kind==='rain'){A('#8a5a30',1);g.fillRect(X(s.x)-.5*k,Y(s.y)-9*k,1.5*k,9*k);A('#e8eef8',1);g.fillRect(X(s.x)-1.5*k,Y(s.y),3.5*k,2.5*k)}
   else if(s.kind==='wind'){g.save();g.translate(X(s.x),Y(s.y));g.scale(s.vx>0?1:-1,1);A('#c8f0e8',.5);g.beginPath();g.arc(0,0,8*k,-1.2,1.2);g.lineWidth=3*k;g.stroke();A('#ffffff',.9);g.beginPath();g.arc(-2*k,0,6*k,-1,1);g.lineWidth=1.5*k;g.stroke();g.restore()}
   else if(s.kind==='knife'){g.save();g.translate(X(s.x),Y(s.y));g.rotate(Math.atan2(s.vy,s.vx));g.fillRect(-4*k,-1*k,8*k,2*k);g.restore()}
   else if(s.kind==='boom'){g.save();g.translate(X(s.x),Y(s.y));g.rotate(n*18);g.fillRect(-6*k,-1.5*k,12*k,3*k);g.fillRect(-1.5*k,-6*k,3*k,12*k);g.restore()}
@@ -4304,6 +4345,29 @@ function gGemList(){gFix();const b=bst(),all=b.gems.slice().sort((x,y)=>(SUPS[x.
  document.querySelectorAll('[data-qs]').forEach(e=>{const f=e.onclick;e.onclick=()=>{GS2=null;f&&f()}})}}
 {const _mi=myInfo;myInfo=function(tab){if(tab==='sk'||tab==='eq'||tab==='inv')tab='bag';return _mi(tab)}}
 (function(){const s=document.createElement('style');s.textContent=`.gsb{background:#f4fbff;border-radius:10px;padding:8px;margin:6px 0}.gsbh{font-size:13px;font-weight:700;margin-bottom:6px}.gsbh .muted{font-weight:400;font-size:11px;display:block}`;document.head.appendChild(s)})();
+
+// ---------- 활 전용 스킬석 ----------
+const gBow=id=>!!(GEMS[id]&&GEMS[id][8]);
+const gHasBow=()=>{const w=BEQ[bst().eq.w];return!!(w&&w.c==='b')};
+{const _t=gTagTx;gTagTx=function(id){return(gBow(id)?'<span class="gtg" style="background:#a8783e">🏹 활 전용</span>':'')+_t(id)}}
+{const _s=btSkill;btSkill=function(i){if(BT&&!BT.paused&&!BT.dead){const ts=['w','a'].filter(t=>gMain(t)),g=gMain(ts[i||0]);if(g&&gBow(g.id)&&!gHasBow()){toast('🏹 활을 껴야 쓸 수 있는 스킬이에요');return}}return _s(i)}}
+{const _sb=gSockBlock;gSockBlock=function(u){let h=_sb(u);if(gHasBow())return h;const g=gAt(u,0);if(g&&gBow(g.id))h=h.replace(`<small>${gName(g.id)}`,`<em style="color:#b05050">활이 필요해요</em><small>${gName(g.id)}`);return h}}
+
+// ---------- 물리 태그 + 출혈 ----------
+GTAG.ph=['물리','#a0624a'];
+{const _t=gTags;gTags=function(id){const t=_t(id);if(GEMS[id]&&!t.some(x=>x==='fi'||x==='ic'||x==='bo'))t.push('ph');return t}}
+SUPS.status=['상태이상 강화','☣','fi ic bo ph','화상·느려짐·감전·출혈이 2배'];
+SUPFOR['fi ic bo ph']='불·얼음·번개·물리 스킬';
+{const _h=gHit;gHit=function(m,dmg,c,ex){const r=_h(m,dmg,c,ex);if(c&&c.tg&&c.tg.includes('ph')&&m&&m.hp>0){const n=bnow();m.qbl={e:n+3*(c.sm||1),d:dmg*.1*(c.sm>1?1.5:1)*(c.bleedM||1),a:0}}return r}}
+{const _u=btUpdate;btUpdate=function(dt){_u(dt);if(!BT||!BT.L||BT.paused||BT.dead)return;const n=bnow();BT.L.mobs.forEach(m=>{if(!m.qbl||m.hp<=0)return;if(n>m.qbl.e){m.qbl=null;return}m.qbl.a+=dt;if(m.qbl.a>=.5){m.qbl.a-=.5;btDmgMob(m,Math.max(1,m.qbl.d*.5),0,{noStop:1,_c:0});BT.L.fx.push({x:m.x+m.w/2+(Math.random()-.5)*m.w,y:m.y+m.h*.4,vx:0,vy:40,t:0,life:.35,c:'#c8283a'})}})}}
+{const _dr=btDraw;btDraw=function(){_dr();if(!BT||!BTUI||!BT.cam)return;const g=BTUI.g,k=BTUI.k,n=bnow();BT.L.mobs.forEach(m=>{if(m.qbl&&m.hp>0&&n<m.qbl.e){g.fillStyle='#c8283acc';g.fillRect((m.x+m.w/2+2-BT.cam.x)*k,(m.y-4-BT.cam.y)*k,2*k,3*k)}})}}
+// ---------- 근접 보조석 4개 ----------
+Object.assign(SUPS,{wide:['넓게 베기','↔','me','근접 스킬 범위 +30%'],combo:['연타','👊','me','근접 스킬이 한 번 더 휘둘러요 (60%)'],shock:['충격파','💨','me','근접 스킬을 쓰면 앞으로 충격파가 나가요 (40%)'],brk:['갑옷 부수기','🔨','me','맞은 몬스터가 3초 동안 피해를 15% 더 받아요']});
+SUPFOR['me']='근접 스킬';
+{const _c=gCtx;gCtx=function(t,g){const c=_c(t,g);if(c.tg.includes('me')){if(c.sp.includes('wide'))c.A*=1.3;if(c.sp.includes('brk'))c.brk=1}return c}}
+{const _h=gHit;gHit=function(m,dmg,c,ex){const n=bnow();if(m&&m.brk>n)dmg*=1.15;const r=_h(m,dmg,c,ex);if(c&&c.brk&&m)m.brk=n+3;return r}}
+{const _g=gCast;gCast=function(c,mul){_g(c,mul);if(!BT||!c.tg.includes('me'))return;if(c.sp.includes('combo')&&mul===1)setTimeout(()=>{if(BT&&!BT.dead)_g(c,.6)},260);
+ if(c.sp.includes('shock')){const p=BT.p,cx=p.x+p.w/2,w=80*c.A,x0=p.dir>0?cx+20:cx-20-w;setTimeout(()=>{if(!BT)return;gBox(x0,BT.L.gy-22,w,22,c.dmg*mul*.4,c,{},null);GX.fx.push({k:'wave',x:x0,y:BT.L.gy,w,h:18,c:'#f0e0c0',t:0,life:.4})},150)}}}
 
 // ===== pstar.js : 3차 별자리 (힘·체력·속도·행운 스탯 대신) =====
 // ---------- 별 효과 ----------
@@ -4477,6 +4541,22 @@ sDesc=(function(_d){return function(id){const s=SN[id];if(s&&s.t==='s'){const q=
 {const _cd=gCd;gCd=function(g,sp){let c=_cd(g,sp);const m=sFx().sm;if(m.cdr)c*=1+m.cdr/100;if(m.mcd&&gTags(g.id).includes('ma'))c*=1+m.mcd/100;return c}}
 {const _h=gHit;gHit=function(m,dmg,c,ex){if(c&&c.icsl&&m&&((m.slow||0)>bnow()||(m.iceT||0)>bnow()))dmg*=1+c.icsl/100;return _h(m,dmg,c,ex)}}
 
+// ---------- 별자리 정리: 큰 별 자리 · 지름길 · 물리 고리 ----------
+KEYS.iron=['철벽','받는 피해 -15%','대신 이동 속도 -10%'];
+Object.assign(NAMED,{frostb:['서리 기운','얼음 스킬 피해 +10%'],boltb:['번개 기운','번개 스킬 피해 +10%'],fireb:['불꽃 기운','불 스킬 피해 +10%'],edge2:['날 선 칼','물리 스킬 피해 +15% · 출혈 피해 +30%']});
+Object.assign(SMALL,{ph:['물리 스킬',3,'%'],bleed:['출혈 피해',6,'%']});
+(function(){const add=(id,t,v,x,y,reg,from)=>{SN[id]={id,t,v,x,y,reg};SE.push([from,id]);(SADJ[from]=SADJ[from]||[]).push(id);(SADJ[id]=SADJ[id]||[]).push(from)};const P=(a,r)=>[Math.cos(a*Math.PI/180)*r,Math.sin(a*Math.PI/180)*r];
+ if(SN['r24_4'])SN['r24_4'].v='iron';if(SN['b24_4'])SN['b24_4'].v='gale';
+ {const[x,y]=P(54,170+38+3*36);add('g24_3','k','rain',x,y,'g','g24_2')}
+ // 속성 지름길: 시작 별에서 먼 속성 쪽으로 짧은 가지
+ [['r',-90,'ic','frostb'],['b',150,'bo','boltb'],['g',70,'fi','fireb']].forEach(([s,a,el,nm])=>{let prev='S'+s;[[el,208],[el,244],[nm,280]].forEach(([v,r],i)=>{const[x,y]=P(a,r),id='X'+s+i;add(id,i<2?'s':'n',v,x,y,'mid',prev);prev=id})});
+ // 물리 고리: 가운데 길을 잇는 안쪽 고리
+ const arc=(from,to,a0,a1,vs)=>{let prev=from;vs.forEach((v,i)=>{const t=(i+1)/(vs.length+1),[x,y]=P(a0+(a1-a0)*t,112),id='Q'+from+i;add(id,v[0],v[1],x,y,'ph',prev);prev=id});SE.push([prev,to]);SADJ[prev].push(to);(SADJ[to]=SADJ[to]||[]).push(prev)};
+ arc('Pr0','Pb0',-90,-210,[['s','ph'],['n','edge2'],['s','bleed']]);arc('Pb0','Pg0',150,30,[['s','ph'],['n','edge2'],['s','bleed']]);arc('Pg0','Pr0',30,-90,[['s','ph'],['n','edge2'],['s','bleed']])})();
+{const _st=stats;stats=function(){const s=_st(),f=sFx();if(f.ky.iron){s.dr=Math.min(.7,(s.dr||0)+.15);s.spd*=.9}return s}}
+{const _c=gCtx;gCtx=function(t,g){const c=_c(t,g),f=sFx(),tg=c.tg;let d=1;if(f.nm.frostb&&tg.includes('ic'))d*=1.1;if(f.nm.boltb&&tg.includes('bo'))d*=1.1;if(f.nm.fireb&&tg.includes('fi'))d*=1.1;
+ if(tg.includes('ph')){d*=1+(f.sm.ph||0)/100;if(f.nm.edge2)d*=1.15;const bm=(1+(f.sm.bleed||0)/100)*(f.nm.edge2?1.3:1);if(bm!==1)c.bleedM=(c.bleedM||1)*bm}c.dmg*=d;return c}}
+
 // ===== p4d.js : 4차 던전 · 몬스터 · 작물 버프 · 난이도 =====
 // ---------- 중간보스 없음 ----------
 {const _k=btKind;btKind=function(f){const k=_k(f);return k==='mid'?'norm':k}}
@@ -4568,7 +4648,7 @@ function fBtn(){const ui=$('btui');if(!ui)return;let e=$('btfood');if(!e){ui.ins
  const q=(BT&&BT.fq)||[],left=Math.max(0,(BT&&BT.fcd||0)-bnow());const h=`🍠<small style="position:absolute;right:-2px;top:-4px;background:#ff5a7a;border-radius:8px;font-size:10px;padding:0 4px">${q.length}</small>${left>0?`<small style="position:absolute;left:0;right:0;bottom:-14px;font-size:10px;color:#fff;text-shadow:0 0 2px #000">${Math.ceil(left)}초</small>`:''}`;if(e.innerHTML!==h)e.innerHTML=h;e.style.opacity=q.length&&left<=0?1:.55}
 {const _mu=btMountUI;btMountUI=function(){_mu();setTimeout(fBtn,0)}}
 {const _u=btUpdate;btUpdate=function(dt){_u(dt);if(BT&&(BT.fbT||0)<bnow()){BT.fbT=bnow()+.25;fBtn()}}}
-window.addEventListener('keydown',e=>{if(!BT||(typeof mOpen!=='undefined'&&mOpen)||dlg)return;if(e.code==='KeyF'){e.preventDefault();fEat()}},true);
+window.addEventListener('keydown',e=>{if(!BT||(typeof mOpen!=='undefined'&&mOpen)||dlg)return;},true);
 {const _bs=btStart;btStart=function(f,inf){const b=bst(),take=[];(b.food||[]).forEach(id=>{if(id&&cnt(id)>0){remItem(id,1);take.push(id)}});_bs(f,inf);if(BT){BT.fq=take;fBtn();if(take.length)setTimeout(()=>toast(`🍽 음식 ${take.length}개 챙겼어요 · 🍠 버튼(F키)으로 먹어요`),600)}else take.forEach(id=>addItem(id,1))}}
 {const _e=btEnd;btEnd=function(dead){const q=(BT&&BT.fq)||[];q.forEach(id=>addItem(id,1));if(BT)BT.fq=[];if(q.length)setTimeout(()=>toast(`안 먹은 음식 ${q.length}개는 가방에 돌려놨어요`),400);return _e(dead)}}
 // 동굴 입구: 음식 칸 3개
@@ -4773,6 +4853,226 @@ setInterval(()=>save(true),4000);document.addEventListener('visibilitychange',()
 let last=performance.now();function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;try{update(dt);draw()}catch(e){console.error(e)}requestAnimationFrame(loop)}requestAnimationFrame(loop);
 boot();
 window.G={get NET(){return NET},get ME(){return ME},others,get OTH(){return OTH},plotG,treeF,get S(){return S},set S(v){S=v},act,look,NPCS,TREES,ROCKS,BLD,MAP,solid,shopUI,clothesUI,dexUI,bagUI,saveUI,sell,plant,harvest,water,cast,fishPress,keys,get F(){return F},get mOpen(){return mOpen},get dlg(){return dlg},stage,spawnBugAt,get B(){return B},IT,DEXN,update};
+
+// ===== pinfo.js : 박물관 전시물 설명 (특징 · 재밌는 사실) =====
+// [특징, 재밌는 사실, 몽글섬 이야기(지어낸 것)면 1]
+const EXI={
+// 물고기
+'멸치':['몸길이 10cm쯤 되는 작은 바닷물고기로, 큰 무리를 지어 다녀요.','많은 물고기와 바닷새의 먹이가 돼서 바다 먹이사슬을 아래에서 받쳐 줘요.'],
+'고등어':['등에 파란 물결무늬가 있는 대표적인 등푸른생선이에요.','떼를 지어 빠르게 헤엄쳐요. 금방 상해서 "고등어는 살아서도 썩는다"는 옛말이 있어요.'],
+'전갱이':['옆구리를 따라 단단한 가시 비늘(모비늘)이 한 줄로 나 있어요.','일본에선 "아지"라고 부르며 튀김으로 많이 먹어요.'],
+'오징어':['팔 8개와 긴 다리(촉완) 2개, 모두 10개의 다리를 가진 연체동물이에요.','심장이 3개이고, 위험하면 먹물을 뿜고 도망가요.'],
+'복어':['위협을 받으면 물을 들이켜 몸을 풍선처럼 크게 부풀려요.','몸속에 아주 강한 독이 있어서, 자격을 가진 요리사만 손질할 수 있어요.'],
+'참돔':['분홍빛 몸에 작은 파란 점이 흩어져 있는 바닷물고기예요.','빛깔이 예뻐서 옛날부터 잔칫상에 자주 오르는 귀한 생선이에요.'],
+'문어':['다리가 8개이고, 다리마다 빨판이 잔뜩 붙어 있어요.','심장이 3개, 피는 파란색! 피부색을 순식간에 바꿔 숨을 수 있어요.'],
+'다랑어':['참치라고도 불리는, 아주 빠르게 헤엄치는 큰 바닷물고기예요.','헤엄치면서 입으로 물을 받아 숨을 쉬어서, 평생 거의 쉬지 않고 헤엄쳐요.'],
+'상어':['뼈가 단단한 뼈가 아니라 말랑한 연골로 되어 있어요.','이빨이 빠지면 뒤에서 새 이빨이 계속 올라와요. 평생 수천 개를 갈아 끼워요.'],
+'피라미':['냇물에 사는 작고 날씬한 민물고기예요.','짝짓기 철이 되면 수컷 몸에 분홍·파란 빛깔(혼인색)이 생겨요.'],
+'붕어':['연못·저수지 어디에서나 사는 튼튼한 민물고기예요.','금붕어는 붕어 무리를 사람이 오랫동안 길러서 만든 물고기예요.'],
+'은어':['맑은 강에 사는 은빛 물고기예요.','몸에서 수박이나 오이 같은 냄새가 나서 "향어"라고도 불려요.'],
+'메기':['입가에 길고 굵은 수염이 있는 민물고기예요.','수염뿐 아니라 온몸의 피부로도 맛을 느껴요.'],
+'송어':['차가운 물을 좋아하는 연어 무리 물고기예요.','바다로 나갔다 돌아오면 송어, 강에 계속 남아 살면 산천어라고 불러요.'],
+'연어':['바다에서 자라고, 다 크면 태어난 강으로 돌아와 알을 낳아요.','냄새로 자기가 태어난 강을 찾아간다고 알려져 있어요.'],
+'황금 송사리':['햇빛을 받으면 금빛으로 반짝이는 작은 송사리예요.','몽글섬에선 황금 송사리를 보면 그날 하루 운이 좋다는 이야기가 있어요.',1],
+'송사리':['논과 도랑에 사는 아주 작은 물고기예요.','우주왕복선을 타고 우주에 가서 실험에 쓰인 적도 있어요.'],
+'잉어':['입가에 수염이 2쌍 있는 큰 민물고기예요.','잉어가 폭포를 거슬러 올라 용이 된다는 "등용문" 이야기가 있어요.'],
+'금붕어':['붕어를 오랫동안 길러서 만든, 색이 화려한 물고기예요.','생각보다 기억력이 좋아서 몇 달 동안 기억하기도 해요.'],
+'가물치':['물 밖 공기로도 숨을 쉴 수 있는 민물고기예요.','그래서 물이 적은 곳이나 물 밖에서도 한동안 버틸 수 있어요.'],
+'비단잉어':['빨강·하양·검정 무늬가 화려한 잉어로, "코이"라고도 불러요.','오래 사는 비단잉어는 수십 년 넘게 살기도 해요.'],
+'광어':['넙치라고도 하는 납작한 물고기로, 두 눈이 몸 왼쪽에 몰려 있어요.','어릴 땐 눈이 양쪽에 있다가 자라면서 한쪽으로 옮겨 가요. "좌광우도"로 외워요.'],
+'가자미':['바닥에 납작 붙어 사는 물고기로, 두 눈이 몸 오른쪽에 있어요.','몸 색을 바닥 모래 색에 맞춰 바꿔서 숨는 데 선수예요.'],
+'우럭':['바위틈에 사는 볼락 무리 물고기예요.','알을 낳는 게 아니라, 배 속에서 알을 깨운 뒤 새끼를 낳아요.'],
+'갈치':['칼처럼 길고 은빛으로 빛나는 바닷물고기예요.','비늘 대신 은빛 가루로 덮여 있고, 몸을 세운 채 서서 헤엄치기도 해요.'],
+'날치':['가슴지느러미가 날개처럼 아주 커요.','물 위로 튀어 올라 수십 m를 미끄러지듯 날아가요.'],
+'쥐치':['피부가 꺼끌꺼끌하고 단단한 바닷물고기예요.','말려서 납작하게 만든 "쥐포"의 재료예요.'],
+'아귀':['머리 위에 낚싯대처럼 생긴 돌기가 있어요.','그 돌기를 흔들어 먹이를 꾀어요. 입이 아주 커서 큰 먹이도 한입에 삼켜요.'],
+'곰치':['바위틈에 숨어 사는 길쭉한 물고기예요.','목 안에 두 번째 턱이 하나 더 있어서, 먹이를 안쪽으로 끌어당겨요.'],
+'해파리':['몸의 대부분이 물로 되어 있고, 촉수에 쏘는 세포가 있어요.','뇌도 심장도 없지만 수억 년 동안 바다에서 살아왔어요.'],
+'개복치':['몸이 납작하고 동그란, 아주 커다란 바닷물고기예요.','한 번에 알을 수억 개나 낳는 것으로 알려져 있어요.'],
+'나폴레옹피시':['이마에 혹이 툭 튀어나온 커다란 놀래기예요.','어릴 땐 암컷이다가 자라면서 수컷으로 바뀌기도 해요.'],
+'실러캔스':['"살아 있는 화석"이라 불리는 아주 오래된 물고기예요.','멸종한 줄 알았는데 1938년에 살아 있는 채로 다시 발견됐어요.'],
+'버들치':['맑은 계곡에 사는 작은 민물고기예요.','깨끗한 물에서만 잘 살아서, 물이 맑은지 알려 주는 물고기예요.'],
+'꺽지':['우리나라에만 사는 민물고기예요.','바위 밑에 알을 붙이면 수컷이 그 곁을 지키며 알을 돌봐요.'],
+'쏘가리':['표범처럼 얼룩무늬가 있는 민물고기예요.','맛이 좋아서 "민물고기의 왕"이라고 불려요.'],
+'민물장어':['강에서 자라고, 알을 낳으러 아주 먼 바다까지 헤엄쳐 가요.','어디서 알을 낳는지 오랫동안 수수께끼였던 물고기예요.'],
+'열목어':['아주 차갑고 맑은 계곡에만 사는 물고기예요.','눈이 붉게 보여서 "눈에 열이 많은 물고기"라는 이름이 붙었다고 해요.'],
+'산천어':['송어가 바다로 가지 않고 강에 남아 자란 물고기예요.','몸 옆에 동그란 무늬가 줄지어 있어요.'],
+'블루길':['북아메리카에서 들어온 외래종 물고기예요.','우리 물고기 알을 먹어 치워서 "생태계 교란 생물"로 정해져 있어요.'],
+'배스':['북아메리카에서 들어온 외래종으로, 큰입배스라고도 해요.','입이 아주 크고 먹성이 좋아서 생태계 교란 생물로 정해져 있어요.'],
+'철갑상어':['비늘 대신 딱딱한 뼈판이 줄지어 있는 물고기예요.','공룡 시대부터 살아온 오래된 무리이고, 알은 "캐비아"로 유명해요.'],
+'청새치':['창처럼 길고 뾰족한 주둥이를 가진 큰 바닷물고기예요.','아주 빠르게 헤엄치는 물고기 중 하나예요.'],
+'고래상어':['이름은 고래지만 상어예요. 세상에서 가장 큰 물고기예요.','덩치는 크지만 작은 플랑크톤을 걸러 먹는 순한 상어예요.'],
+'무지개 물고기':['비늘 하나하나가 무지개 빛으로 빛나요.','몽글섬에선 비가 갠 뒤에만 나타난다는 이야기가 있어요.',1],
+'오로라 송어':['몸에서 오로라처럼 초록·보라 빛이 일렁여요.','몽글섬의 추운 밤에만 볼 수 있다고 전해져요.',1],
+'빛 해파리':['몸 전체가 은은하게 빛나는 해파리예요.','몽글섬 바다를 밤에 밝혀 주는 작은 등불 같은 존재예요.',1],
+'안개 해파리':['안개처럼 뿌옇고 투명한 해파리예요.','안개 낀 날에만 모습을 드러낸다는 이야기가 있어요.',1],
+'유리 송사리':['몸이 유리처럼 투명해서 뼈가 비쳐 보여요.','몽글섬 개울에서 아주 가끔 발견돼요.',1],
+'은빛 장어':['은빛으로 반짝이는 신비한 장어예요.','달빛이 밝은 밤에 강을 거슬러 올라온다고 전해져요.',1],
+// 곤충 · 갑각류
+'흰나비':['하얀 날개를 가진 흔한 나비예요.','봄에 가장 먼저 볼 수 있는 나비 중 하나예요.'],
+'노랑나비':['노란 날개를 가진 나비예요.','빨대처럼 말린 입을 쭉 펴서 꽃꿀을 마셔요.'],
+'호랑나비':['검은 줄무늬가 있는 커다란 나비예요.','애벌레는 위협받으면 머리에서 주황색 냄새뿔을 쑥 내밀어요.'],
+'파랑나비':['작고 파란 날개를 가진 나비예요.','어떤 파랑나비 무리는 애벌레 시절을 개미와 함께 지내기도 해요.'],
+'나방':['주로 밤에 활동하는 곤충이에요.','나방은 나비보다 종류가 훨씬 많아요.'],
+'무당벌레':['빨간 등에 검은 점이 있는 작은 딱정벌레예요.','진딧물을 잡아먹는 고마운 곤충이고, 위협받으면 다리에서 쓴 노란 물을 내요.'],
+'꿀벌':['꽃꿀과 꽃가루를 모으는 곤충이에요.','꽃이 어디 있는지 동료에게 "춤"으로 알려 줘요.'],
+'고추잠자리':['가을 하늘을 나는 빨간 잠자리예요.','수컷이 다 자라면 몸이 고추처럼 빨갛게 변해요.'],
+'왕잠자리':['몸집이 큰 잠자리예요.','눈이 수만 개의 작은 눈(낱눈)으로 되어 있어서 날면서도 사냥을 잘해요.'],
+'반딧불이':['꽁무니에서 빛을 내는 곤충이에요.','빛을 깜빡여서 짝을 찾아요. 물이 맑은 곳에서만 살아요.'],
+'매미':['여름에 큰 소리로 우는 곤충이에요.','애벌레로 땅속에서 몇 년을 지내고, 우는 건 수컷뿐이에요.'],
+'사슴벌레':['사슴뿔처럼 생긴 큰 턱을 가진 딱정벌레예요.','수컷끼리 큰 턱으로 힘겨루기를 해요.'],
+'장수풍뎅이':['머리에 커다란 뿔이 있는 딱정벌레예요.','자기 몸무게보다 훨씬 무거운 것도 들어 올릴 만큼 힘이 세요.'],
+'황금 사슴벌레':['등껍질이 금빛으로 반짝이는 사슴벌레예요.','실제로 동남아시아에는 금빛으로 빛나는 사슴벌레가 살아요.'],
+'소라게':['빈 소라 껍데기를 집처럼 메고 다녀요. 곤충은 아니고 게의 친척이에요.','몸이 자라면 더 큰 껍데기를 찾아 이사해요.'],
+'제비나비':['검은 날개에 초록·파랑 빛이 도는 나비예요.','그 빛깔은 물감이 아니라 날개 비늘의 아주 작은 구조가 빛을 반사해서 나요.'],
+'모르포나비':['반짝이는 파란 날개를 가진 열대 나비예요.','날개 파란색은 색소가 아니라 빛의 반사로 만들어져요.'],
+'배추흰나비':['흔하게 볼 수 있는 하얀 나비예요.','애벌레가 배추와 양배추 잎을 아주 좋아해요.'],
+'산누에나방':['날개를 펴면 손바닥만 한 커다란 나방이에요.','다 자란 어른 나방은 입이 없어서 아무것도 먹지 않아요.'],
+'황금 나비':['날갯짓할 때마다 금가루가 날리는 나비예요.','몽글섬에선 황금 나비를 따라가면 보물이 있다는 이야기가 있어요.',1],
+'메뚜기':['긴 뒷다리로 높이 뛰어오르는 곤충이에요.','뒷다리를 날개에 비벼서 소리를 내요.'],
+'방아깨비':['몸이 길쭉하고 뒷다리가 아주 긴 메뚜기 무리예요.','뒷다리를 잡으면 방아 찧듯 몸을 끄덕여서 이런 이름이 붙었어요.'],
+'사마귀':['앞다리가 낫처럼 생긴 사냥꾼 곤충이에요.','머리를 거의 뒤까지 돌려서 주변을 살필 수 있어요.'],
+'귀뚜라미':['가을밤에 "귀뚤귀뚤" 우는 곤충이에요.','날개를 비벼 소리를 내고, 귀는 앞다리에 있어요.'],
+'여치':['긴 더듬이와 초록 몸을 가진 곤충이에요.','날개를 비벼 울고, 귀가 앞다리에 붙어 있어요.'],
+'쇠똥구리':['동물 똥을 공처럼 동그랗게 굴리는 딱정벌레예요.','어떤 쇠똥구리는 밤하늘 은하수 빛을 보고 방향을 찾아요.'],
+'하늘소':['몸보다 긴 더듬이를 가진 딱정벌레예요.','우리나라의 장수하늘소는 천연기념물로 보호받고 있어요.'],
+'비단벌레':['초록과 금빛으로 반짝이는 딱정벌레예요.','신라 시대 사람들은 비단벌레 날개로 말안장 장식을 만들었어요.'],
+'말매미':['우리나라 매미 중 덩치가 큰 편인 매미예요.','울음소리가 아주 커서 도시 여름의 소리 주인공이에요.'],
+'헤라클레스장수풍뎅이':['중남미 숲에 사는, 아주 긴 뿔을 가진 장수풍뎅이예요.','뿔까지 재면 세계에서 가장 긴 딱정벌레 중 하나예요.'],
+'소금쟁이':['물 위를 미끄러지듯 걸어 다니는 곤충이에요.','다리의 아주 가는 털이 물을 밀어내서 가라앉지 않아요.'],
+'물방개':['물속에서 사는 딱정벌레예요.','날개 밑에 공기 방울을 담아 두고 물속에서 숨을 쉬어요.'],
+'실잠자리':['몸이 실처럼 가느다란 작은 잠자리예요.','앉을 때 날개를 등 위로 가지런히 접어요.'],
+'장수잠자리':['우리나라에서 가장 큰 잠자리예요.','계곡 근처를 빠르게 날며 다른 곤충을 사냥해요.'],
+'꽃게':['곤충이 아니라 게(갑각류)예요. 등딱지가 마름모꼴이에요.','맨 뒷다리가 노처럼 납작해서 헤엄을 잘 쳐요.'],
+// 화석 · 공룡
+'암모나이트':['나선 모양 껍데기를 가진, 오징어·문어의 먼 친척이에요.','공룡과 비슷한 시기에 함께 사라졌어요.'],
+'삼엽충':['몸이 세 갈래로 나뉜, 아주 오래된 바다 생물이에요.','공룡보다 훨씬 전에 살았고, 눈이 돌(방해석) 결정으로 되어 있었어요.'],
+'고대 조개 화석':['아주 오래전에 살던 조개가 돌이 된 거예요.','높은 산에서도 조개 화석이 나와요. 그곳이 옛날엔 바다였다는 증거예요.'],
+'나뭇잎 화석':['나뭇잎 모양이 돌에 그대로 새겨진 화석이에요.','옛날의 날씨와 숲의 모습을 알려 주는 단서가 돼요.'],
+'호박 화석':['나무에서 나온 끈적한 진이 오랜 세월 굳어 생긴 보석이에요.','가끔 안에 곤충이 갇힌 채 그대로 남아 있어요.'],
+'공룡 발자국':['공룡이 걸어간 발자국이 돌에 남은 거예요.','경상남도 고성에는 공룡 발자국 화석이 아주 많아요.'],
+'공룡 이빨':['공룡의 이빨이 돌이 된 화석이에요.','공룡은 이빨이 빠져도 평생 새 이빨이 다시 났어요.'],
+'공룡 뼈':['공룡의 뼈가 오랜 시간 돌로 바뀐 화석이에요.','뼈 속 빈틈에 광물이 스며들어 단단한 돌이 되었어요.'],
+'매머드 엄니':['털매머드의 길고 휘어진 엄니예요.','얼음 땅 속에서 털과 살까지 남아 있는 매머드가 발견되기도 해요.'],
+'매머드 상아':['털매머드의 커다란 상아예요.','어떤 섬에서는 매머드가 약 4천 년 전까지 살아 있었어요.'],
+'티라노 두개골':['티라노사우루스의 커다란 머리뼈예요.','무는 힘이 아주 셌지만 앞다리는 몸에 비해 아주 짧았어요.'],
+'고사리 화석':['고사리 잎이 새겨진 화석이에요.','고사리 무리는 공룡보다도 먼저 지구에 나타났어요.'],
+'물고기 화석':['아주 오래전 물고기가 돌이 된 화석이에요.','지느러미 가시 하나하나까지 남아 있는 경우도 있어요.'],
+'바다나리 화석':['꽃처럼 생겼지만 사실은 동물이에요.','불가사리와 성게의 친척이에요.'],
+'새 발자국 화석':['옛날 새가 걸어간 발자국 화석이에요.','우리나라 남해안에서는 공룡 시대 새 발자국 화석이 많이 나와요.'],
+'공룡알 화석':['공룡이 낳은 알이 돌이 된 화석이에요.','경기도 화성 시화호에서는 공룡알 화석이 무더기로 발견됐어요.'],
+'랩터 뼈':['벨로키랍토르 같은 작고 날쌘 공룡의 뼈예요.','실제 벨로키랍토르는 칠면조만 한 크기에 깃털이 있었어요.'],
+'프테라노돈 뼈':['하늘을 날던 커다란 파충류의 뼈예요.','하늘을 날았지만 공룡은 아니에요. "익룡"이라는 다른 무리예요.'],
+'스테고사우루스 뼈':['등에 커다란 골판이 줄지어 있던 공룡이에요.','꼬리 끝에 뾰족한 가시가 있었고, 몸에 비해 뇌가 아주 작았어요.'],
+'트리케라톱스 뼈':['머리에 뿔이 3개 달린 공룡이에요.','이름도 "뿔이 셋 달린 얼굴"이라는 뜻이에요.'],
+'티라노사우루스 머리 화석':['티라노사우루스의 머리 부분 화석이에요.','큰 머리와 튼튼한 이빨로 강하게 물었던 육식 공룡이에요.'],
+'티라노사우루스 몸통 화석':['티라노사우루스의 몸통 부분 화석이에요.','두 발로 걸었고, 무거운 머리를 긴 꼬리로 균형 잡았어요.'],
+'티라노사우루스 꼬리 화석':['티라노사우루스의 꼬리 부분 화석이에요.','긴 꼬리 덕분에 큰 머리를 들고도 넘어지지 않았어요.'],
+'브라키오사우루스 머리 화석':['목이 긴 초식 공룡 브라키오사우루스의 머리 화석이에요.','높은 나뭇잎을 먹기 좋게 머리가 아주 높이 있었어요.'],
+'브라키오사우루스 몸통 화석':['브라키오사우루스의 몸통 화석이에요.','앞다리가 뒷다리보다 길어서 기린처럼 앞이 높은 몸이었어요.'],
+'브라키오사우루스 꼬리 화석':['브라키오사우루스의 꼬리 화석이에요.','긴 목과 긴 꼬리로 커다란 몸의 균형을 잡았어요.'],
+// 작물 · 과일
+'무':['땅속 뿌리가 굵게 자라는 채소예요.','깍두기, 동치미, 뭇국까지 우리 밥상에 정말 자주 올라요.'],
+'당근':['주황색 뿌리를 먹는 채소예요.','옛날 당근은 보라색이나 노란색이 많았고, 주황 당근은 나중에 생겼어요.'],
+'감자':['땅속 줄기가 부풀어 생긴 덩이줄기를 먹어요.','햇빛을 받아 초록색이 되거나 싹이 나면 독이 생기니 그 부분은 잘라 내요.'],
+'양배추':['잎이 겹겹이 동그랗게 뭉쳐 자라는 채소예요.','브로콜리, 케일과 같은 집안 채소예요.'],
+'토마토':['빨갛게 익는 열매 채소예요.','과일이냐 채소냐를 두고 미국에서 재판까지 열린 적이 있어요.'],
+'옥수수':['알갱이가 줄지어 박힌 곡식이에요.','옥수수수염 한 가닥이 옥수수 알 하나와 이어져 있어요.'],
+'가지':['보라색 껍질을 가진 열매 채소예요.','보라색은 블루베리에도 들어 있는 "안토시아닌"이라는 색소예요.'],
+'딸기':['빨갛고 새콤달콤한 열매예요.','겉에 붙은 작은 점들이 사실은 씨예요.'],
+'호박':['둥글고 커다랗게 자라는 열매 채소예요.','덩굴로 뻗어 자라고, 꽃도 먹을 수 있어요.'],
+'수박':['여름의 대표 과일로, 안이 빨갛고 시원해요.','90% 넘게 물로 되어 있어서 더운 날 목을 축이기 좋아요.'],
+'멜론':['껍질에 그물무늬가 있는 달콤한 과일이에요.','그물무늬는 자라면서 껍질이 갈라졌다 아문 자국이에요.'],
+'황금 당근':['금빛으로 반짝이는 신비한 당근이에요.','몽글섬 텃밭에서 아주 가끔 자라나는 행운의 당근이에요.',1],
+'아스파라거스':['땅에서 쭉 솟아오르는 어린 줄기를 먹어요.','잘 자랄 때는 하루에 10cm 넘게 자라기도 해요.'],
+'파인애플':['겉은 울퉁불퉁하고 속은 노란 열대 과일이에요.','작은 열매 여러 개가 하나로 뭉쳐 생긴 과일이에요.'],
+'고구마':['땅속 뿌리가 부풀어 생긴 덩이뿌리를 먹어요.','감자는 줄기, 고구마는 뿌리! 비슷해 보여도 먹는 부분이 달라요.'],
+'시금치':['초록 잎을 먹는 채소예요.','만화 속 뽀빠이는 시금치를 먹고 힘이 세져요.'],
+'양파':['껍질이 겹겹이 싸인 둥근 채소예요.','자를 때 나오는 매운 기운이 눈을 자극해서 눈물이 나요.'],
+'마늘':['알싸한 향을 가진 채소예요.','단군 신화에서 곰이 쑥과 함께 먹은 음식이기도 해요.'],
+'고추':['매운맛을 내는 열매 채소예요.','매운맛은 "캡사이신" 때문인데, 새는 이 매운맛을 거의 못 느껴요.'],
+'오이':['길쭉하고 아삭한 열매 채소예요.','95% 넘게 물로 되어 있어요.'],
+'브로콜리':['초록색 나무처럼 생긴 채소예요.','우리가 먹는 부분은 피기 전의 작은 꽃봉오리들이에요.'],
+'블루베리':['작고 동그란 보라색 열매예요.','껍질의 보라색 색소가 눈 건강에 좋다고 알려져 있어요.'],
+'사과':['빨갛거나 초록빛인 아삭한 과일이에요.','속에 공기가 많아서 물에 넣으면 동동 떠요.'],
+'복숭아':['껍질에 보송보송한 털이 있는 달콤한 과일이에요.','옛이야기에서 복숭아는 신선이 먹는 오래 사는 과일로 나와요.'],
+'오렌지':['주황색 껍질의 새콤달콤한 과일이에요.','과일 이름이 먼저 생기고, 그 빛깔을 "오렌지색"이라고 부르게 됐어요.'],
+'배':['물이 많고 아삭한 과일이에요.','우리나라 배는 둥글지만, 서양 배는 호리병처럼 생겼어요.'],
+'코코넛':['단단한 껍데기 안에 물과 하얀 과육이 있어요.','바다에 둥둥 떠서 먼 섬까지 퍼져 나가 싹을 틔워요.'],
+'체리':['작고 빨간 열매가 두 개씩 달리기도 해요.','봄에 피는 벚꽃 나무 무리에서 열리는 열매예요.'],
+'레몬':['아주 신맛이 나는 노란 과일이에요.','옛날 뱃사람들은 레몬 같은 과일로 괴혈병을 막았어요.'],
+'키위':['갈색 털 껍질 안에 초록 과육이 있어요.','원래 중국에서 왔고, 뉴질랜드 새 "키위"를 닮아 이름이 붙었어요.'],
+// 해변
+'조개':['두 장의 껍데기로 몸을 감싼 바다 생물이에요.','모래 속에 숨어 물을 빨아들여 먹이를 걸러 먹어요.'],
+'가리비':['부채 모양 껍데기를 가진 조개예요.','껍데기 가장자리에 작은 눈이 수십 개 있고, 껍데기를 여닫으며 헤엄쳐요.'],
+'소라':['나선 모양 껍데기를 가진 바다 고둥이에요.','귀에 대면 파도 소리 같은 소리가 들려요. 사실은 주변 소리가 울리는 거예요.'],
+'불가사리':['별 모양의 바다 동물이에요.','팔이 잘려도 다시 자라나고, 위를 몸 밖으로 꺼내 먹이를 먹어요.'],
+'산호':['나뭇가지나 돌처럼 보이지만 사실은 동물이에요.','많은 산호가 모여 바닷속 "산호초" 숲을 만들어요.'],
+'진주':['조개 안에서 만들어지는 반짝이는 보석이에요.','조개 속에 들어간 작은 알갱이를 조개가 층층이 감싸서 만들어요.'],
+'홍합':['검은 껍데기를 가진 조개예요.','가는 실(족사)을 뽑아서 바위에 단단히 붙어 살아요.'],
+'굴':['울퉁불퉁한 껍데기를 가진 조개예요.','하루에 많은 양의 바닷물을 걸러서 바다를 깨끗하게 해 줘요.'],
+'성게':['밤송이처럼 가시로 덮인 바다 동물이에요.','우리가 먹는 노란 "성게알"은 사실 성게의 생식소예요.'],
+'바다 유리':['파도에 닳아 동글동글해진 유리 조각이에요.','깨진 유리병이 수십 년 동안 파도와 모래에 갈려서 만들어져요.'],
+'모래달러':['동전처럼 납작하고 동그란 바다 동물이에요.','성게의 친척이고, 모래 속에 반쯤 묻혀 살아요.'],
+'앵무조개':['줄무늬 나선 껍데기를 가진 "살아 있는 화석"이에요.','껍데기 속 여러 방의 공기를 조절해서 물속에서 떴다 가라앉았다 해요.'],
+// 버섯
+'표고버섯':['갈색 갓에 향이 진한 버섯이에요.','참나무 통나무에 구멍을 뚫고 종균을 넣어 키워요.'],
+'느타리버섯':['회색빛 갓이 겹겹이 나는 버섯이에요.','나무에 붙어 자라고, 볶음이나 국에 많이 넣어요.'],
+'빨간 버섯':['새빨간 갓을 가진 버섯이에요.','숲속의 빨갛고 예쁜 버섯은 독버섯인 경우가 많아요. 함부로 먹으면 안 돼요!'],
+'송이버섯':['소나무 숲에서 나는 향이 좋은 버섯이에요.','아직 사람이 키우는 방법이 없어서 숲에서 직접 따야 해요.'],
+'팽이버섯':['가늘고 긴 하얀 버섯이에요.','햇빛 없이 키워서 하얀색이에요. 야생 팽이버섯은 갈색이에요.'],
+'새송이버섯':['줄기가 굵고 통통한 버섯이에요.','큰느타리라고도 하고, 고기처럼 쫄깃한 식감이 있어요.'],
+'광대버섯':['빨간 갓에 하얀 점이 박힌 독버섯이에요.','동화책 속 "버섯 집"의 모델로 자주 나오지만 독이 있어요.'],
+'노루궁뎅이':['하얀 털뭉치처럼 생긴 버섯이에요.','노루 엉덩이 털을 닮아서 이런 이름이 붙었어요.'],
+'영지버섯':['반질반질하고 딱딱한 버섯이에요.','나무처럼 단단해서 말려서 차로 끓여 먹어요.'],
+'송로버섯':['땅속에서 자라는 귀한 버섯으로, "트러플"이라고도 해요.','땅속에 있어서 개나 돼지가 냄새로 찾아내요.'],
+// 꽃 · 식물
+'민들레':['노란 꽃이 피고, 지면 하얀 솜털 씨앗이 생겨요.','솜털 씨앗이 바람을 타고 아주 멀리까지 날아가요.'],
+'데이지':['하얀 꽃잎에 노란 가운데를 가진 꽃이에요.','낮에 피었다가 밤에 오므려서 "낮의 눈"이라는 뜻의 이름이 붙었어요.'],
+'튤립':['컵 모양의 알록달록한 꽃이에요.','옛날 네덜란드에선 튤립 알뿌리 하나가 집 한 채 값까지 오른 적이 있어요.'],
+'코스모스':['가을 길가를 물들이는 가녀린 꽃이에요.','원래 멕시코에서 온 꽃이에요.'],
+'백합':['크고 하얀 나팔 모양 꽃이에요.','향기가 아주 진해서 방 안 가득 퍼져요.'],
+'라벤더':['보라색 작은 꽃이 이삭처럼 피는 허브예요.','향기를 맡으면 마음이 편안해진다고 해서 향주머니에 많이 써요.'],
+'수국':['작은 꽃이 공처럼 모여 피는 꽃이에요.','흙의 성질(산성·알칼리성)에 따라 꽃 색이 파랑이나 분홍으로 바뀌어요.'],
+'네잎클로버':['잎이 네 장인 아주 드문 클로버예요.','약 1만 개 중 하나꼴로 나타난다고 해서 행운의 상징이 됐어요.'],
+'에델바이스':['하얀 솜털로 덮인 별 모양 꽃이에요.','알프스의 높은 산에서 자라서 쉽게 볼 수 없는 꽃이에요.'],
+'무지개 장미':['꽃잎마다 색이 다른 알록달록한 장미예요.','실제 무지개 장미는 줄기에 여러 색 물을 빨아들이게 해서 만들어요.'],
+'이슬 버섯':['갓 위에 이슬이 맺혀 반짝이는 버섯이에요.','몽글섬의 새벽 숲에서만 자란다는 이야기가 있어요.',1],
+'달맞이꽃':['노란 꽃이 저녁에 피는 꽃이에요.','해가 지면 피었다가 다음 날 아침이면 시들어요. 달을 맞이한다는 뜻이에요.'],
+'안개 라벤더':['안개처럼 뿌연 빛을 띤 라벤더예요.','향기를 맡으면 꿈을 꾸는 것 같다는 몽글섬 이야기가 있어요.',1],
+'자수정':['보랏빛을 띠는 수정이에요.','2월의 탄생석이에요.'],
+'월장석':['은은한 빛이 떠다니는 것처럼 보이는 보석이에요.','빛을 비추면 푸르스름한 빛이 안에서 일렁여서 "달의 돌"이라고 불려요.'],
+'무지개 수정':['보는 방향마다 무지개 빛이 나는 수정이에요.','몽글섬에선 무지개가 땅에 떨어져 굳은 거라고 전해져요.',1],
+'별 조각':['밤하늘에서 떨어진 별의 조각이에요.','몽글섬에선 별 조각을 모으면 소원이 이뤄진다는 이야기가 있어요.',1],
+// 식충식물
+'파리지옥':['조개처럼 생긴 잎으로 벌레를 잡는 식물이에요.','잎 안쪽 감각털을 짧은 시간 안에 두 번 건드려야 잎이 닫혀요.'],
+'끈끈이주걱':['잎에 끈끈한 이슬 방울이 맺힌 식충식물이에요.','벌레가 붙으면 잎이 천천히 감싸 안아서 녹여 먹어요.'],
+'벌레잡이통풀':['잎 끝에 항아리 같은 통이 달린 식충식물이에요.','미끄러운 통 안에 소화액이 있어서 빠진 벌레를 녹여 먹어요.'],
+'사라세니아':['나팔처럼 길쭉한 통을 가진 식충식물이에요.','북아메리카 습지에서 자라요. 달콤한 냄새로 벌레를 꾀어요.'],
+'벌레잡이제비꽃':['예쁜 보라 꽃이 피는 식충식물이에요.','잎 표면이 끈끈해서 작은 벌레가 붙으면 잡아먹어요.'],
+'통발':['물속에 사는 식충식물이에요.','작은 주머니가 순식간에 물과 함께 벌레를 빨아들여요. 식물 중 가장 빠른 움직임이에요.'],
+'세팔로투스':['작은 주머니 통이 옹기종기 달린 식충식물이에요.','오스트레일리아 남서쪽 한 지역에서만 자라는 귀한 식물이에요.'],
+'황금 파리지옥':['잎이 금빛으로 빛나는 파리지옥이에요.','몽글섬 텃밭에서 아주 드물게 자라는 행운의 식충식물이에요.',1],
+'마다가스카르 벌레잡이통풀':['아프리카 옆 섬 마다가스카르에 사는 벌레잡이통풀이에요.','주황·노랑빛 통이 예쁘고, 따뜻하고 축축한 곳을 좋아해요.']};
+// 전시물 보기: 그림 + 특징 + 재밌는 사실
+pedInfo=function(id){const m=(S.museum||{})[id],it=IT[id];if(!it)return;const x=EXI[it.n];
+ if(!m){say('',[`아직 비어 있어요. (${rlab(it.r)}) 느림보 박사님께 기증하면 여기 전시돼요.`]);return}
+ openModal(head('🏛 전시물')+`<div class="exi"><div class="exh"><img src="${url(id)}"><div><b>${it.n}</b><div class="muted">${rlab(it.r)} · ${esc(String(m.by||'누군가').slice(0,8))}님이 기증했어요</div></div></div>`+
+ (x?`<div class="exs"><b>🔎 특징</b><p>${x[0]}</p></div><div class="exs fun"><b>${x[2]?'🌟 몽글섬 이야기':'💡 재밌는 사실'}</b><p>${x[1]}</p></div>`:`<p class="muted">아직 설명이 없어요.</p>`)+'</div><button class="gb big" id="exback" style="width:100%;margin-top:8px">'+(EXW?'← 목록으로':'닫기')+'</button>');const w=EXW;EXW=null;$('exback').onclick=()=>w?winUI(w):closeModal()};
+let EXW=null;{const _w=winUI;winUI=function(w){_w(w);const M=S.museum||{};const rows=document.querySelectorAll('.modal .row, #modal .row');const ids=w.ids;rows.forEach((r,i)=>{const id=ids[i];if(!id||!M[id])return;r.style.cursor='pointer';r.insertAdjacentHTML('beforeend','<span style="font-size:16px;margin-left:4px">›</span>');r.onclick=()=>{EXW=w;pedInfo(id)}})}}
+(function(){const s=document.createElement('style');s.textContent=`.exi{font-size:14px;line-height:1.7}.exh{display:flex;align-items:center;gap:12px;margin-bottom:8px}.exh img{width:56px;height:56px;image-rendering:pixelated;background:#fff8ee;border-radius:12px;padding:6px}.exh b{font-size:17px}
+.exs{background:#fff8ee;border-radius:10px;padding:8px 10px;margin:6px 0}.exs p{margin:2px 0 0}.exs.fun{background:#f2f8ff}`;document.head.appendChild(s)})();
+// ===== 전투 키보드: 공격 Space · 스킬1 R · 스킬2 T · 물약칸 1 2 3 · 음식 4 · 점프 W · 멈춤 Esc =====
+function kbTags(){if(!BT)return;const tag=(el,k)=>{if(el&&el.dataset.kb!==k)el.dataset.kb=k};
+ tag($('bA'),'Space');tag($('bJ'),'W');tag($('btsk'),'R');tag($('btsk2'),'T');tag($('btfood'),'4');tag($('btpz'),'Esc');
+ document.querySelectorAll('#btqs [data-q]').forEach((e,i)=>{tag(e,String(i+1));e.style.position='relative'})}
+{const _d=btQsDraw;btQsDraw=function(){_d.apply(this,arguments);kbTags()}}
+setInterval(kbTags,700);
+(function(){const s=document.createElement('style');s.textContent=`body:not(.mob) [data-kb]::after{content:attr(data-kb);position:absolute;top:-6px;right:-6px;background:#4a3a5a;color:#fff;font:700 10px/1 sans-serif;padding:3px 4px;border-radius:6px;pointer-events:none;box-shadow:0 1px 2px #0005;z-index:3}`;document.head.appendChild(s)})();
+(function(){const s=document.createElement('style');s.textContent=`body.inbt #rcl #bJ{left:4px!important;bottom:4px!important;top:auto!important;right:auto!important}
+#rcl .rsk.rsk0{left:8px!important;right:auto!important;bottom:76px!important}#rcl .rsk.rsk1{left:auto!important;right:20px!important;bottom:108px!important}#rcl{height:170px}`;document.head.appendChild(s)})();
+(function(){const s=document.createElement('style');s.textContent=`#rcl .rsk{overflow:visible!important}.tipbt{display:none}body.inbt .tip{display:none}body.inbt .tipbt{display:block}body.mob .tipbt{display:none!important}`;document.head.appendChild(s);
+ const t=document.querySelector('.tip');if(t)t.insertAdjacentHTML('afterend','<div class="tip tipbt" style="font-size:12px;text-align:center;line-height:1.8;color:#6b8a70">⚔ 던전 키: <b>←→</b> 이동 · <b>W</b> 점프 · <b>Space</b> 기본 공격 · <b>R</b> 스킬 1 · <b>T</b> 스킬 2<br><b>1 2 3</b> 물약칸 · <b>4</b> 음식 · <b>Esc</b> 멈춤</div>')})();
 
 
 </script></body></html>
