@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>몽글섬 라이프</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#cdebd6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="몽글섬"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><title>몽글섬 라이프</title>
 <style>
 :root{--cream:#fff8e7;--line:#c9a77a;--ink:#5b4636;--soft:#f3e6c8}
 *{box-sizing:border-box}
@@ -4017,7 +4017,7 @@ var QOD=null;
 {const _ba=bagAfter;bagAfter=function(){_ba();document.querySelectorAll('[data-qod]').forEach(e=>e.onclick=()=>{QOD=QOD===e.dataset.qod?null:e.dataset.qod;keepScroll(()=>myInfo('bag'))})}}
 // ---------- 내 정보 창: 아래에 항상 보이는 닫기 ----------
 (function(){const s=document.createElement('style');s.textContent=`.qorbbar button{background:#f4ecff;border-radius:6px;padding:3px 7px;font-size:12px;border:1px solid #e0d0f8}.qorbbar button.on{background:#e0ccff;border-color:#b89aff}.qodd{background:#f8f2ff;border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.6;margin:4px 0}
-.iwfx{position:sticky;bottom:0;display:block;width:100%;margin-top:10px;padding:10px;font-size:15px;font-weight:700;background:#fff;border:2px solid #e0c8b8;border-radius:12px;box-shadow:0 -4px 10px #0000001a;z-index:9}`;document.head.appendChild(s)})();
+.iwfx{position:sticky;top:0;height:0;z-index:20}.iwfx button{position:absolute;right:2px;top:2px;width:34px;height:34px;border-radius:50%;border:2px solid #e0c8b8;background:#fff;font-size:17px;font-weight:700;color:#8a5a5a;padding:0;box-shadow:0 2px 6px #0002}.iw2 .iwh .iwx{visibility:hidden}`;document.head.appendChild(s)})();
 
 // ===== pgem.js : 2차 스킬석 · 보조석 · 구멍 · 이펙트 =====
 // 태그: me 근접 · ma 마법 · pr 투사체 · ar 범위 · mv 이동 · fi 불 · ic 얼음 · bo 번개
@@ -4507,7 +4507,7 @@ function d4Spawn(m,n){const L=BT.L,z=L.z,tp=ZMOB[z][0],base=MT[tp];for(let i=0;i
   if(m.role==='bomb'&&m.fuse){g.fillStyle=((n*12)|0)%2?'#ff3a3a88':'#ffffff88';g.beginPath();g.arc(X(mx),Y(m.y+m.h/2),(m.w*.9)*k,0,7);g.fill()}
   if(m.tr){if(hasT(m,'shield')&&(m.sh>0||(BT.guest&&m.hp>m.mx*.66))){g.strokeStyle='#7ac8ffcc';g.lineWidth=2*k;g.beginPath();g.arc(X(mx),Y(m.y+m.h/2),(m.w*.85)*k,0,7);g.stroke()}
    if(hasT(m,'burn')){g.fillStyle='#ff7a3a40';g.beginPath();g.arc(X(mx),Y(m.y+m.h/2),30*k,0,7);g.fill()}
-   txt(m.n,X(mx),Y(m.y-14),'#ffe86a',7.5)}
+}
   const tw=m.boss&&(m.tele>n?m.next:m.tw);if(tw){g.globalAlpha=.55+.3*Math.sin(n*20);g.fillStyle='#ff2a3a';const by=m.y+m.h;
    if(tw==='jump'){g.beginPath();g.ellipse(X(p.x+p.w/2),Y(L.gy-2),34*k,6*k,0,0,7);g.fill()}
    else if(tw==='charge'){const dir=Math.sign(p.x-m.x)||1,x0=dir>0?m.x+m.w:m.x-200;g.fillRect(X(x0),Y(by-24),200*k,24*k)}
@@ -4558,7 +4558,109 @@ fbKey=function(){return null};
 {const _bb=bagBody;bagBody=function(){let h=_bb();if(BAGT==='c')h=h.replace(/<div class="bcell c"><span style="font-size:22px">[^<]*<\/span><b>[^<]*조각[^<]*<\/b><i>[^<]*<\/i><\/div>/g,'');return h}}
 
 // 내 정보 창: 아래에 항상 보이는 닫기
-{const _mi=myInfo;myInfo=function(tab){_mi(tab);const box=document.querySelector('#modal .box');if(!box||!box.classList.contains('iw2')||box.querySelector('.iwfx'))return;const bt=document.createElement('button');bt.className='iwfx';bt.textContent='닫기 ✕';bt.onclick=()=>closeModal();box.appendChild(bt)}}
+{const _mi=myInfo;myInfo=function(tab){_mi(tab);const box=document.querySelector('#modal .box');if(!box||!box.classList.contains('iw2')||box.querySelector('.iwfx'))return;const tp=document.createElement('div');tp.className='iwfx';tp.innerHTML='<button aria-label="닫기">✕</button>';tp.querySelector('button').onclick=()=>closeModal();box.insertBefore(tp,box.firstChild)}}
+// ---------- 동굴 입구 ↔ 내 정보 오가기 ----------
+var INFOL=false;
+{const _lb=btLobby;btLobby=function(tab){_lb(tab);if(BT)return;const box=document.querySelector('#modal .box');if(!box)return;const inf=box.querySelector('#lbinfo'),go=[...box.querySelectorAll('button')].find(e=>/🗺 지도/.test(e.textContent));
+ if(inf&&go&&go.nextElementSibling!==inf)go.after(inf);if(inf&&!inf.dataset.l2){inf.dataset.l2=1;inf.addEventListener('click',()=>{INFOL=true},true)}}}
+{const _mi=myInfo;myInfo=function(tab){_mi(tab);if(BT||!INFOL)return;const box=document.querySelector('#modal .box');const bar=box&&box.querySelector('.iwtab');if(!bar||bar.querySelector('[data-itmap]'))return;
+ const bt=document.createElement('button');bt.dataset.itmap=1;bt.textContent='🗺 지도';bt.onclick=()=>{INFO.on=false;INFOL=false;btTab='go';btLobby('go')};bar.insertBefore(bt,bar.firstChild)}}
+{const _cm=closeModal;closeModal=function(...a){const r=_cm(...a);if(!mOpen)INFOL=false;return r}}
+
+// ===== pmob.js : 폰 조작 개선 (메뉴 접기 · 스크롤 막기 · 가로 화면 · 점프 버튼 · 오른손 버튼 모으기) =====
+(function(){
+ const top=$('top'),ctrl=$('ctrl'),bA=$('bA'),gw=$('gw');if(!top||!ctrl||!bA)return;
+ const isMob=()=>matchMedia('(pointer:coarse)').matches||innerWidth<=700;
+ const isLand=()=>isMob()&&innerWidth>innerHeight&&innerHeight<=560;
+ // ---------- D. ☰ 메뉴 ----------
+ const tb=document.createElement('div');tb.id='topb';const mb=document.createElement('button');mb.id='mnu';mb.setAttribute('aria-label','메뉴');mb.innerHTML='☰';
+ const move=()=>{[...top.querySelectorAll(':scope > .ab, :scope > button:not(#mnu)')].forEach(b=>tb.appendChild(b))};move();top.appendChild(mb);top.appendChild(tb);
+ new MutationObserver(move).observe(top,{childList:true});
+ mb.onclick=e=>{e.stopPropagation();document.body.classList.toggle('mopen')};
+ tb.addEventListener('click',()=>{if(document.body.classList.contains('mob'))document.body.classList.remove('mopen')});
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#top'))document.body.classList.remove('mopen')});
+ // ---------- F. 오른손 버튼 모으기 ----------
+ const rc=document.createElement('div');rc.id='rcl';bA.parentNode.insertBefore(rc,bA);rc.appendChild(bA);
+ const jb=document.createElement('button');jb.id='bJ';jb.innerHTML='⬆<br><small>점프</small>';rc.appendChild(jb);
+ const up=v=>{try{BIN.up=v}catch(e){}};
+ jb.addEventListener('pointerdown',e=>{e.preventDefault();try{jb.setPointerCapture(e.pointerId)}catch(_){}up(true);jb.classList.add('on')});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>jb.addEventListener(t,()=>{up(false);jb.classList.remove('on')}));
+ // 던전 스킬 버튼을 오른손 쪽으로
+ const grab=()=>{if(!document.body.classList.contains('mob'))return;['btsk','btsk2'].forEach((id,i)=>{const e=$(id);if(e&&e.parentNode!==rc){e.classList.add('rsk','rsk'+i);rc.appendChild(e)}})};
+ const drop=()=>{rc.querySelectorAll('#btsk,#btsk2').forEach(e=>e.remove())};
+ {const _m=btMountUI;btMountUI=function(){_m();setTimeout(grab,0);setTimeout(grab,300)}}
+ {const _u=btUnmountUI;btUnmountUI=function(){drop();return _u.apply(this,arguments)}}
+ setInterval(()=>{if(typeof BT==='undefined'||!BT)drop();else grab();document.body.classList.toggle('inbt',!!(typeof BT!=='undefined'&&BT))},500);
+ // ---------- B. 스크롤 · 확대 막기 ----------
+ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+ document.addEventListener('dblclick',e=>{if(document.body.classList.contains('mob'))e.preventDefault()},{passive:false});
+ let lt=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lt<300&&!e.target.closest('input,textarea,select'))e.preventDefault();lt=n},{passive:false});
+ document.addEventListener('touchmove',e=>{if(!document.body.classList.contains('mob'))return;if(e.touches.length>1){e.preventDefault();return}if(!e.target.closest('.box,#topb,#mb'))e.preventDefault()},{passive:false});
+ // ---------- 세로 / 가로 ----------
+ const apply=()=>{const m=isMob(),l=isLand();document.body.classList.toggle('mob',m);document.body.classList.toggle('land',l);
+  if(l){const sh=innerHeight-30;$('scr').style.width=Math.min(innerWidth-320,sh*1.5)+'px'}else $('scr').style.width='';
+  try{if(typeof btResize==='function'&&BT)setTimeout(btResize,50)}catch(e){}};
+ apply();addEventListener('resize',apply);addEventListener('orientationchange',()=>setTimeout(apply,200));
+ // ---------- CSS ----------
+ const s=document.createElement('style');s.textContent=`
+#mnu,#bJ{display:none}#topb{display:contents}
+html,body{overscroll-behavior:none}button{touch-action:manipulation}
+body.mob{position:fixed;inset:0;overflow:hidden}
+body.mob #gw{padding:6px 8px;height:100%;display:flex;flex-direction:column}
+body.mob #top{position:relative;margin-bottom:6px;flex-wrap:nowrap}
+body.mob #top h1{font-size:17px}
+body.mob #mnu{display:flex;align-items:center;justify-content:center;width:40px;height:34px;border-radius:10px;border:2px solid var(--line);background:var(--cream);font-size:20px;color:var(--ink);padding:0;flex:none}
+body.mob #topb{display:none;position:absolute;right:0;top:40px;z-index:80;background:var(--cream);border:3px solid var(--line);border-radius:14px;padding:8px;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:240px;box-shadow:0 6px 16px #0003}
+body.mob.mopen #topb{display:grid}
+body.mob #topb .ab,body.mob #topb button{width:100%;margin:0;padding:10px 4px;font-size:14px}
+body.mob #ctrl{margin-top:8px}body.mob #ctrl .tip{display:none}
+#rcl{position:relative;flex:none}
+body.mob #rcl{width:170px;height:150px}
+body.mob #rcl #bA{position:absolute;right:4px;bottom:4px}
+body.mob.inbt #bJ{display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute;left:4px;bottom:6px;width:62px;height:62px;border-radius:50%;border:3px solid var(--line);background:#e8f6ff;font-size:20px;color:#3a6a9a;padding:0;line-height:1}
+#bJ small{font-size:10px}#bJ.on{background:#bfe0ff;transform:scale(.95)}
+#rcl .rsk{position:absolute!important;left:auto!important;top:auto!important;width:56px!important;height:56px!important;z-index:5}
+#rcl .rsk0{right:106px!important;bottom:76px!important}
+#rcl .rsk1{right:44px!important;bottom:104px!important}
+body.land #gw{padding:6px 8px;display:grid;grid-template-columns:140px 1fr 170px;grid-template-rows:1fr;align-items:end;max-width:none}
+body.land #top{position:absolute;right:8px;top:6px;z-index:90;margin:0}
+body.land #top h1{display:none}
+body.land #mmw{transform:scale(.62);transform-origin:right bottom}
+body.land #modal .box{max-width:min(92vw,760px)!important}
+body.land #modal .box.iw2{max-width:min(92vw,680px)!important}
+body.land .iwh{padding:6px 10px!important;margin-bottom:6px!important}
+body.land .bagtop{padding:6px!important;margin-bottom:6px!important}
+body.land #bagcv{height:56px;width:auto}
+body.land .bslot{transform:scale(.9)}
+body.land #joy{width:112px;height:112px}
+body.land #fcol{grid-column:3;grid-row:1;align-self:start;justify-self:center;margin:44px 0 0 0!important}
+body.land #rcl{width:160px;height:140px}
+body.land #scr{grid-column:2;grid-row:1;justify-self:center;align-self:center}
+body.land #ctrl{display:contents}
+body.land #joy{grid-column:1;grid-row:1;justify-self:center;align-self:end;margin-bottom:8px}
+body.land #rcl{grid-column:3;grid-row:1;justify-self:end;align-self:end}
+.box{touch-action:pan-y}
+body.mob #modal{position:fixed;inset:0;z-index:100;padding:8px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+body.mob #modal .box{max-height:100%;padding:10px 12px;border-radius:16px}
+body.mob #modal .row{padding:4px 0;font-size:13px}
+body.mob #modal .row img{width:26px;height:26px}
+body.mob #modal .gb{padding:5px 9px}
+body.mob #modal .tabs{gap:4px;margin-bottom:6px}
+body.mob #modal .tabs .gb{padding:4px 8px;font-size:12px}
+body.mob .hsg{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;margin-bottom:8px!important}
+body.mob .hsc{padding:2px!important;min-height:0!important}
+body.mob .hsc img{width:28px!important;height:36px!important}
+body.mob .hsc span{font-size:10px!important}`;document.head.appendChild(s)})();
+// ---------- 앱처럼 쓰기 (홈 화면에 추가) 버튼 ----------
+(function(){let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
+ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+ const add=()=>{const tb=$('topb');if(!tb||$('bApp')||standalone())return;const b=document.createElement('button');b.className='ab';b.id='bApp';b.textContent='📲 앱처럼 쓰기';b.onclick=()=>{
+  if(dp){dp.prompt();dp.userChoice.then(r=>{if(r.outcome==='accepted'){toast('홈 화면에 몽글섬이 생겼어요!');b.remove()}dp=null});return}
+  openModal(head('📲 앱처럼 쓰기')+(ios?`<div class="appg"><p><b>사파리</b>에서 해요 (다른 앱 안에서 열었으면 사파리로 열어 주세요)</p><ol><li>화면 아래 <b>공유 버튼</b> <span class="ico">⬆︎</span> 누르기</li><li>목록을 내려서 <b>"홈 화면에 추가"</b> 누르기</li><li>오른쪽 위 <b>"추가"</b> 누르기</li></ol><p>그다음부터 홈 화면의 <b>몽글섬</b> 아이콘으로 열면 돼요!</p><p class="muted">처음 한 번은 이름·비밀번호로 다시 들어가야 할 수 있어요</p></div>`
+  :`<div class="appg"><p><b>크롬</b>에서 해요</p><ol><li>오른쪽 위 <b>⋮</b> 누르기</li><li><b>"홈 화면에 추가"</b> 또는 <b>"앱 설치"</b> 누르기</li><li><b>"설치"</b> 누르기</li></ol><p>그다음부터 홈 화면의 <b>몽글섬</b> 아이콘으로 열면 돼요!</p></div>`)+'<button class="gb big" style="width:100%" onclick="closeModal()">알겠어요</button>')};tb.appendChild(b)};
+ add();setTimeout(add,1500);
+ const s=document.createElement('style');s.textContent=`.appg{font-size:15px;line-height:1.7}.appg ol{padding-left:22px;margin:6px 0}.appg li{margin:4px 0}.appg .ico{display:inline-block;border:2px solid #3a7ae0;color:#3a7ae0;border-radius:6px;padding:0 5px;font-size:13px}`;document.head.appendChild(s)})();
 
 const BG=document.createElement('canvas');BG.width=MW*T;BG.height=MH*T;
 function buildBG(){const P=SPAL[season()];const b=BG.getContext('2d');const tufts=(X,Y,h,c,c2)=>{b.fillStyle=c;for(let k=0;k<3;k++){const px=(h>>(k*5))%13,py=(h>>(k*5+3))%12;b.fillRect(X+px,Y+py+1,1,2);b.fillRect(X+px+1,Y+py,1,2)}b.fillStyle=c2;b.fillRect(X+(h>>12)%15,Y+(h>>17)%15,1,1)};
