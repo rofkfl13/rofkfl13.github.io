@@ -6631,6 +6631,25 @@ function dispPick(d){const xs=S.inv.filter(([id])=>isShow(id));if(!xs.length){to
   ctx.fillStyle=`rgba(255,240,180,${(.14+Math.sin(t*3+x)*.08).toFixed(2)})`;ctx.beginPath();ctx.arc(X,Y-h/2,9,0,7);ctx.fill()}])})}}
 // 진열 가구를 집어 들면 올려둔 트로피도 가방으로
 {const _pf=pickFurn;pickFurn=function(k){const d=S.house[k];if(d&&DISPF[d[2]]){const key=S.scene+'|'+d[0]+','+d[1],cur=dispI()[key];if(cur){once('dpr'+key,async()=>{const r=await NET.tx('island/disp/'+key,v=>v===cur?null:undefined);if(r.committed)addItem(cur)})}}return _pf(k)}}
+// ---------- 식충식물 종류별 씨앗 (팔면 진열 · 아주 귀한 건 제외) · 황금 당근 씨앗 진열 안 함 ----------
+const CSEED=CARNI.filter(v=>v[3]<5).map(v=>v[0]);const RAREC=new Set(['gcarrot']);CARNI.forEach(v=>{if(v[3]>=5)RAREC.add(v[0])});
+CSEED.forEach(id=>{const it=IT[id];def('seed_'+id,it.n+' 씨앗',Math.round(it.p*.1),IT.seed_carni.ic,'seed',{desc:'심으면 '+it.n+'이(가) 자라요 · 주변에 곤충이 모여요',crop:id})});
+const cSeedP=id=>Math.round(IT[id].p*.3/10)*10;
+function cPlantData(c,gh){const now=nowS();return gh?{c,g0:0,t0:now,w:false,f:false,gh:1}:{c,g0:0,t0:now,w:false,f:false,rd:false,wa:now+(6+Math.random()*6)*3600e3,pa:now+9e9}}
+{const _pl=plant;plant=function(tx,ty,sid){const c=sid.slice(5);if(!sid.startsWith('seed_')||!CSEED.includes(c))return _pl(tx,ty,sid);if(!cnt(sid))return;const key=tx+','+ty;
+ once('p'+key,async()=>{const r=await NET.tx('island/plots/'+key,cur=>cur?undefined:cPlantData(c));if(!r.committed){toast('이미 무언가 심겨 있어요');return}remItem(sid);beep(600,.05);save(true);toast(`${IT[c].n} 씨앗을 심었다!`)})}}
+{const _gp=ghPlant;ghPlant=function(i,sid){const c=sid.slice(5);if(!sid.startsWith('seed_')||!CSEED.includes(c))return _gp(i,sid);if(!cnt(sid))return;once('pg'+i,async()=>{const r=await NET.tx('island/plots/g'+i,cur=>cur?undefined:cPlantData(c,1));if(r.committed){remItem(sid);save(true);beep(600,.05);toast(`${IT[c].n} 씨앗을 심었다!`)}})}}
+// 팔면 진열 (식충식물) · 귀한 건 진열 안 함
+{const _sr=sellRaw;sellRaw=function(id,n){const bs=(IT[id]&&IT[id].base)||id;const had=S.unl&&S.unl[bs];const r=_sr(id,n);if(RAREC.has(bs)&&!had&&S.unl){delete S.unl[bs];r.u=null}
+ if(IT[bs]&&IT[bs].cat==='carni'&&CSEED.includes(bs)&&S.unl&&!S.unl[bs]&&r.t){S.unl[bs]=1;r.u=IT[bs].n+' 씨앗'}return r}}
+{const _sh=shopUI;shopUI=function(){_sh();try{if(S.unl)RAREC.forEach(k=>{delete S.unl[k]});document.querySelectorAll('#modal [data-b="seed_gcarrot"]').forEach(e=>{const row=e.closest('.row');if(row)row.remove()});
+ if(shopTab!=='buy')return;const box=document.querySelector('#modal .box')||$('mb');if(!box)return;const on=CSEED.filter(c=>S.unl&&S.unl[c]);const lk=CSEED.length-on.length;
+ let h=`<h3 style="margin:12px 0 4px">🪴 식충식물 씨앗</h3>`;h+=on.map(c=>{const sid='seed_'+c,p=cSeedP(c);return`<div class="row"><img src="${url(c)}"><span style="flex:1">${IT[sid].n}<br><span class="muted">곤충이 모여요 · ${RCOL&&IT[c].r?rlab(IT[c].r):''}</span></span><span>${fmt(p)}</span><button class="gb" data-cb="${sid}|1">사기</button><button class="gb" data-cb="${sid}|5">5개</button></div>`}).join('');
+ if(lk)h+=`<p class="muted">식충식물은 한 번 팔면 그 씨앗이 진열돼요 (아직 ${lk}종 숨김) · 황금처럼 아주 귀한 건 진열 안 해요</p>`;
+ const anchor=[...box.querySelectorAll('.row')].pop();if(anchor)anchor.insertAdjacentHTML('afterend',h);else box.insertAdjacentHTML('beforeend',h);
+ box.querySelectorAll('[data-cb]').forEach(e=>e.onclick=()=>{const[sid,ns]=e.dataset.cb.split('|'),n=+ns,p=cSeedP(sid.slice(5))*n;if(S.coins<p){toast('코인이 모자라요');return}if(!addItem(sid,n)){toast('가방이 꽉 찼어요');return}S.coins-=p;beep(990,.06);save(true);toast(`${IT[sid].n} ${n}개 샀어요!`);keepScroll(()=>shopUI())})}catch(e){console.warn(e)}}}
+// 기존에 열려 있던 귀한 씨앗 닫기
+setInterval(()=>{try{if(S&&S.unl)RAREC.forEach(k=>{if(S.unl[k])delete S.unl[k]})}catch(e){}},3000);
 
 
 </script></body></html>
