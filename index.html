@@ -7231,5 +7231,483 @@ setInterval(()=>{try{if(S)festGather(!!(typeof festOn==='function'&&festOn()))}c
 const FTALK=['별똥별 축제다! 소원 빌었어요?','하늘성이 다시 빛나서 너무 좋아요!','불꽃놀이 같이 봐요~','스텔라가 별을 잔뜩 내려 줬대요!','오늘은 밤새 놀 거예요!'];
 {const _sd=seasonDecoL;seasonDecoL=function(L){_sd(L);if(!FGATH||(S.scene||'out')!=='out')return;const t=nowS()/1000;NPCS.forEach((n,i)=>{if(n.fx||!n.z0)return;if(Math.floor(t/4+i)%5!==0)return;const tx=FTALK[(i+Math.floor(t/20))%FTALK.length];L.push([99998,()=>{ctx.font='bold 7px sans-serif';const w=ctx.measureText(tx).width+8,X=n.x+8-w/2,Y=n.y-14;ctx.fillStyle='rgba(255,252,240,.95)';ctx.fillRect(X,Y,w,10);ctx.strokeStyle='#e0c8a0';ctx.lineWidth=1;ctx.strokeRect(X+.5,Y+.5,w-1,9);ctx.fillStyle='#5a4a3a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(tx,n.x+8,Y+5);ctx.textAlign='left';ctx.textBaseline='alphabetic'}])})}}
 
+// ===== pfix4.js : 화면 튐 · 같이 던전 맵 엇갈림 고치기 =====
+// 1) 화면을 누를 때 캔버스로 포커스가 가면서 페이지가 위로 튀는 것 막기
+try{const _f=HTMLElement.prototype.focus;cv.focus=function(){try{_f.call(cv,{preventScroll:true})}catch(e){_f.call(cv)}}}catch(e){}
+// 2) 창을 다시 그릴 때 안쪽 스크롤 위치 지키기 (가방·상점 목록 등)
+{const _om=openModal;openModal=function(h){const open=$('modal').style.display==='flex',keep=[],wy=window.scrollY;
+ if(open)mb.querySelectorAll('*').forEach(e=>{if(e.scrollTop>0&&e.className&&typeof e.className==='string')keep.push([e.tagName+'.'+e.className.trim().split(/\s+/)[0],e.scrollTop])});
+ const box=document.querySelector('#modal .box'),bt=open&&box?box.scrollTop:0;
+ const r=_om.apply(this,arguments);
+ if(open){keep.forEach(([s,t])=>{const[tg,c]=s.split('.');const e=[...mb.querySelectorAll(tg.toLowerCase()+(c?'.'+CSS.escape(c):''))].find(x=>x.scrollHeight>x.clientHeight);if(e)e.scrollTop=t});const b2=document.querySelector('#modal .box');if(b2&&bt)b2.scrollTop=bt}
+ if(Math.abs(window.scrollY-wy)>2)window.scrollTo(0,wy);return r}}
+// 3) 둘이 같은 층에 거의 동시에 들어오면 둘 다 방장이 돼서 맵이 달라지던 문제
+//    → 아이디가 큰 쪽이 상대 방장의 맵으로 다시 들어가요
+{const _hs=tdHostSend;tdHostSend=function(force){try{const key=BT&&BT.key,n=nnow(),r=key&&BMP.rooms[key];
+ if(r&&r.h&&r.h!==ME&&r.sd&&r.sd!==BT.seed&&n-(r.ts||0)<2500&&BMP.oth[r.h]&&BMP.oth[r.h].k===key&&ME>r.h&&!BT.dead&&bnow()-(BT.rejoinT||-99)>4){BT.rejoinT=bnow();setTimeout(()=>{if(!BT||BT.key!==key)return;btLoad(r.kd&&r.kd!=='norm'?r.kd:undefined);btBanner('친구 맵으로 맞췄어요! 같이 사냥해요','#ff9ac0')},0);return}}catch(e){}return _hs(force)}}
+// 4) 방장이 나가면 방 기록 지우기 · 손님은 방장 맵이 바뀌면 다시 맞추기
+{const _e=btEnd;btEnd=function(){try{if(BT&&BT.host&&BT.key&&NET&&ME){const r=BMP.rooms[BT.key];if(r&&r.h===ME){NET.set('bt/fl/'+BT.key,null);delete BMP.rooms[BT.key]}}}catch(e){}return _e.apply(this,arguments)}}
+{const _g=tdGuestApply;tdGuestApply=function(){try{const r=BT&&BT.key&&BMP.rooms[BT.key];if(r&&r.h&&r.h!==ME&&r.sd&&r.sd!==BT.seed&&!BT.dead&&bnow()-(BT.rejoinT||-99)>3){BT.rejoinT=bnow();const k=BT.key;setTimeout(()=>{if(BT&&BT.key===k){btLoad(r.kd&&r.kd!=='norm'?r.kd:undefined);btBanner('친구 맵으로 다시 맞췄어요','#ff9ac0')}},0);return}}catch(e){}return _g.apply(this,arguments)}}
+
+// ===== pui1.js : 1단계 — 공통 틀 · 버튼 색 · 용어 통일 =====
+// ---------- 1. 공통 스타일 ----------
+(function(){const st=document.createElement('style');st.textContent=`
+#modal .box{position:relative}
+.uihd{display:flex;align-items:center;gap:8px;margin-bottom:10px;min-height:36px;padding-right:46px}
+.uihd b{font-size:18px;flex:1;min-width:0}
+.uix{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;background:#fffdf8;border:2px solid #e0c8a0;color:#8a6a50;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:5;box-shadow:0 2px 0 #e0c8a0}
+.uix:hover{background:#fff1d0}
+.gb.on,.tabs .gb.on{background:#ff9ac0!important;border-color:#e07aa0!important;color:#fff!important}
+.ui-y{background:linear-gradient(#ffe9a8,#ffd36a)!important;border:2px solid #c8921e!important;box-shadow:0 2px 0 #b07d12!important;color:#5a3a10!important;font-weight:800}
+.ui-p{background:linear-gradient(#ffb6d0,#ff8ab4)!important;border:2px solid #e07aa0!important;box-shadow:0 2px 0 #c8608a!important;color:#fff!important;font-weight:800}
+.ui-y:disabled,.ui-p:disabled{background:#e6e2dc!important;border-color:#bdb6ac!important;box-shadow:none!important;color:#8a8278!important}
+@media (max-width:600px){#modal{padding:56px 18px!important}#modal .box{max-height:100%;padding:14px 14px 16px}}
+`;document.head.appendChild(st)})();
+
+// ---------- 2. 창 제목 줄 ----------
+head=function(t){return`<div class="uihd"><b>${t}</b><span class="pill">🪙 ${fmt(S.coins)}</span><button class="uix" data-x aria-label="닫기">✕</button></div>`};
+
+// ---------- 3. 용어 · 표기 ----------
+const UIW=[
+ [/지금 끼고 있는 것/g,'착용 중'],[/1초당 피해/g,'초당 피해'],[/전부↑/g,'모든 능력치↑'],
+ [/금별/g,'★★★'],[/은별/g,'★★'],[/동별/g,'★'],
+ [/⚔ 전투 가방 · 장비 보기/g,'⚔ 전투 장비'],[/👤 내 정보 · 전투 가방 · 장비/g,'⚔ 전투 장비'],
+ [/친구 맵으로 맞췄어요! 같이 사냥해요/g,'친구와 합류했어요!'],[/친구 맵으로 다시 맞췄어요/g,'친구와 합류했어요!'],
+ [/(\d[\d,]*)\s?코인(?![이을를은과도])/g,'🪙 $1'],
+ [/쿨\s?(\d+(?:\.\d+)?)s\b/g,'쿨 $1초'],[/쿨타임\s?(\d+(?:\.\d+)?)s\b/g,'쿨타임 $1초']];
+function uiWord(s){if(typeof s!=='string'||!s)return s;for(const[a,b]of UIW)s=s.replace(a,b);return s.replace(/🪙\s?🪙/g,'🪙')}
+// 버튼 역할 → 색
+const UI_Y=/(사기|팔기|받기|내기|합성|가방에 넣기|구매|고용|🪙\s?[\d,]+|⭐\s?[\d,]+)/,UI_P=/(^|\s)(끼기|만들기|기증|등록|완료|데리고|찍기|올리기|도전|대접|입기|요리하기)(\s|$|!)/,UI_N=/(닫기|취소|빼기|벗기|지우기|되돌리기|뒤로|로그아웃)/;
+function uiBtn(b){if(b.dataset.uic)return;const t=(b.textContent||'').trim();if(!t||b.classList.contains('uix')||b.dataset.tab!==undefined||b.dataset.q2t!==undefined||b.dataset.rft!==undefined||b.closest('.tabs,.q2tabs,.q2chips,.dxz'))return;
+ if(UI_N.test(t)){b.dataset.uic='n';return}
+ if(UI_Y.test(t)){b.classList.add('ui-y');b.dataset.uic='y'}else if(UI_P.test(t)){b.classList.add('ui-p');b.dataset.uic='p'}}
+function uiFix(root){if(!root)return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const L=[];while(n=w.nextNode())L.push(n);
+ L.forEach(t=>{const p=t.parentNode;if(!p||p.closest('script,style,textarea,input'))return;const v=uiWord(t.nodeValue);if(v!==t.nodeValue)t.nodeValue=v});
+ root.querySelectorAll('button').forEach(b=>{
+  // 남은 "닫기" 버튼은 둥근 ✕로
+  if((b.textContent||'').trim()==='닫기'&&!b.classList.contains('uix')&&b.closest('#modal .box')){const bx=b.closest('#modal .box');if(!bx.querySelector('.uix')||bx.querySelector('.uix')===b){b.classList.add('uix');b.textContent='✕'}}
+  uiBtn(b)});
+ // 마을 가방 "펫" 탭 → 반려동물
+ root.querySelectorAll('.tabs .gb').forEach(b=>{if((b.textContent||'').trim()==='펫')b.textContent='반려동물'})}
+// 창이 바뀔 때마다 정리
+(function(){const m=$('modal');if(!m)return;let busy=false;const ob=new MutationObserver(()=>{if(busy)return;busy=true;try{uiFix(m)}catch(e){}busy=false});ob.observe(m,{childList:true,subtree:true,characterData:true})})();
+// 토스트 · 전투 배너 문구
+{const _t=toast;toast=function(s){return _t(uiWord(s))}}
+{const _b=btBanner;btBanner=function(t,c){return _b(uiWord(t),c)}}
+// 화면 위 코인 표시 "🪙 1,200"
+(function(){const e=$('hc');if(!e)return;const d=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');Object.defineProperty(e,'textContent',{get(){return d.get.call(this)},set(v){const t=uiWord(String(v));if(d.get.call(this)!==t)d.set.call(this,t)},configurable:true})})();
+
+// ===== pbal2.js : 2단계 — 밸런스 · 몬스터 섞기 · 장판 엘리트 · 보스 경고 =====
+// ---------- 1. 받는 피해: 비율 방어 + 초반 계단식 + 무적 0.5초 ----------
+const STEPM=f=>f<=10?.6:f<=20?.75:f<=30?.9:1;
+{const _h=tdHurt;tdHurt=function(dmg,from,soft){
+ try{if(BT&&!BT.dead&&dmg>0){const st=stats(),M=tdMods(),dr=Math.min(.9,M.dr||0),def=Math.max(0,st.def||0);
+  const mul=BT.inf?1:STEPM(BT.f),want=dmg*mul*(1-dr)*100/(100+def);
+  dmg=(want+def*.8)/Math.max(.1,1-dr)}}catch(e){}
+ const p=BT&&BT.p,n=bnow(),before=p?p.inv:0;const r=_h(dmg,from,soft);
+ try{if(p&&!soft&&p.inv>before&&p.inv>n+.55)p.inv=n+.5}catch(e){}return r}}
+// ---------- 2. 단검 기본 공격 -10% (치명타 15%는 그대로) ----------
+try{if(TBA.dg&&!TBA.dg._b2){TBA.dg.mul=+(TBA.dg.mul*.9).toFixed(3);TBA.dg._b2=1}}catch(e){}
+// ---------- 3. 등급 보너스: 일반 100 · 고급 105 · 희귀 110 · 전설 120% (무기·방어구, 이미 가진 것 포함) ----------
+const GRM=[1,1.05,1.1,1.2];
+{const _r=qReg;qReg=function(it){const e=_r(it);try{const B=QB[it.b],z=it.z,g=GRM[Math.max(0,Math.min(3,it.r||0))],E=BEQ[it.u]||e;
+ if(B&&E){if(B.t==='w')E.atk=Math.round(B.atk[z]*g);else if(B.t==='a'){E.def=Math.round(B.def[z]*g);if(B.hp&&E.hp!=null)E.hp=Math.round(B.hp[z]*g)}
+  else if(B.t==='h'||(B.t!=='s'&&B.t!=='w'&&B.t!=='a')){if(B.def)E.hdef=Math.round(B.def[z]*g);if(B.hp)E.hhp=Math.round(B.hp[z]*g)}}}catch(err){}return e}}
+// 이미 가진 장비 다시 계산
+try{(bst().items||[]).forEach(it=>{try{qReg(it)}catch(e){}})}catch(e){}
+
+// ---------- 4. 초반 층도 몬스터 4종 섞기 ----------
+tdSpawnWave=function(r){const L=BT.L,fk=BT.inf?BT.f-CMAX:BT.f,n=Math.min(9,3+Math.floor(fk/4)+Math.floor(Math.random()*3)),p=BT.p;
+ const kinds=(fk%10<3&&!BT.inf)?Math.min(4,ZMT[L.z].length):ZMT[L.z].length;
+ for(let k=0;k<n;k++){let x,y,g=0;do{x=(r.x+1.5+Math.random()*(r.w-3))*TDT;y=(r.y+1.5+Math.random()*(r.h-3))*TDT;g++}while(g<30&&(tdHit(L,x,y,7)||Math.hypot(x-p.x,y-p.y)<60));
+  const id=ZMT[L.z][Math.floor(Math.random()*kinds)];const m=tdSpawnMob(id,x,y,{elite:Math.random()<.06+fk*.002});m.spawnT=bnow()+.6}};
+
+// ---------- 5. 장판 엘리트 (30층부터 · 방마다 15%) ----------
+const AOE_R=2.2*TDT;
+{const _w=tdSpawnWave;tdSpawnWave=function(r){_w(r);try{if(!BT||BT.guest)return;const fk=BT.f;if(fk<30||Math.random()>=.15)return;const L=BT.L,p=BT.p;
+ let x,y,g=0;do{x=(r.x+2+Math.random()*(r.w-4))*TDT;y=(r.y+2+Math.random()*(r.h-4))*TDT;g++}while(g<30&&(tdHit(L,x,y,9)||Math.hypot(x-p.x,y-p.y)<80));
+ const id=ZMT[L.z][Math.floor(Math.random()*ZMT[L.z].length)];const m=tdSpawnMob(id,x,y,{});
+ m.aoe=1;m.r*=1.4;m.sc*=1.4;m.hp*=2.5;m.max=m.hp;m.n='장판 엘리트 '+m.n;m.aoeT=bnow()+2;m.spawnT=bnow()+.6}catch(e){}}}
+{const _u=tdMobsUpdate;tdMobsUpdate=function(dt,L,p,n){_u(dt,L,p,n);try{L.mobs.forEach(m=>{if(!m.aoe||m.hp<=0||m.remote||n<(m.spawnT||0)||n<(m.aoeT||0))return;
+ const t=tdNearPl(m);if(Math.hypot(t.x-m.x,t.y-m.y)>170)return;m.aoeT=n+3.2;tdEZone(t.x,t.y,AOE_R,1.2,m.dmg*1.5,'#ff3a5a');
+ if(t===BT.p&&n>(BT.aoeHint||0)){BT.aoeHint=n+8;uiBtWarn('💨 구르기로 빠져나가요','#3a7ae0',1.6)}})}catch(e){}}}
+// 붉은 테두리 + 왕관
+{const _d=mpDrawDec2;mpDrawDec2=function(g,L,cx,cy,VW,VH){_d(g,L,cx,cy,VW,VH);try{const n=bnow();L.mobs.forEach(m=>{if(!(m.aoe||(m.n&&String(m.n).startsWith('장판 엘리트')))||m.hp<=0)return;
+ g.save();g.strokeStyle='rgba(255,58,90,'+(.6+.3*Math.sin(n*6))+')';g.lineWidth=2;g.beginPath();g.arc(m.x,m.y,m.r+4,0,7);g.stroke();
+ g.fillStyle='#ffd84a';const y=m.y-m.r-10;g.fillRect(m.x-4,y+2,8,3);g.fillRect(m.x-4,y,2,2);g.fillRect(m.x-1,y-1,2,3);g.fillRect(m.x+2,y,2,2);g.restore()})}catch(e){}}}
+
+// ---------- 6. 보스 패턴 경고 (1.8초) ----------
+const BWARN={kslime:['⚠ 꼬마 슬라임 소환!','⚠ 점프! 그림자를 피하세요'],kmush:['⚠ 독 웅덩이를 피하세요','⚠ 포자가 사방으로!'],gsnow:['⚠ 빛나는 바닥을 피하세요!','⚠ 눈덩이 연사!'],
+ fliz:['⚠ 불꽃이 사방으로!','⚠ 돌진! 빨간 선을 피하세요'],golem:['⚠ 수정 파편이 사방으로!','⚠ 회전 레이저!'],kcrab:['⚠ 물결이 퍼져요!','⚠ 집게 돌진!'],sguard:['⚠ 별똥별을 피하세요','⚠ 별빛 소용돌이!']};
+{const _b=tdBossAI;tdBossAI=function(m){const p0=m.pat,t0=m.t;const r=_b.apply(this,arguments);try{if(m.t===0&&t0>0&&m.pat!==p0&&BWARN[m.bossId])uiBtWarn(BWARN[m.bossId][m.pat?1:0],'#ffd36a',1.8)}catch(e){}return r}}
+// 경고 표시 (전투 화면 HUD가 그려요)
+function uiBtWarn(t,c,s){if(!BT)return;BT.warn={t,c,until:bnow()+(s||1.8)}}
+
+// ===== phud2.js : 2단계 — 새 전투 화면 (PC · 폰) =====
+(function(){const st=document.createElement('style');st.textContent=`
+#bthud{position:absolute;inset:0;pointer-events:none;z-index:4;font-family:inherit;display:none}
+body.inbt #bthud{display:block;visibility:visible!important}
+#bthud *{visibility:inherit}
+#bthud .pf{position:absolute;left:44px;top:6px;display:flex;gap:7px;align-items:center;background:#2a1f3acc;border-radius:14px;padding:6px 9px 6px 6px;color:#fff}
+#bthud .av{width:34px;height:34px;border-radius:50%;background:#ffe3ee;border:3px solid #ff9ac0;display:flex;align-items:center;justify-content:center;font-size:17px;position:relative;flex:none}
+#bthud .av i{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);font-style:normal;font-size:9px;font-weight:900;background:#ffd36a;color:#5a3a10;border-radius:7px;padding:0 4px;white-space:nowrap}
+#bthud .bars{width:150px}
+#bthud .bar{height:13px;border-radius:7px;background:#00000066;position:relative;overflow:hidden;margin-bottom:3px}
+#bthud .bar b{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+#bthud .bar span{position:absolute;left:7px;top:0;font-size:10px;font-weight:900;line-height:13px;text-shadow:0 1px 0 #0006;white-space:nowrap}
+#bthud .hp b{background:linear-gradient(#ff8aa6,#ff5a7a)}
+#bthud .mp{height:8px}#bthud .mp b{background:linear-gradient(#8ac4ff,#4a8aff)}#bthud .mp span{font-size:8px;line-height:8px}
+#bthud .xp{height:4px;margin:0}#bthud .xp b{background:#ffe070}
+#bthud .buf{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}#bthud .buf span{font-size:9px;background:#ffffff22;border-radius:6px;padding:1px 5px;font-weight:800}
+#bthud .fl{position:absolute;left:50%;transform:translateX(-50%);top:8px;text-align:center;white-space:nowrap}
+#bthud .fl .nm{background:#2a1f3acc;color:#fff;border-radius:12px;padding:4px 13px;font-weight:900;font-size:13px;display:inline-block}
+#bthud .fl .lf{margin-top:4px;font-size:11px;font-weight:900;background:#ff9ac0;color:#fff;border-radius:10px;padding:2px 10px;display:inline-block;box-shadow:0 2px 0 #c86a90}
+#bthud .ts{margin-top:5px;background:#fffdf8;color:#5a3a20;border:2px solid #ffb0cc;border-radius:12px;padding:3px 12px;font-weight:900;font-size:12px;opacity:.88;display:inline-block}
+#bthud .boss{position:absolute;left:50%;transform:translateX(-50%);top:8px;width:min(260px,60%);text-align:center;color:#fff}
+#bthud .boss .bn{font-size:12px;font-weight:900;margin-bottom:3px;text-shadow:0 1px 2px #000}
+#bthud .boss .bb{height:12px;border-radius:6px;background:#00000088;border:2px solid #ffffffaa;overflow:hidden}
+#bthud .boss .bb b{display:block;height:100%;background:linear-gradient(#ff8a9a,#e0405a)}
+#bthud .boss.mut .bb{border-color:#d8c4f4}#bthud .boss.mut .bb b{background:linear-gradient(#c8a0ff,#8a5ae0)}
+#bthud .wn{margin-top:6px;display:inline-block;background:#fffdf8;color:#5a3a20;border:2px solid #ffd36a;border-radius:12px;padding:4px 12px;font-weight:900;font-size:12px;box-shadow:0 3px 0 #d0a040}
+@media (max-width:600px){#bthud .pf{left:40px;padding:4px 7px 4px 4px}#bthud .bars{width:100px}#bthud .av{width:28px;height:28px;font-size:14px}#bthud .fl{top:52px}#bthud .boss{top:52px;width:80%}#bthud .buf{display:none}}
+body.inbt #toast{top:auto!important;bottom:46px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:86%;opacity:.92}
+/* 폰 버튼: 엄지 오작동 막기 (간격 12px 이상) */
+body.inbt #rcl .rsk.rsk0{left:6px!important;top:0!important;right:auto!important;bottom:auto!important}
+body.inbt #rcl .rsk.rsk1{left:6px!important;top:70px!important;right:auto!important;bottom:auto!important}
+body.inbt #rcl #bA{right:0!important;top:0!important;bottom:auto!important;left:auto!important;width:96px!important;height:96px!important}
+body.inbt #rcl #bJ{right:4px!important;left:auto!important;top:108px!important;bottom:auto!important;width:66px!important;height:58px!important;border-radius:29px!important}
+`;document.head.appendChild(st)})();
+(function(){const scr=document.getElementById('scr');if(!scr)return;const d=document.createElement('div');d.id='bthud';
+ d.innerHTML='<div class="pf"><div class="av" id="bhav">🐰<i id="bhlv">Lv.1</i></div><div class="bars"><div class="bar hp"><b id="bhhp"></b><span id="bhhpt"></span></div><div class="bar mp"><b id="bhmp"></b><span id="bhmpt"></span></div><div class="bar xp"><b id="bhxp"></b></div><div class="buf" id="bhbuf"></div></div></div>'+
+ '<div class="fl" id="bhfl"><div class="nm" id="bhnm"></div><br><div class="lf" id="bhlf"></div><br><div class="ts" id="bhts"></div></div>'+
+ '<div class="boss" id="bhboss"><div class="bn" id="bhbn"></div><div class="bb"><b id="bhbb"></b></div><div class="wn" id="bhwn"></div></div>';
+ scr.appendChild(d)})();
+// 캔버스 HUD는 미니맵만 남기기 (나머지는 위 화면이 그려요)
+tdHud=function(g,VW,VH,n){try{tdMiniMap(g,VW)}catch(e){}};
+const BHS=id=>document.getElementById(id);
+function bhSet(id,prop,v){const e=BHS(id);if(!e)return;if(prop==='text'){if(e.textContent!==v)e.textContent=v}else if(prop==='w'){const s=Math.max(0,Math.min(100,v)).toFixed(1)+'%';if(e.style.width!==s)e.style.width=s}else if(prop==='show'){const s=v?'':'none';if(e.style.display!==s)e.style.display=s}}
+function bhTick(){const on=!!(BT&&BT.td&&BT.L);document.body.classList.toggle('inbt',on);if(!on)return;
+ try{const st=BT.cool||stats(),b=bst(),n=bnow(),L=BT.L;
+  bhSet('bhlv','text','Lv.'+(b.lv||1));const hp=Math.max(0,Math.ceil(BT.hp)),mx=st.hp;bhSet('bhhp','w',hp/mx*100);bhSet('bhhpt','text','❤ '+fmt(hp)+' / '+fmt(mx));
+  const mm=typeof mpMax==='function'?mpMax():0;bhSet('bhmp','w',mm?BT.mp/mm*100:0);bhSet('bhmpt','text',mm?'MP '+Math.floor(BT.mp||0)+' / '+mm:'');
+  const xn=typeof xpNeed==='function'?xpNeed(b.lv):100;bhSet('bhxp','w',b.xp/xn*100);
+  let buf='';try{const pi=typeof petOf==='function'?petOf():-1;if(pi>=0)buf+=`<span>🐾 ${DPET[pi][1]}</span>`}catch(e){}try{if(BT.tb)for(const k in BT.tb){const t=BT.tb[k];if(t&&t.e>n){buf+=`<span>🍲 ${Math.ceil(t.e-n)}초</span>`;break}}}catch(e){}
+  const bb=BHS('bhbuf');if(bb&&bb.innerHTML!==buf)bb.innerHTML=buf;
+  const boss=L.mobs.find(m=>m.boss&&m.hp>0);
+  bhSet('bhfl','show',!boss);bhSet('bhboss','show',!!boss);
+  if(boss){const fn=BT.inf?'지도 '+(BT.f-CMAX)+'층':BT.f+'층';bhSet('bhbn','text','👑 '+boss.n+' · '+fn);bhSet('bhbb','w',boss.hp/boss.max*100);BHS('bhboss').classList.toggle('mut',!!boss.mut)}
+  else{bhSet('bhnm','text',(typeof tdFloorName==='function'?tdFloorName():BT.f+'층'));const left=L.lock?L.mobs.filter(m=>m.hp>0&&!m.minion).length:0;bhSet('bhlf','show',left>0);if(left>0)bhSet('bhlf','text','남은 몬스터 '+left)}
+  const msg=BT.msg&&n<BT.msg.until?uiWord(BT.msg.t):'';bhSet('bhts','show',!!msg&&!boss);bhSet('bhts','text',msg);
+  const w=BT.warn&&n<BT.warn.until?BT.warn:null;bhSet('bhwn','show',!!w&&!!boss);
+  if(w){bhSet('bhwn','text',w.t);if(!boss){bhSet('bhts','show',true);bhSet('bhts','text',w.t)}}
+ }catch(e){}}
+setInterval(bhTick,100);
+
+// ===== pdex3.js : 3단계 — 몬스터 도감 42종 (구역 몬스터 35 + 보스 7) =====
+const DXZ=['슬라임굴','버섯숲','얼음굴','용암굴','수정궁','바닷속 동굴','별빛 하늘성'];
+const dxList=z=>[...ZMT[z].slice(0,5),'B_'+ZBT[z][3]];
+const dxName=id=>id.startsWith('B_')?(ZBT.find(b=>'B_'+b[3]===id)||[id])[0]:((MDT[id]||[id])[0]);
+const dxBonus=k=>k>=100?1.1:k>=30?1.05:1;
+const dxKey=m=>m.boss&&m.bossId?'B_'+m.bossId:m.type;
+// 잡은 수: 보스는 보스 칸으로, 졸개는 안 셈
+{const _k=tdKill;tdKill=function(m,c){const was=!!(m&&m.dead);_k(m,c);try{if(!m||was||!m.dead)return;const b=bst();
+ if(m.boss&&m.bossId||m.minion){b.dex[m.type]=Math.max(0,(b.dex[m.type]||1)-1);if(m.minion)return;const k='B_'+m.bossId;b.dex[k]=(b.dex[k]||0)+1;if(b.dex[k]===30)toast(`도감: ${dxName(k)} 30마리! 피해 +5%`)}}catch(e){}}}
+// 30마리 +5% · 100마리 +10% (새 던전에서도 적용)
+{const _m=tdMul;tdMul=function(tags,el,m){const x=_m(tags,el,m);try{if(m)return x*dxBonus((bst().dex||{})[dxKey(m)]||0)}catch(e){}return x}}
+let DXSEL=0;
+function dexHTML(){const b=bst(),d=b.dex||{};let got=0;DXZ.forEach((_,z)=>dxList(z).forEach(id=>{if(d[id])got++}));
+ let h=`<div class="dxw"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:15px">📖 몬스터 도감</b><span class="pill">${got} / 42</span></div>`;
+ h+=`<div class="dxz">${DXZ.map((n,z)=>`<button class="gb ${z===DXSEL?'on':''}" data-dxz="${z}">${n}</button>`).join('')}</div>`;
+ h+=`<div class="dxi">★ 30마리 · 그 몬스터 피해 +5% &nbsp; ★★ 100마리 · +10%</div><div class="dxg">`;
+ dxList(DXSEL).forEach(id=>{const k=d[id]||0,bo=id.startsWith('B_');h+=`<div class="dxc ${k>=100?'gold':''} ${bo?'boss':''}" style="${k?'':'opacity:.5'}"><canvas data-dxm="${id}" width="40" height="40"></canvas><b>${k?(bo?'👑 ':'')+esc(dxName(id)):'???'}</b><small>${k}마리 <span>${k>=100?'★★':k>=30?'★':''}</span></small></div>`});
+ return h+'</div></div>'}
+function dexDraw(){document.querySelectorAll('canvas[data-dxm]').forEach(c=>{try{const id=c.dataset.dxm,g=c.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,40,40);
+ let spr,col;if(id.startsWith('B_')){const z=ZBT.find(b=>'B_'+b[3]===id);spr=z[1];col=z[2]}else{const D=MDT[id];spr=D[1];col=D[2]}
+ const im=tdMobSpr(spr,col,false,2);g.drawImage(im,4,4,32,32);if(!(bst().dex||{})[id]){g.globalCompositeOperation='source-atop';g.fillStyle='#3a2a2a';g.fillRect(0,0,40,40);g.globalCompositeOperation='source-over'}}catch(e){}})}
+(function(){const st=document.createElement('style');st.textContent=`.dxz{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px}.dxz .gb{flex:none;font-size:12px}
+.dxi{font-size:11px;color:#8a6a50;background:#fff6e0;border-radius:8px;padding:5px 8px;margin-bottom:8px}
+.dxg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dxc{background:#fff;border:2px solid #ecd6a8;border-radius:12px;padding:7px 4px;text-align:center}.dxc.gold{border-color:#ffd36a}.dxc.boss{background:#fff0f4;border-color:#f0b0c0}
+.dxc canvas{width:40px;height:40px;image-rendering:pixelated;display:block;margin:0 auto 2px}.dxc b{display:block;font-size:11px}.dxc small{font-size:10px;color:#8a6a50;font-weight:800}.dxc small span{color:#d09a00}`;document.head.appendChild(st)})();
+{const _lb=btLobby;btLobby=function(tab){_lb(tab);try{if(btTab!=='dex'||BT)return;const box=document.querySelector('#modal .box');if(!box)return;
+ const p=[...box.querySelectorAll('p')].find(e=>/30마리 잡으면/.test(e.textContent));if(!p)return;const par=p.parentNode;let n=p.nextSibling;while(n){const nx=n.nextSibling;n.remove();n=nx}
+ p.outerHTML=dexHTML();dexDraw();box.querySelectorAll('[data-dxz]').forEach(e=>e.onclick=()=>{DXSEL=+e.dataset.dxz;btLobby('dex')})}catch(e){}}}
+
+// ===== pshop3.js : 3단계 — 상점 · 팔기 확인 · 재련 · 가방 다듬기 =====
+// ---------- 공용 확인 창 ----------
+function uiConfirm(o){const m=$('modal'),box=m&&m.querySelector('.box');if(!box){if(o.ok)o.ok();return}
+ const w=document.createElement('div');w.className='uicf';w.innerHTML=`<div class="uicfd"></div><div class="uicfp">${o.ic?`<div style="font-size:34px">${o.ic}</div>`:''}<b>${o.t}</b>${o.s?`<p>${o.s}</p>`:''}<div class="uicfb"><button class="gb big" data-cfn>취소</button><button class="gb big ${o.y?'ui-y':'ui-p'}" data-cfy>${o.okT||'확인'}</button></div></div>`;
+ box.appendChild(w);const close=()=>w.remove();w.querySelector('[data-cfn]').onclick=close;w.querySelector('.uicfd').onclick=close;w.querySelector('[data-cfy]').onclick=()=>{close();o.ok&&o.ok()}}
+(function(){const st=document.createElement('style');st.textContent=`.uicf{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;border-radius:inherit}
+.uicfd{position:absolute;inset:0;background:#2a1f3a77;border-radius:inherit}.uicfp{position:relative;background:#fff8ec;border:3px solid #ffb0cc;border-radius:18px;padding:16px 18px;text-align:center;box-shadow:0 5px 0 #e8a0bc;width:min(280px,86%)}
+.uicfp b{font-size:16px}.uicfp p{margin:6px 0 0;font-size:13px;color:#8a6a50}.uicfb{display:flex;gap:8px;margin-top:12px}.uicfb button{flex:1}
+.q2note{display:none}.q2gr{font-size:12px;color:#5a3a20;background:#fff6e0;border:1.5px solid #ecd6a8;border-radius:9px;padding:5px 9px;margin:4px 0 6px}
+.q2chips{flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:3px}.q2chips button{flex:none}
+.rfinfo{font-size:13px;margin:0 0 6px;display:flex;align-items:center;gap:6px}.rfinfo .ib{width:24px;height:24px;border-radius:50%;padding:0;font-weight:900;flex:none}
+.rfmore{font-size:12px;color:#8a6a50;background:#f6f0ff;border-radius:9px;padding:6px 9px;margin-bottom:6px;line-height:1.6}`;document.head.appendChild(st)})();
+
+// ---------- 1. 대장장이 가게 ----------
+try{Q2TABS.forEach(t=>{if(t[0]==='gm')t[1]='💎 구슬'})}catch(e){}
+{const _w=q2Wire;q2Wire=function(){_w();try{
+ document.querySelectorAll('[data-q2unl2]').forEach(e=>{const[pt,zs]=e.dataset.q2unl2.split('|'),z=+zs,c=QTCOST2[z];e.innerHTML=`🔓 ${z+1}단계 · 🪙 ${fmt(c)}`;e.classList.add('ui-y');e.dataset.uic='y'});
+ // 무기·방어구 탭: 등급 한 줄
+ if(Q2T==='wp'||Q2T==='ar'){const ch=[...document.querySelectorAll('#modal .q2chips')].pop();if(ch&&!document.querySelector('.q2gr'))ch.insertAdjacentHTML('afterend',`<div class="q2gr">일반 옵션 0개 · <b style="color:${QR[1][1]}">고급</b> 1~2개 · <b style="color:${QR[2][1]}">희귀</b> 3~4개 · <b style="color:${QR[3][1]}">전설</b> 특수 효과</div>`)}
+ // 팔기: 확인 창 (모든 등급)
+ document.querySelectorAll('[data-q2sell]').forEach(e=>{const h=e.onclick;e.onclick=ev=>{const x=qItem(e.dataset.q2sell);if(!x)return;
+  uiConfirm({ic:'💰',t:`${esc(qName(x))}을(를) 팔까요?`,s:`<b style="color:${QR[x.r][1]}">${QR[x.r][0]}</b> · 🪙 ${fmt(qPrice(x))}`,okT:'팔기',y:1,ok:()=>{const c=window.confirm;window.confirm=()=>true;try{h.call(e,ev)}finally{window.confirm=c}}})}});
+ document.querySelectorAll('[data-q2sall]').forEach(e=>{const h=e.onclick;e.onclick=ev=>{ev.stopPropagation();uiConfirm({ic:'💰',t:'이 등급 장비를 전부 팔까요?',s:'끼고 있는 건 빼고 팔아요',okT:'전부 팔기',y:1,ok:()=>h.call(e,ev)})}});
+ }catch(err){}}}
+// 착용 중 문구
+{const _c=q2Cmp;q2Cmp=function(u){return String(_c(u)).replace('지금 끼고 있어요','착용 중')}}
+
+// ---------- 2. 재련사: (i) 규칙 · 자동 올리기 · 모두 빼기 ----------
+let RFMORE=false;
+{const _r=refineUI;refineUI=function(){_r.apply(this,arguments);try{const go=$('rfgo');if(!go)return;const box=go.closest('.box');const p=box.querySelector('p');
+ if(p&&!box.querySelector('.rfinfo')){const det=p.querySelector('.muted');const more=det?det.innerHTML:'';p.outerHTML=`<div class="rfinfo"><span style="flex:1">같은 등급 구슬 <b>3개</b> → 한 등급 위</span><button class="gb ib" id="rfi">i</button></div>${RFMORE?`<div class="rfmore">${more}</div>`:''}`;
+  $('rfi').onclick=()=>{RFMORE=!RFMORE;refineUI()}}
+ if(!$('rfauto')){go.insertAdjacentHTML('beforebegin',`<div style="display:flex;gap:6px;margin-bottom:6px"><button class="gb big" id="rfauto" style="flex:1">⚡ 자동 올리기</button><button class="gb big" id="rfclr" style="flex:1">모두 빼기</button></div>`);
+  $('rfclr').onclick=()=>{RFSEL=[];refineUI()};
+  $('rfauto').onclick=()=>{const pool=rfPool().filter(g=>gq(g)<3);let pick=null;
+   for(let q=0;q<3&&!pick;q++){const P=pool.filter(g=>gq(g)===q);if(P.length<3)continue;const by={};P.forEach(g=>(by[g.id]=by[g.id]||[]).push(g));const same=Object.values(by).find(a=>a.length>=3);pick=(same||P).slice(0,3)}
+   if(!pick){toast('같은 등급 구슬이 3개 없어요');return}RFSEL=pick.map(g=>g.u);refineUI()}}}catch(e){}}}
+// ---------- 가방 문구 정리 ----------
+try{UIW.push([/ · 장비를 누르면 자세히 보여요/g,''],[/ · 누르면 설명/g,''],[/내 보석/g,'내 구슬'],[/💎 4칸 무기/g,'💎 4칸 장비'])}catch(e){}
+
+// 단계 열기 확인 창 (브라우저 기본 창 대신)
+let UICF_PASS=false;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-q2unl2]');if(!t||UICF_PASS)return;e.stopPropagation();e.preventDefault();
+ const[pt,zs]=t.dataset.q2unl2.split('|'),z=+zs,c=QTCOST2[z];if(bst().jc<c){toast('코인이 모자라요');return}
+ uiConfirm({ic:'🔓',t:`${Q2PN[pt]} ${z+1}단계를 열까요?`,s:`🪙 ${fmt(c)} · 끼끼도 같이 살 수 있어요`,okT:`🪙 ${fmt(c)} 열기`,y:1,ok:()=>{const cf=window.confirm;window.confirm=()=>true;UICF_PASS=true;try{t.click()}finally{UICF_PASS=false;window.confirm=cf}}})},true);
+
+// ===== pmap3.js : 3단계 — 지도 도전 (i) · ⭐ 별빛 상점 · 100층 이후 보상 · 4칸 갑옷 =====
+// ---------- 새 물건 ----------
+def('planetmob','행성 모빌',600,mkC(16,16,r=>{r('#8a7aa8',7,0,2,5);r('#8a7aa8',2,5,12,1);r('#ff9a6a',1,7,4,4);r('#ffd36a',7,8,3,3);r('#7ac8ff',11,6,4,4);r('#b88aff',12,10,2,2);r('#ffffff',2,8,1,1);r('#ffffff',12,7,1,1)}),'decor',{buy:0,where:'⭐ 별빛 상점'});
+def('moonbed','달빛 침대',800,mkC(32,26,r=>{r('#2a3470',0,4,32,22);r('#3a4890',2,6,28,18);r('#f8f4ff',3,14,26,8);r('#d8d0f8',3,20,26,2);r('#ffffff',4,9,9,5);r('#ffe070',23,7,4,4);r('#2a3470',25,7,2,2);[[8,4],[16,6],[28,5]].forEach(([x,y])=>r('#ffe070',x,y,1,1))}),'decor',{buy:0,fp:[2,2],big:1,where:'⭐ 별빛 상점'});
+try{FACT.moonbed=['sleep','눕기']}catch(e){}
+def('h_galaxy','은하수 후드',900,mkC(16,10,r=>{r('#2a2a5a',2,2,12,8);r('#3a3a7a',3,3,10,6);r('#ffe070',5,4,1,1);r('#ffffff',9,5,1,1);r('#ffe070',11,3,1,1);r('#b88aff',2,1,3,3);r('#b88aff',11,1,3,3)}),'hat',{buy:0,dy:-2,where:'⭐ 별빛 상점'});
+IT.t_starcape={id:'t_starcape',n:'별무리 망토',p:0,cat:'top',r:1,buy:0,c1:'#2a2a6a',c2:'#1a1a4a',c3:'#ffe070',pat:'plain',where:'⭐ 별빛 상점'};
+['tr_m100','tr_m150','tr_m200'].forEach((id,i)=>def(id,['황금 별 트로피','보라 변이 수정 석상','무지개 왕관 트로피'][i],0,mkC(16,16,r=>{const c=['#ffd84a','#b88aff','#ff9ac0'][i];r('#8a6a3a',4,13,8,3);r(c,6,9,4,4);r(c,3,2,10,7);r('#ffffff',5,3,2,2)}),'decor',{buy:0,where:`지도 ${[100,150,200][i]}층 돌파`}));
+def('h_rainbow','무지개 왕관',0,mkC(16,8,r=>{['#ff6a6a','#ffb04a','#ffe070','#5ad08a','#5aa8ff','#b88aff'].forEach((c,i)=>r(c,2+i*2,2,2,6));r('#ffe070',2,0,2,2);r('#ffe070',7,0,2,2);r('#ffe070',12,0,2,2)}),'hat',{buy:0,dy:-3,where:'지도 200층 돌파'});
+try{WALLS.push(['galaxy','은하수 벽지',0])}catch(e){}
+{const _w=wallTile;wallTile=function(id,X,Y,x,y,top){if(id!=='galaxy')return _w(id,X,Y,x,y,top);R('#1a1a40',X,Y,T,T);R('#24245a',X,Y,T,6);if((x*5+y*3)%3===0){R('#ffe070',X+4,Y+5,1,1);R('#ffffff',X+11,Y+11,1,1)}if((x+y)%4===0)R('#b88aff',X+8,Y+2,1,1);if(y===top-1)R('#b0886a',X,Y+T-2,T,2)}}
+{const _ih=intHTML;intHTML=function(){const own=!!(bst().ssh||{}).galaxy;const keep=WALLS.slice();if(!own){const i=WALLS.findIndex(v=>v[0]==='galaxy');if(i>=0)WALLS.splice(i,1)}try{return _ih()}finally{WALLS.length=0;keep.forEach(v=>WALLS.push(v))}}}
+
+// ---------- ⭐ 별빛 상점 ----------
+const SSHOP=[
+ ['drop','💧','방울 ×5','별자리 되돌리기 재료',400,0,b=>{b.jd=(b.jd||0)+5}],
+ ['relic','🏺','유물 상자','흙 묻은 유물 1개 (박물관에서 감정)',800,0,()=>addItem('rl_dirt',1)],
+ ['gem','💎','랜덤 희귀 구슬','희귀 등급 구슬 1개',1200,0,b=>{const ids=Object.keys(GEMS).filter(k=>k!=='resorb'&&!(SUPS[k]&&k==='resbrk'));const g=gNew(ids[Math.floor(Math.random()*ids.length)]);g.q=2;b.gems.push(g);toast(`💎 ${gLab(g)} 얻었어요!`)}],
+ ['galaxy','🌌','은하수 벽지','벽지 · 1번만 (집 꾸미기에서 바꿔요)',2500,1,()=>{}],
+ ['planetmob','🪐','행성 모빌','가구 · 1번만',2500,1,()=>addItem('planetmob',1)],
+ ['moonbed','🌙','달빛 침대','가구 · 1번만',2500,1,()=>addItem('moonbed',1)],
+ ['t_starcape','🧣','별무리 망토','옷 · 1번만',3500,1,()=>own('t_starcape')],
+ ['h_galaxy','🧥','은하수 후드','옷 · 1번만',3500,1,()=>own('h_galaxy')]];
+function starShopUI(){const b=mapB();b.ssh=b.ssh||{};
+ let h=head('⭐ 별빛 상점')+`<div class="ssinfo">지도 도전에서 모은 별조각으로 사요 · <b>⭐ ${fmt(b.sf)}</b></div>`;
+ [['🧪 성장 재료',0,3],['🪑 별빛 가구 (1번만)',3,6],['👑 별빛 옷 (1번만)',6,8]].forEach(([t,a,z])=>{h+=`<div class="ssg">${t}</div>`;SSHOP.slice(a,z).forEach(([k,ic,n,d,p,once])=>{const has=once&&b.ssh[k],ok=b.sf>=p;
+  h+=`<div class="ssr" style="${has?'opacity:.6':''}"><span class="ssi">${ic}</span><span style="flex:1;min-width:0"><b>${n}</b><small>${d}</small></span>${has?'<button class="gb" disabled>✓ 가짐</button>':`<button class="gb" data-ss="${k}" ${ok?'':'disabled'}>⭐ ${fmt(p)}<br><small>${ok?'사기':'별조각 부족'}</small></button>`}</div>`})});
+ h+=`<button class="gb big" id="ssback" style="width:100%;margin-top:6px">↩ 지도 도전으로</button>`;openModal(h);
+ $('ssback').onclick=()=>mapUI();
+ document.querySelectorAll('[data-ss]').forEach(e=>e.onclick=()=>{const it=SSHOP.find(x=>x[0]===e.dataset.ss);if(!it)return;const[k,,n,,p,once,give]=it;if(b.sf<p){toast('별조각이 모자라요');return}if(once&&b.ssh[k])return;
+  if((k==='relic'||k==='planetmob'||k==='moonbed')&&S.inv.length>=BAGN()){toast('가방이 꽉 찼어요');return}
+  b.sf-=p;if(once)b.ssh[k]=1;give(b);save(true);beep(1200,.08);if(k!=='gem')toast(`${n} 샀어요!`);starShopUI()})}
+(function(){const st=document.createElement('style');st.textContent=`.ssinfo{font-size:12px;color:#6a3ab0;background:#f3ecff;border-radius:9px;padding:6px 9px;margin-bottom:6px}
+.ssg{font-weight:900;font-size:12px;color:#6a3ab0;margin:8px 0 5px}.ssr{display:flex;gap:9px;align-items:center;background:#fff;border:2px solid #ecd6a8;border-radius:12px;padding:7px 9px;margin-bottom:5px}
+.ssr .ssi{font-size:26px}.ssr b{font-size:13px;display:block}.ssr small{font-size:11px;color:#8a6a50}.ssr button{min-width:76px}
+.mpflow{font-size:12px;line-height:1.75;color:#5a3a20;background:#fff6e0;border-radius:10px;padding:8px 10px;margin-bottom:8px}`;document.head.appendChild(st)})();
+
+// ---------- 지도 도전 화면: (i) 도움말 · ⭐ 상점 버튼 ----------
+let MPHELP=false;
+{const _m=mapUI;mapUI=function(){_m();try{const t=[...document.querySelectorAll('#modal .mgm b')].find(e=>/지도 도전/.test(e.textContent));if(!t)return;
+ t.insertAdjacentHTML('afterend',`<button class="gb" id="mpi" style="width:28px;height:28px;border-radius:50%;padding:0;font-weight:900">i</button><button class="gb" id="mpss">⭐ 상점</button>`);
+ $('mpi').onclick=()=>{MPHELP=!MPHELP;mapUI()};$('mpss').onclick=()=>starShopUI();
+ if(MPHELP)t.parentNode.insertAdjacentHTML('afterend',`<div class="mpflow">🔥 61층부터: 제단 6개 밝히기<br>🌠 70층 별의 수호자 → 엔딩<br>📜 지도 도전: 지도 1층부터 끝없이 · 10층마다 체크포인트<br>🧪 잉크(최대 3개): 어렵게 할수록 ⭐ 별조각 많이<br>👑 변이 정령: 30·50·70·100층 첫 클리어 → 💎 전설의 별 결정<br>🦊 루비: 4칸 무기(결정 3 + 🪙 ${fmt(S4COST)}) · 4칸 갑옷(결정 1 + 🪙 ${fmt(S4A)})<br>🏆 100층 넘으면 10층마다 ⭐ 층×15 + 희귀 구슬 · 100/150/200층 칭호·트로피</div>`);
+ // 잉크 사기 버튼에 ⭐
+ document.querySelectorAll('#modal [data-mbuy]').forEach(e=>{if(!/⭐/.test(e.textContent))e.textContent='⭐ '+e.textContent.replace(/[^\d,]/g,'')})}catch(e){}}}
+
+// ---------- 100층 이후 보상 ----------
+const MBIG=[[100,'별을 정복한 자','tr_m100'],[150,'심연의 개척자','tr_m150'],[200,'몽글섬의 전설','tr_m200']];
+{const _k=tdKill;tdKill=function(m,c){const was=!!(m&&m.dead);_k(m,c);try{if(!m||was||!m.dead||!m.boss||!inMap())return;const fk=mapFl();if(fk%10!==0)return;const b=mapB();b.m10=b.m10||{};if(b.m10[fk])return;
+ if(fk>100){b.m10[fk]=1;const s=fk*15;b.sf+=s;const ids=Object.keys(GEMS).filter(k=>k!=='resorb');const g=gNew(ids[Math.floor(Math.random()*ids.length)]);g.q=2;b.gems.push(g);setTimeout(()=>{if(BT)btBanner(`🏆 지도 ${fk}층 첫 클리어! ⭐ +${fmt(s)} · 희귀 구슬`,'#ffe070')},1200)}
+ const big=MBIG.find(x=>x[0]===fk);if(big){b.m10[fk]=1;addItem(big[2],1);if(fk===200)own('h_rainbow');setTimeout(()=>{if(BT)btBanner(`👑 칭호 「${big[1]}」 + 트로피!`,'#ffd36a')},2600)}
+ save(true)}catch(e){}}}
+MBIG.forEach(([f,t])=>ACH.push(['map'+f,`지도 ${f}층`,()=>{try{return (bst().mapMax||0)>=f?1:0}catch(e){return 0}},[1],[t]]));
+
+// ---------- 4칸 갑옷 (결정 1 + 🪙 30,000) ----------
+const S4A=30000;
+{const _g=gSock;gSock=function(u){const it=qItem(u);if(it&&it.s4&&BEQ[u]&&BEQ[u].t==='a')return 4;return _g(u)}}
+s4UI=function(){const b=bst(),m=cnt('leg4mat');const L=(b.items||[]).filter(it=>it.r===3&&BEQ[it.u]&&(BEQ[it.u].t==='w'||BEQ[it.u].t==='a'));
+ let h=head('💎 4칸 전설 장비')+`<div class="ssinfo" style="background:#f6f0ff">💎 전설의 별 결정 ${m}개 · 🪙 ${fmt(b.jc)}<br>무기: 결정 3 + 🪙 ${fmt(S4COST)} · 갑옷: 결정 1 + 🪙 ${fmt(S4A)}</div>`;
+ h+=L.length?L.map(it=>{const w=BEQ[it.u].t==='w',need=w?3:1,cost=w?S4COST:S4A;return`<div class="ssr"><span class="ssi">${w?'🗡':'🛡'}</span><span style="flex:1"><b style="color:${QR[3][1]}">${qName(it)}</b><small>${it.z+1}단계 · 구슬 ${gSock(it.u)}칸</small></span>${it.s4?'<b style="color:#6a3ab0">✦ 4칸</b>':`<button class="gb" data-s4="${it.u}" ${m>=need&&b.jc>=cost?'':'disabled'}>💎 ${need} + 🪙 ${fmt(cost)}<br><small>4칸으로</small></button>`}</div>`}).join(''):'<p class="muted">전설 무기·갑옷이 없어요. 보스 전설 장비나 고대 병기를 먼저 얻어요.</p>';
+ openModal(h);try{rfTabs()}catch(e){}
+ document.querySelectorAll('[data-s4]').forEach(e=>e.onclick=()=>{const it=qItem(e.dataset.s4);if(!it)return;const w=BEQ[it.u].t==='w',need=w?3:1,cost=w?S4COST:S4A;if(cnt('leg4mat')<need||b.jc<cost){toast('재료가 모자라요');return}
+  uiConfirm({ic:'💎',t:`${esc(qName(it))}을(를) 4칸으로?`,s:`💎 결정 ${need}개 + 🪙 ${fmt(cost)}`,okT:'🪙 만들기',y:1,ok:()=>{remItem('leg4mat',need);b.jc-=cost;it.s4=1;qReg(it);save(true);beep(1500,.15);s4UI();toast(w?'💎 4칸 무기 완성!':'💎 4칸 갑옷 완성!')}})})};
+
+// ===== pvil4.js : 4단계 — 오늘 할 일 · 마을 화면 버튼 · 마을 창 다듬기 =====
+// ---------- 1. 오늘 할 일 (개인 3개 · 한국 시간 밤 12시에 새로) ----------
+const TDP=[
+ ['fish','🐟 물고기 {g}마리 잡기',[1,2],()=>stv('fish')],
+ ['bug','🦋 곤충 {g}마리 잡기',[1,2],()=>stv('bug')],
+ ['crop','🥕 작물 {g}개 수확',[3,3],()=>stv('crop')],
+ ['gather','🐚 화석·조개·버섯 {g}개 줍기',[3,3],()=>stv('fossil')+stv('beach')+stv('mush')+stv('fruit')],
+ ['cook','🍳 요리 {g}개 만들기',[1,1],()=>stv('cook')],
+ ['serve','🍽 식당 손님 {g}명 대접',[1,1],()=>stv('serve')],
+ ['donate','🏛 박물관 {g}개 기증',[1,1],()=>stv('donate')],
+ ['kill','⚔ 던전 몬스터 {g}마리',[15,20],()=>(S.bt&&S.bt.kills)||0],
+ ['floor','🏔 던전 {g}층 오르기',[3,3],()=>(S.tdfl||0)],
+ ['coop','🤝 끼끼랑 던전 {g}번',[1,1],()=>(S.tdco||0)]];
+const tdReward=()=>300+Math.min(CMAX,(bst().max||0))*20;
+function tdToday(){if(!S)return null;const d=fDay();let T=S.today;if(!T||T.d!==d){const pool=TDP.slice().sort(()=>Math.random()-.5);const pick=[];
+ for(const p of pool){if(pick.length>=3)break;if(pick.some(x=>(x[0]==='kill'||x[0]==='floor'||x[0]==='coop')&&(p[0]==='kill'||p[0]==='floor'||p[0]==='coop')))continue;pick.push(p)}
+ T=S.today={d,tk:pick.map(p=>{const g=p[2][0]+Math.floor(Math.random()*(p[2][1]-p[2][0]+1));return{k:p[0],g,b:p[3](),ok:0}}),bonus:0};save(true)}return T}
+function tdTick(){try{if(!S||!(ME||S.name))return;const T=tdToday();if(!T)return;let ch=false;
+ T.tk.forEach(t=>{const P=TDP.find(p=>p[0]===t.k);if(!P||t.ok)return;if(P[3]()-t.b>=t.g){t.ok=1;ch=true;const c=tdReward();S.coins+=c;const b=bst();b.jd=(b.jd||0)+5;toast(`✅ 할 일 완료! 🪙 +${fmt(c)} · 💧 +5`);try{sfx('coin')}catch(e){}}});
+ if(ch)save(true);tdRender()}catch(e){}}
+function tdRender(){const box=$('tdbox');if(!box)return;const T=S&&S.today;const show=!!((ME||S.name)&&T&&!(BT&&BT.td));box.style.display=show?'':'none';if(!show)return;
+ const n=T.tk.filter(t=>t.ok).length,fold=!!S.tdFold,all=n===3;
+ let h=`<div class="tdh"><b>${all?'오늘 할 일 3/3 🎉':'오늘 할 일 '+n+'/3'}</b><span class="tdf">${fold?'▼':'▲'}</span></div>`;
+ if(!fold){T.tk.forEach(t=>{const P=TDP.find(p=>p[0]===t.k);const cur=Math.min(t.g,Math.max(0,P[3]()-t.b));h+=`<div class="tdr ${t.ok?'ok':''}">${P[1].replace('{g}',t.g)} <small>${t.ok?'🪙 '+fmt(tdReward()):cur+'/'+t.g}</small></div>`});
+  if(all&&!T.bonus)h+=`<button class="tdbn" id="tdbn">🎁 보상 받기 · 구슬 1개</button>`}
+ if(box.innerHTML!==h){box.innerHTML=h;box.classList.toggle('all',all);const bn=$('tdbn');if(bn)bn.onclick=e=>{e.stopPropagation();if(T.bonus)return;const ids=Object.keys(GEMS).filter(k=>k!=='resorb'&&k!=='resbrk');const g=gNew(ids[Math.floor(Math.random()*ids.length)]);bst().gems.push(g);T.bonus=1;save(true);toast(`🎁 ${gLab(g)} 받았어요!`);try{sfx('fan')}catch(e){}tdRender()}}}
+// 던전 층·협동 세기
+{const _l=btLoad;btLoad=function(f){_l(f);try{if(S&&BT&&BT.td){S.tdfl=(S.tdfl||0)+1;setTimeout(()=>{try{if(BT&&(BT.guest||(BT.host&&Object.keys(BMP.oth||{}).some(k=>k!==ME&&BMP.oth[k]&&BMP.oth[k].k===BT.key)))&&!BT._tdco){BT._tdco=1;S.tdco=(S.tdco||0)+1}}catch(e){}},3000)}}catch(e){}}}
+// 던전 "오늘의 미션"은 오늘 할 일로 합쳤어요
+btMission=function(){};
+{const _lb=btLobby;btLobby=function(tab){if(tab==='ms')tab='go';_lb(tab);try{document.querySelectorAll('#modal button').forEach(b=>{if(/🎯\s*미션/.test(b.textContent))b.remove()})}catch(e){}}}
+
+// ---------- 2. 마을 화면: 오른쪽 버튼 · 오늘 할 일 칸 ----------
+(function(){const st=document.createElement('style');st.textContent=`
+#tdbox{position:absolute;left:8px;top:40px;z-index:6;background:#fffdf8ee;border:2px solid #ffd36a;border-radius:12px;padding:5px 9px;font-size:11px;color:#5a3a20;min-width:150px;max-width:220px;box-shadow:0 2px 0 #d8b860;cursor:pointer}
+#tdbox.all{border-color:#5ad08a;box-shadow:0 2px 0 #3a9a5a}#tdbox .tdh{display:flex;justify-content:space-between;gap:8px}#tdbox .tdh b{color:#9a6a00}#tdbox.all .tdh b{color:#2a8a4a}#tdbox .tdf{color:#8a6a50;font-weight:900}
+#tdbox .tdr{margin-top:2px;font-weight:700}#tdbox .tdr small{color:#8a6a50;font-weight:900}#tdbox .tdr.ok{color:#8a9a8a;text-decoration:line-through}
+#tdbox .tdbn{margin-top:6px;width:100%;background:linear-gradient(#ffe9a8,#ffd36a);border:2px solid #c8921e;box-shadow:0 2px 0 #b07d12;border-radius:9px;padding:5px 0;font-weight:900;color:#5a3a10;font-size:12px;cursor:pointer}
+#vbtns{position:absolute;right:8px;top:8px;z-index:6;display:flex;flex-direction:column;gap:6px}
+body.inbt #vbtns,body.inbt #tdbox{display:none!important}
+#vbtns button{width:42px;height:42px;border-radius:12px;background:#fffdf8ee;border:2px solid #e8d4b0;box-shadow:0 2px 0 #d8c4a0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;line-height:1;padding:0;position:relative;cursor:pointer;font-family:inherit}
+#vbtns button small{font-size:8px;font-weight:900;color:#5a3a20;margin-top:1px}#vbtns button i{position:absolute;left:-5px;top:-6px;font-style:normal;font-size:8px;font-weight:900;background:#5a3a20;color:#fff;border-radius:4px;padding:0 3px}
+@media (pointer:coarse){#vbtns button i{display:none}}
+#mmw{z-index:5}`;document.head.appendChild(st)})();
+(function(){const scr=$('scr');if(!scr)return;const td=document.createElement('div');td.id='tdbox';td.style.display='none';td.onclick=()=>{S.tdFold=!S.tdFold;save(true);tdRender()};scr.appendChild(td);
+ const v=document.createElement('div');v.id='vbtns';const B=[['🎒','가방','I',()=>$('bI')&&$('bI').click()],['🗺','지도','M',()=>$('bM')&&$('bM').click()],['📰','소식','N',()=>$('bN')&&$('bN').click()],['📮','우편','',()=>mailUI()],['💗','끼끼','',()=>{const o=(typeof others==='function'?others():[]);toast(o.length?`💗 ${esc(String(o[0].p.n||'친구').slice(0,6))}가 섬에 있어요`:'💗 친구가 아직 안 들어왔어요')}]];
+ v.innerHTML=B.map(([e,n,k],i)=>`<button data-vb="${i}">${k?`<i>${k}</i>`:''}${e}<small>${n}</small></button>`).join('');scr.appendChild(v);
+ v.querySelectorAll('[data-vb]').forEach(b=>b.onclick=e=>{e.stopPropagation();B[+b.dataset.vb][3]()})})();
+setInterval(tdTick,1000);
+
+// ---------- 3. 섬 소식 탭 4개로 ----------
+const NWG=[['☀ 오늘',['nt','tp'],['공지','💡 꿀팁']],['🤝 커플',['mi'],['커플 미션']],['🏆 기록',['ct','rt','mk','wx'],['주간 대회','섬 별점','작물 시세','날씨']],['💌 우리',['ev','dy'],['기념일','일기장']]];
+{const _n=newsUI;newsUI=function(){_n.apply(this,arguments);try{const tb=document.querySelector('#modal .tabs');if(!tb||tb.dataset.nwdone)return;tb.dataset.nwdone=1;const gi=NWG.findIndex(g=>g[1].includes(newsTab));
+ tb.innerHTML=NWG.map((g,i)=>`<button class="gb ${i===gi?'on':''}" data-nwg="${i}">${g[0]}</button>`).join('');
+ const G=NWG[gi];if(G&&G[1].length>1)tb.insertAdjacentHTML('afterend',`<div class="nwsub">${G[1].map((k,j)=>`<button class="gb ${k===newsTab?'on':''}" data-nws="${k}">${G[2][j]}</button>`).join('')}</div>`);
+ tb.querySelectorAll('[data-nwg]').forEach(b=>b.onclick=()=>{newsTab=NWG[+b.dataset.nwg][1][0];newsUI()});
+ document.querySelectorAll('#modal [data-nws]').forEach(b=>b.onclick=()=>{newsTab=b.dataset.nws;newsUI()});
+ const h=document.querySelector('#modal .uihd b');if(h&&!/월/.test(h.textContent)){const d=kst();h.innerHTML+=` <small style="font-size:12px;color:#8a6a50">${d.getUTCMonth()+1}월 ${d.getUTCDate()}일</small>`}}catch(e){}}}
+(function(){const st=document.createElement('style');st.textContent=`.nwsub{display:flex;gap:4px;margin:-2px 0 8px;flex-wrap:wrap}.nwsub .gb{font-size:12px;padding:3px 9px}.nwsub .gb.on{background:#5a3a20!important;border-color:#5a3a20!important;color:#fff!important}
+.ckf{display:flex;gap:4px;margin:4px 0 8px}.ckf .gb{font-size:12px}.ckf .gb.on{background:#5a3a20!important;border-color:#5a3a20!important;color:#fff!important}
+.rsum{display:flex;justify-content:space-around;background:#fff6e0;border:2px solid #ffd36a;border-radius:12px;padding:8px;margin:8px 0;font-weight:800;font-size:13px}
+#hrotb{min-height:36px}`;document.head.appendChild(st)})();
+
+// ---------- 4. 일꾼 게시판 · 집 설계도 · 요리 · 식당 · 박물관 ----------
+try{UIW.push([/(^|[^🪙\d,])\b(1,000|5,000|10,000) 내기/g,'$1🪙 $2 내기'],[/✕ 끝내기/g,'✓ 완료'])}catch(e){}
+let WKI=false;
+{const _w=wkUI;wkUI=function(){_w.apply(this,arguments);try{const p=[...document.querySelectorAll('#modal p, #modal div')].find(e=>/섬 밭 전체에서 일해요/.test(e.textContent)&&e.children.length<4);if(!p)return;
+ const full=p.innerHTML;p.outerHTML=`<div class="rfinfo" style="font-size:12px;color:#8a6a50;background:#fff6e0;border-radius:9px;padding:5px 9px"><span style="flex:1">일꾼 수확 시 ★ 1단계 하락</span><button class="gb ib" id="wki">i</button></div>${WKI?`<div class="rfmore">${full}</div>`:''}`;$('wki').onclick=()=>{WKI=!WKI;wkUI()}}catch(e){}}}
+let CKF='can';
+{const _c=cookUI;cookUI=function(){_c.apply(this,arguments);try{const first=document.querySelector('#modal [data-ck]');if(!first)return;const row0=first.closest('.row');if(!row0||document.querySelector('.ckf'))return;
+ row0.insertAdjacentHTML('beforebegin',`<div class="ckf"><button class="gb ${CKF==='can'?'on':''}" data-ckf="can">만들 수 있는 것</button><button class="gb ${CKF==='all'?'on':''}" data-ckf="all">전체</button></div>`);
+ document.querySelectorAll('[data-ckf]').forEach(b=>b.onclick=()=>{CKF=b.dataset.ckf;cookUI()});
+ if(CKF==='can')document.querySelectorAll('#modal [data-ck]').forEach(b=>{if(b.disabled){const r=b.closest('.row');if(r)r.style.display='none'}})}catch(e){}}}
+// 식당: 오늘 손님 · 팁
+function rtd(){const d=fDay();if(!S.rtd||S.rtd.d!==d)S.rtd={d,n:0,tip:0};return S.rtd}
+{const _m=mHook;mHook=function(cat,n){try{if(cat==='serve'&&S)rtd().n+=(n||1)}catch(e){}return _m.apply(this,arguments)}}
+{const _t=toast;toast=function(s){try{if(S&&typeof s==='string'&&/팁/.test(s)){const m=s.match(/팁[^\d]{0,8}([\d,]+)/);if(m)rtd().tip+=+m[1].replace(/,/g,'')}}catch(e){}return _t(s)}}
+{const _r=regUI;regUI=function(){_r.apply(this,arguments);try{const r=rtd();const p=document.querySelector('#modal .uihd');if(p&&!document.querySelector('.rsum'))p.insertAdjacentHTML('afterend',`<div class="rsum"><span>🙋 오늘 손님 ${r.n}</span><span>💸 팁 🪙 ${fmt(r.tip)}</span></div>`)}catch(e){}}}
+// 박물관: 모두 기증
+{const _mu=museumUI;museumUI=function(){_mu.apply(this,arguments);try{const bs=[...document.querySelectorAll('#modal [data-dn]')];if(bs.length<2||$('dnall'))return;bs[0].closest('div,p').insertAdjacentHTML('beforebegin',`<button class="gb big ui-p" id="dnall" style="width:100%;margin-bottom:6px">🏛 모두 기증 (${bs.length})</button>`);
+ $('dnall').onclick=()=>{uiConfirm({ic:'🏛',t:`${bs.length}개를 박물관에 기증할까요?`,okT:'🏛 모두 기증',ok:async()=>{for(const id of bs.map(b=>b.dataset.dn)){const b=document.querySelector(`#modal [data-dn="${id}"]`);if(b){b.click();await new Promise(r=>setTimeout(r,250))}}}})}}catch(e){}}}
+// ---------- 5. 작은 모양 다듬기 ----------
+(function(){const st=document.createElement('style');st.textContent=`#bps{white-space:nowrap;flex:none}
+#modal .box > :first-child:not(.uihd){padding-right:44px;box-sizing:border-box}
+#modal button[data-bt],#modal #lbinfo{background:#fff!important;color:#5a3a20!important;border:2px solid #e8d4b0!important;border-radius:10px!important;font-weight:800}
+#modal button[data-bt].bton{background:#ff9ac0!important;color:#fff!important;border-color:#e07aa0!important}`;document.head.appendChild(st)})();
+{const _lb=btLobby;btLobby=function(tab){_lb(tab);try{document.querySelectorAll('#modal button[data-bt]').forEach(b=>b.classList.toggle('bton',b.dataset.bt===btTab))}catch(e){}}}
+
+// ===== psnd4.js : 4단계 — 설정 · 효과음 · 보스 음악 · 엔딩 · 사진 액자 =====
+const OPT=()=>{S.opt=S.opt||{sfx:1,vib:0,fr:1};return S.opt};
+// ---------- 1. 효과음 ----------
+{const _b=beep;beep=function(f,d){try{if(S&&S.opt&&S.opt.sfx===0)return}catch(e){}return _b(f,d)}}
+function tone(f,t0,d,v,type){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+t0,o=AC.createOscillator(),g=AC.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function sfx(k){try{if(S&&S.opt&&S.opt.sfx===0)return}catch(e){}
+ if(k==='coin'){tone(1319,0,.12,.05);tone(1760,.08,.18,.05)}
+ else if(k==='harvest'){tone(523,0,.12);tone(659,.09,.12);tone(784,.18,.2)}
+ else if(k==='warn'){tone(330,0,.12,.06,'square');tone(330,.2,.12,.06,'square')}
+ else if(k==='fan'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.25,.05));tone(1319,.4,.4,.05)}
+ else if(k==='tap')tone(880,0,.05,.03)}
+{const _t=toast;toast=function(s){try{if(typeof s==='string'){if(/전설|대성공|융합|완성!|🎉|칭호/.test(s))sfx('fan');else if(/샀어요|팔았|받았어요|🪙\s?\+|코인 \+|받기/.test(s))sfx('coin');else if(/수확|낚았|잡았/.test(s))sfx('harvest')}}catch(e){}return _t(s)}}
+{const _w=uiBtWarn;uiBtWarn=function(t,c,s){const was=BT&&BT.warn&&bnow()<BT.warn.until&&BT.warn.t===t;_w(t,c,s);if(!was&&/⚠/.test(t))sfx('warn')}}
+// 진동 (폰)
+{const _h=tdHurt;tdHurt=function(dmg,from,soft){const h0=BT?BT.hp:0;const r=_h(dmg,from,soft);try{if(BT&&BT.hp<h0&&OPT().vib&&navigator.vibrate)navigator.vibrate(soft?20:45)}catch(e){}return r}}
+
+// ---------- 2. 보스 음악 (빠르기 140) ----------
+MUS.boss={bpm:140,ch:[[45,48,52],[43,46,50],[41,45,48],[40,44,47]],mel:[69,0,72,69,0,76,74,0,69,0,72,74,76,0,79,0]};
+bgmTick=function(){if(!BGM.on||!AC||AC.state!=='running')return;const boss=BT&&BT.td&&BT.L&&BT.L.mobs.some(m=>m.boss&&m.hp>0);
+ const mood=boss?'boss':isNight()?'night':weather()==='rain'?'rain':seasonEvent()==='xmas'?'xmas':'day';if(BGM.mood!==mood){BGM.mood=mood;BGM.step=0}
+ const M=MUS[mood],spb=60/M.bpm/2;if(BGM.next<AC.currentTime)BGM.next=AC.currentTime+.05;
+ while(BGM.next<AC.currentTime+.3){const s=BGM.step,ch=M.ch[Math.floor(s/8)%4];if(s%8===0)ch.forEach(n=>note(BGM.next,mtof(n-12),spb*8,boss?.022:.016,boss?'sawtooth':'sine'));
+  if(boss&&s%2===0)note(BGM.next,mtof(ch[0]-12),spb*.9,.03,'square');
+  const m=M.mel[s%M.mel.length];if(m)note(BGM.next,mtof(m),spb*1.8,.022,'triangle');BGM.next+=spb;BGM.step++}};
+
+// ---------- 3. 끼끼 접속 알림 ----------
+let FRSEEN=null;
+setInterval(()=>{try{if(!ME||typeof others!=='function')return;const ks=others().map(o=>o.k);if(FRSEEN===null){FRSEEN=new Set(ks);return}
+ ks.forEach(k=>{if(!FRSEEN.has(k)&&OPT().fr){const o=others().find(x=>x.k===k);toast(`💗 ${esc(String((o&&o.p.n)||'친구').slice(0,6))}가 섬에 왔어요`)}});FRSEEN=new Set(ks)}catch(e){}},3000);
+
+// ---------- 4. 설정 창 ----------
+{const _s=saveUI;saveUI=function(){_s.apply(this,arguments);try{const box=document.querySelector('#modal .box');if(!box)return;const hb=box.querySelector('.uihd b');if(hb)hb.textContent='⚙ 설정';
+ const o=OPT(),tg=(k,n,on)=>`<div class="optr"><span>${n}</span><button class="optt ${on?'on':''}" data-opt="${k}"></button></div>`;
+ const p=box.querySelector('p');p.insertAdjacentHTML('beforebegin',`<div class="optc"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:26px">🐰</span><div><b>${esc(S.name||'')}</b><div style="font-size:11px;color:#2a8a4a">● ${NET.mode==='local'?'이 기기에 저장 중':'서버에 저장 중'}</div></div></div></div>
+ <div class="optc">${tg('sfx','🔊 효과음',o.sfx!==0)}${tg('bgm','🎵 배경음악',!!BGM.on)}${tg('vib','📳 진동 (폰)',!!o.vib)}${tg('fr','🔔 끼끼 접속 알림',o.fr!==0)}</div>
+ <div class="optc">${S.end1?'<button class="gb big" id="opend" style="width:100%;margin-bottom:6px">🎬 엔딩 다시 보기</button>':''}<button class="gb big" id="opbk" style="width:100%">💾 백업</button></div>`);
+ p.style.fontSize='12px';p.style.color='#8a6a50';
+ box.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{const k=b.dataset.opt;if(k==='bgm')setBGM(!BGM.on,true);else o[k]=(k==='vib'?(o.vib?0:1):(o[k]===0?1:0));save(true);if(k==='vib'&&o.vib&&navigator.vibrate)navigator.vibrate(40);saveUI()});
+ const e=$('opend');if(e)e.onclick=()=>{closeModal();fireScene(()=>creditsUI())};$('opbk').onclick=()=>{closeModal();$('bBk')&&$('bBk').click()}}catch(e){}}}
+(function(){const st=document.createElement('style');st.textContent=`.optc{background:#fff;border:2px solid #ecd6a8;border-radius:14px;padding:8px 12px;margin-bottom:8px}
+.optr{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1.5px dashed #f0e0c4;font-size:14px}.optr:last-child{border:0}
+.optt{width:42px;height:24px;border-radius:12px;background:#d8ccbc;border:0;position:relative;padding:0;cursor:pointer}.optt:after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}.optt.on{background:#ff9ac0}.optt.on:after{left:21px}
+.fire{text-align:center;background:linear-gradient(#141432,#2a2050 62%,#2a3a2a 62%);color:#fff;border-radius:14px;margin:-4px;padding:0 0 16px;position:relative;overflow:hidden;min-height:340px}
+.fire .stars{position:absolute;inset:0}.fire .stars i{position:absolute;width:2px;height:2px;background:#fff}
+.fire .scn{position:relative;padding-top:150px;font-size:54px;letter-spacing:6px}.fire .fl{font-size:62px;animation:fl .5s infinite alternate}@keyframes fl{to{transform:scale(1.08) translateY(-2px)}}
+.fire p{position:relative;margin:14px 0 4px;font-size:15px;line-height:1.7}.fire p b{color:#ffe070}`;document.head.appendChild(st)})();
+
+// ---------- 5. 엔딩: 캠프파이어 장면 → 기록 → 크레딧 · 별빛 왕관 ----------
+def('h_starcrown','별빛 왕관',0,mkC(16,8,r=>{r('#ffd84a',2,3,12,5);r('#ffe890',3,4,10,3);r('#ffd84a',2,0,2,3);r('#ffd84a',7,0,2,3);r('#ffd84a',12,0,2,3);r('#b88aff',7,4,2,2);r('#7ac8ff',3,5,1,1);r('#ff9ac0',12,5,1,1)}),'hat',{buy:0,dy:-3,where:'1부 엔딩'});
+function fireScene(next){const ro=Object.values(S.roster||{}).map(n=>esc(String(n).slice(0,6)));const pet=(()=>{try{return S.pet&&S.pet.k?'🐶':''}catch(e){return''}})();
+ let st='';for(let i=0;i<50;i++)st+=`<i style="left:${(i*137)%100}%;top:${(i*71)%55}%;opacity:${.3+(i%5)/7}"></i>`;
+ openModal(`<div class="fire"><div class="stars">${st}</div><div class="scn">🐰<span class="fl">🔥</span>🐵${pet?`<div style="font-size:30px;margin-top:-10px">${pet}</div>`:''}</div><p>별빛 하늘성이 다시 빛나요.<br><b>${ro.length?ro.join(' 💗 '):esc(S.name||'')}</b></p></div><button class="gb big ui-p" id="fsn" style="width:100%;margin-top:10px">다음 ▶</button>`);
+ $('fsn').onclick=()=>next&&next()}
+{const _e=endScene;endScene=function(){S.endPend=0;save(true);say('스텔라',['…고마워요. 오랫동안 잠들어 있던 하늘성이 다시 빛나요.','저는 별의 정령 스텔라. 두 분이 6개의 제단에 빛을 밝혀 줘서 깨어날 수 있었어요.','오늘 밤, 몽글섬 하늘에 별똥별을 잔뜩 내려 줄게요. 광장에서 축제를 열어요!'],()=>fireScene(()=>creditsUI()))}}
+{const _c=creditsUI;creditsUI=function(){_c.apply(this,arguments);try{const box=document.querySelector('#modal .box');if(!box||box.querySelector('.crd'))return;const ro=Object.values(S.roster||{}).map(n=>esc(String(n).slice(0,6)));const got=!!S.endCrown;
+ box.insertAdjacentHTML('beforeend',`<div class="crd" style="text-align:center;margin-top:12px"><div style="font-size:12px;color:#8a6a50">만든 사람</div><b style="font-size:16px">${ro.length?ro.join(' · '):'뚜뚜 · 끼끼'}</b>
+ <div style="font-size:12px;color:#8a6a50;margin-top:6px">함께 해준 친구들</div><div style="font-size:13px">모모 · 펭돌이 · 곰 대장장이 · 루비 · 느림보 박사 · 스텔라</div>
+ <div class="optc" style="margin-top:12px"><div style="font-size:12px;color:#8a6a50">1부 클리어 선물</div><div style="font-size:30px">🏷 👑</div><b>칭호 「별빛 하늘성의 영웅」</b><div style="font-size:12px;color:#8a6a50">+ 별빛 왕관 (옷)</div>
+ <button class="gb big ui-y" id="crw" style="width:100%;margin-top:8px" ${got?'disabled':''}>${got?'✓ 받았어요':'🎁 받기'}</button></div>
+ <div style="margin:12px 0 6px;color:#b08a00;font-weight:800">몽글섬에서의 이야기는 계속돼요 ✨</div><button class="gb big ui-p" id="crf" style="width:100%">🎆 광장 축제로 가기</button></div>`);
+ $('crw').onclick=()=>{if(S.endCrown)return;S.endCrown=1;own('h_starcrown');save(true);toast('👑 별빛 왕관을 받았어요! 옷장에서 입어 보세요');creditsUI()};
+ const ob=[...box.querySelectorAll('button')].find(b=>/고마워/.test(b.textContent));if(ob)ob.style.display='none';$('crf').onclick=()=>{if(ob)ob.click();else closeModal();toast('🎆 광장에서 별똥별 축제가 열려요!')}}catch(e){}}}
+
+// ---------- 6. 사진 액자 · 스티커 ----------
+let PHF='basic',PHS=[];
+const PHFR={basic:['기본','#e8d8b8',null],spring:['봄','#ffd0e0','🌸'],fest:['축제','#1a1a3a','⭐'],love:['커플','#ffb0cc','💗']};
+{const _p=photoUI;photoUI=function(){_p.apply(this,arguments);try{const img=document.querySelector('#modal img');if(!img)return;const src0=img.src;const a=document.querySelector('#modal a[download]');
+ const draw=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const f=PHFR[PHF];
+  if(PHF!=='basic'){g.strokeStyle=f[1];g.lineWidth=28;g.strokeRect(0,0,c.width,c.height);g.font='22px sans-serif';for(let i=0;i<10;i++){g.fillText(f[2],12+i*(c.width-40)/9,24);g.fillText(f[2],12+i*(c.width-40)/9,c.height-8)}}
+  g.font='40px sans-serif';PHS.forEach((s,i)=>{const pos=[[.08,.2],[.85,.2],[.08,.8],[.85,.8],[.5,.15],[.5,.85]][i%6];g.fillText(s,pos[0]*c.width-18,pos[1]*c.height+14)});
+  const u=c.toDataURL('image/png');img.src=u;if(a)a.href=u};im.src=src0};
+ img.insertAdjacentHTML('afterend',`<div class="phsel"><b style="font-size:12px">액자</b><div>${Object.entries(PHFR).map(([k,v])=>`<button class="gb ${k===PHF?'on':''}" data-phf="${k}">${v[2]||'🟫'} ${v[0]}</button>`).join('')}</div><b style="font-size:12px">스티커</b> <small class="muted">누르면 붙어요</small><div>${['💬','⭐','💗','🌈','🎀','✨'].map(s=>`<button class="gb" data-phs="${s}">${s}</button>`).join('')}<button class="gb" data-phs="">지우기</button></div></div>`);
+ document.querySelectorAll('[data-phf]').forEach(b=>b.onclick=()=>{PHF=b.dataset.phf;document.querySelectorAll('[data-phf]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+ document.querySelectorAll('[data-phs]').forEach(b=>b.onclick=()=>{const s=b.dataset.phs;if(!s)PHS=[];else if(PHS.length<6)PHS.push(s);draw()});
+ if(PHF!=='basic'||PHS.length)draw()}catch(e){}}}
+(function(){const st=document.createElement('style');st.textContent=`.phsel{margin:8px 0;text-align:left}.phsel div{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 8px}.phsel .gb{font-size:12px}`;document.head.appendChild(st)})();
+
 
 </script></body></html>
