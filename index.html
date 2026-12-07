@@ -4450,7 +4450,7 @@ function starDraw(){const cv=$('stcv');if(!cv)return;const S=sb(),dpr=window.dev
   const base=s.t==='start'?STARTS[s.v][1]:s.t==='k'?'#ff9a4a':s.t==='n'?'#7ab8ff':s.reg==='ring'?'#c8a0ff':'#d8d0c0';
   if(lit){g.fillStyle=base+'55';g.beginPath();g.arc(x,y,r*1.9,0,7);g.fill()}g.fillStyle=lit?base:'#3a3458';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.lineWidth=2;g.strokeStyle=can?'#ffe070':base;g.stroke();
   if(id===SSEL){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,r+4,0,7);g.stroke()}
-  if((s.t!=='s')&&z>=.8){g.font=`700 ${s.t==='k'?11:10}px sans-serif`;g.textAlign='center';g.fillStyle=lit?'#fff':'#ffffffa0';g.fillText(sName(id),x,y+r+12)}}}
+  if((s.t!=='s')&&z>=.8){g.font=`700 ${s.t==='k'?11:10}px sans-serif`;g.textAlign='center';if(s.t==='start'){const tw=g.measureText(sName(id)).width;g.fillStyle='rgba(25,22,40,.85)';const bx=x-tw/2-8,by=y+r+2,bw=tw+16,bh=14;g.beginPath();if(g.roundRect)g.roundRect(bx,by,bw,bh,7);else g.rect(bx,by,bw,bh);g.fill()}g.fillStyle=lit?'#fff':'#ffffffa0';g.fillText(sName(id),x,y+r+12)}}}
 function starAfter(){const b=bst(),S=sb(),re=()=>keepScroll(()=>myInfo('star'));
  document.querySelectorAll('[data-sst]').forEach(e=>e.onclick=()=>{S.s=e.dataset.sst;S.a=[];SV.init=false;save(true);re()});
  document.querySelectorAll('[data-sreset]').forEach(e=>e.onclick=()=>{if(S.a.length)return;S.s=null;SSEL=null;save(true);re()});
@@ -7991,6 +7991,219 @@ function skFxOK(){return BT&&BT.L&&BT.L.fx&&BT.L.fx.length<420}
  else if(k==='proj'){fxA({k:'line',x:p.x-4,y:p.y-4,x2:p.x+4,y2:p.y+4,c:'#fff',w:1.5,life:.06});fxA({k:'line',x:p.x+4,y:p.y-4,x2:p.x-4,y2:p.y+4,c:col,w:1.5,life:.06});fxA({k:'ring',x:p.x+p.ax*6,y:p.y+p.ay*6,r:6,c:col,life:.12,grow:1})}
  else if(id==='whirl'||id==='nova'){fxA({k:'ring',x:p.x,y:p.y,r:28,c:col,life:.25,grow:1});fxA({k:'ring',x:p.x,y:p.y,r:20,c:'#fff',life:.18,grow:1})}
  }catch(e){}return r}}
+
+// ===== pfix7.js : 3차·4차 UI — 곰 가게 · 내 정보 · 별자리 · 능력치 · 루비 공방 · 마을 화면들 =====
+// ---------- 용어 통일 ----------
+try{UIW.push([/속성 보석/g,'속성 구슬'],[/스킬석/g,'스킬 구슬'],[/보조석/g,'보조 구슬'],[/보석 칸/g,'구슬 칸'],[/보석 고르기/g,'구슬 선택'],[/보석/g,'구슬'],[/💧\s?MP/g,'🔷 MP'],[/MP 💧/g,'MP 🔷'])}catch(e){}
+try{if(IT.starfrag)IT.starfrag.n='별똥별 조각'}catch(e){}
+function u7(s){try{return uiWord(s)}catch(e){return s}}
+const mbx=()=>document.getElementById('mb');
+const isPC=()=>innerWidth>600;
+
+// ---------- 곰 대장장이 가게 ----------
+var SMF=null,SMG='skill',SMW='all';
+(function(){const st=document.createElement('style');st.textContent=`
+#mb.sm7 .uihd{position:sticky;top:-14px;z-index:6;background:#fff8ec;margin:-14px -14px 6px;padding:12px 14px 8px}
+#mb.sm7 .uihd b{font-size:17px}
+#mb.sm7 .uihd{padding-right:54px!important}
+#mb.sm7 .uihd .pill{font-size:12px;padding:3px 9px}
+#mb.sm7 .q2tabs{display:grid!important;grid-template-columns:repeat(5,1fr);gap:4px}
+#mb.sm7 .q2tabs button{padding:6px 2px!important;font-size:12px!important;white-space:nowrap;min-width:0}
+#mb.sm7 .q2coin{display:none!important}
+#mb.sm7 .smbar{display:flex;align-items:center;gap:6px;height:36px;background:#F2E6D5;border-radius:10px;padding:0 10px;margin:6px 0;font-size:11px;font-weight:700;color:#4A3B32;cursor:pointer}
+#mb.sm7 .smbar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mb.sm7 .smbar i{font-style:normal;color:#8C7A6B;font-weight:400;white-space:nowrap}
+#mb.sm7 .smz{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px}
+#mb.sm7 .smz button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px!important;min-width:0;line-height:1.15;white-space:nowrap}
+#mb.sm7 .smz button b{font-size:12px}
+#mb.sm7 .smz button small{font-size:10px;opacity:.8}
+#mb.sm7 .smg3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0}
+#mb.sm7 .smg3 button{padding:7px 2px!important;font-size:12px;font-weight:700;min-width:0;white-space:nowrap}
+#mb.sm7 .smg3 button.on{background:#ff9ac0;color:#fff;border-color:#e07a9a}
+#mb.sm7 .q2buy small{font-size:11px}
+@media (max-width:600px){#mb.sm7 .q2two{display:block!important}#mb.sm7 .smfold.shut{display:none}}
+@media (min-width:601px){#mb.sm7{max-width:860px!important}#mb.sm7 .smbar{display:none}#mb.sm7 .q2two{display:grid!important;grid-template-columns:270px minmax(0,1fr);gap:14px}#mb.sm7 .smR,#mb.sm7 .smL{min-width:0}#mb.sm7 .smR .q2card{min-width:0}#mb.sm7 .q2two>.smL{order:1!important;grid-column:1!important;grid-row:1}#mb.sm7 .q2two>.smR{order:2!important;grid-column:2!important;grid-row:1}
+ #mb.sm7 .q2two>.smR .q2cards{display:block}#mb.sm7 .smfold [data-q2eqv]{margin-bottom:4px}}
+`;document.head.appendChild(st)})();
+function smPost(){const mb=mbx();if(!mb||!mb.querySelector('.q2tabs'))return;mb.classList.add('sm7');
+ const hd=mb.querySelector('.uihd');if(hd){const t=hd.querySelector('b');if(t)t.textContent='⚒️ 곰 대장장이';const qc=mb.querySelector('.q2coin .muted');if(qc&&!hd.querySelector('.smbag')){const m=qc.textContent.match(/(\d+)\s*\/\s*(\d+)/);if(m){const s=document.createElement('span');s.className='pill smbag';s.textContent=`🎒 ${m[1]}/${m[2]}`;hd.insertBefore(s,hd.querySelector('.uix'))}}}
+ mb.querySelectorAll('.q2tabs [data-q2t]').forEach(b=>{if(b.dataset.q2t==='food')b.textContent='🥕 작물';if(b.dataset.q2t==='wp')b.textContent='⚔️ 무기';if(b.dataset.q2t==='ar')b.textContent='🛡️ 방어구'});
+ // 착용 중 + 내 목록 → 접이식(폰) / 왼쪽 칸(PC)
+ const two=mb.querySelector('.q2two');const lab=[...mb.querySelectorAll('.q2ln.mut')].find(e=>e.textContent.trim()==='착용 중');const eqv=lab&&lab.nextElementSibling;
+ let left=null,right=null;if(two){const cs=[...two.children];left=cs.find(c=>c.querySelector('.q2mine'))||cs[0];right=cs.find(c=>c!==left)||cs[cs.length-1];left.classList.add('smL');right&&right.classList.add('smR')}
+ if(two){let fold=mb.querySelector('.smfold');if(!fold&&left){fold=document.createElement('div');fold.className='smfold';left.appendChild(fold)}
+  if(fold){if(lab&&!fold.contains(lab))fold.prepend(lab);if(eqv&&eqv.querySelector('[data-q2eqv]')&&!fold.contains(eqv))(lab&&fold.contains(lab)?lab.after(eqv):fold.prepend(eqv));const mine=left&&left.querySelector('.q2mine');if(mine&&!fold.contains(mine))fold.appendChild(mine);
+   const ev=fold.querySelector('[data-q2eqv]')?fold.querySelectorAll('[data-q2eqv] b'):[];const names=[...ev].filter(b=>!b.closest('.q2mine')).map(b=>b.textContent.replace(/^\S+\s/,'')).join(' · ');const cnt=mine?(mine.querySelector('h4 span')||{}).textContent||'':'';const n=(cnt.match(/(\d+)개/)||[])[1];
+   if(SMF===null)SMF=true;let bar=mb.querySelector('.smbar');if(!bar){bar=document.createElement('div');bar.className='smbar';two.parentNode.insertBefore(bar,two);bar.onclick=()=>{SMF=!SMF;smPost()}}
+   bar.innerHTML=`<span>${names?'착용: '+esc(names):esc(cnt.trim())}${n&&names?` (보유 ${n}개)`:''}</span><i>${SMF?'내 목록 보기 ▼':'접기 ▲'}</i>`;fold.classList.toggle('shut',SMF)}}
+ // 오른쪽 상품 카드 묶기(PC 2열)
+ if(two){if(right&&!right.querySelector('.q2cards')){let w=null;[...right.children].forEach(e=>{if(e.classList.contains('q2card')){if(!w){w=document.createElement('div');w.className='q2cards';e.before(w)}w.appendChild(e)}else w=null})}}
+ // 단계 버튼 4칸 · 2줄
+ const zb=mb.querySelector('[data-q2z]');if(zb){const row=zb.parentElement;row.classList.add('smz');row.querySelectorAll('[data-q2z]').forEach(b=>{const m=b.textContent.match(/(\d+)단계\s*(.*)/);if(m)b.innerHTML=`<b>${m[1]}단계</b><small>${esc(m[2]||'')}</small>`});
+  row.querySelectorAll('[data-q2unl2],[data-q2unl]').forEach(b=>{const m=b.textContent.match(/(\d+)단계[^🪙]*🪙\s*([\d,]+)/);if(m)b.innerHTML=`<b>🔒 ${m[1]}단계</b><small>🪙 ${m[2]}</small>`})}
+ [...mb.querySelectorAll('.q2ln.mut')].forEach(e=>{if(/만 열려요|끼끼도 같이 살 수/.test(e.textContent))e.textContent='부위별 개별 해금 · 해금 시 끼끼도 구매 가능'});
+ mb.querySelectorAll('.q2buy small').forEach(s=>{if(s.textContent.trim()==='사기')s.textContent='구매'});
+ // 무기 탭: 무기 종류 칩
+ if((mb.querySelector('.q2tabs [data-q2t="wp"].on'))&&right&&!mb.querySelector('.smwc')){const WT=[['all','전체'],['칼','🗡 칼'],['망치','🔨 망치'],['단검','🔪 단검'],['지팡이','🪄 지팡이'],['완드','✨ 완드'],['활','🏹 활']];const row=document.createElement('div');row.className='q2chips smwc';row.innerHTML=WT.map(([k,l])=>`<button data-smw="${k}" class="${SMW===k?'on':''}">${l}</button>`).join('');const at=right.querySelector('.smz')||right.firstElementChild;at?at.before(row):right.prepend(row);
+  const ap=()=>{right.querySelectorAll('.q2card').forEach(c=>{const t=c.textContent;c.style.display=SMW==='all'||new RegExp('무기 · '+SMW+'(\\s|·|$)').test(t)?'':'none'});row.querySelectorAll('[data-smw]').forEach(b=>b.classList.toggle('on',b.dataset.smw===SMW))};row.querySelectorAll('[data-smw]').forEach(b=>b.onclick=()=>{SMW=b.dataset.smw;ap()});ap()}
+ // 구슬 탭: 스킬·속성·보조 3칸
+ const g=mb.querySelector('[data-q2g]');if(g&&!mb.querySelector('.smg3')){const row=g.parentElement,cur=(row.querySelector('[data-q2g].on')||{}).dataset||{};const kind=cur.q2g==='sup'?'sup':cur.q2g==='el'?'el':'skill';SMG=kind;
+  const g3=document.createElement('div');g3.className='smg3';g3.innerHTML=`<button data-smg="skill" class="${kind==='skill'?'on':''}">✨ 스킬 구슬</button><button data-smg="el" class="${kind==='el'?'on':''}">🔥 속성 구슬</button><button data-smg="sup" class="${kind==='sup'?'on':''}">🧩 보조 구슬</button>`;row.before(g3);
+  row.querySelectorAll('[data-q2g="sup"],[data-q2g="el"]').forEach(b=>b.style.display='none');if(kind!=='skill')row.style.display='none';
+  g3.querySelectorAll('[data-smg]').forEach(b=>b.onclick=()=>{const k=b.dataset.smg;const t=row.querySelector(`[data-q2g="${k==='skill'?'all':k}"]`);t&&t.click()});
+  if(kind==='skill'){let hide=false;[...row.parentElement.children].forEach(e=>{if(e.classList.contains('q2sec'))hide=!/스킬/.test(e.textContent);if(e.classList.contains('q2sec')||e.classList.contains('q2cards')||e.classList.contains('q2card'))e.style.display=hide?'none':''})}}
+}
+{const _s=qShop;qShop=function(){const r=_s.apply(this,arguments);try{smPost();setTimeout(smPost,0)}catch(e){console.error(e)}return r}}
+{const _s=smithUI;smithUI=function(){const r=_s.apply(this,arguments);try{smPost()}catch(e){}return r}}
+{const _om=openModal;openModal=function(h){try{const m=mbx();m&&m.classList.remove('sm7')}catch(e){}return _om.apply(this,arguments)}}
+
+// ---------- 내 정보 · 가방 · 장비 상세 · 구슬 ----------
+var IVG=false;
+(function(){const st=document.createElement('style');st.textContent=`
+#iwroot .bslot u,#iwroot .bcell u{display:none!important}
+#iwroot .bagtab{display:flex;gap:6px;align-items:center}
+#iwroot .bagtab button{flex:1}
+#iwroot .bagtab .bagn{flex:none;font-size:12px;color:#8C7A6B;white-space:nowrap;padding-left:4px}
+#iwroot .qorbbar{display:flex!important;gap:4px;flex-wrap:nowrap}
+#iwroot .qorbbar button{flex:1;padding:4px 2px!important;font-size:12px!important;min-width:0;white-space:nowrap}
+#iwroot .iwb.ivg .qorbbar,#iwroot .iwb.ivg>.q2chips,#iwroot .iwb.ivg .baggr,#iwroot .iwb.ivg .qfilt{display:none!important}
+#iwroot .iwb:not(.ivg)>.gbt,#iwroot .iwb:not(.ivg)>.glist{display:none!important}
+#iwroot .q2op{display:inline-block;width:49%;vertical-align:top;font-size:12px}
+#iwroot .gsk .ge{font-size:20px;color:#B8A99A;font-weight:700}
+#iwroot .q2act{display:flex;gap:8px;align-items:stretch}
+#iwroot .q2act .sellp{flex:0 0 35%;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#EFE3D2;border:1.5px solid #D8C7B4;font-size:12px;font-weight:800;color:#4A3B32}
+#iwroot .q2act [data-qe]{flex:1;height:44px;font-size:15px;font-weight:800;border-radius:12px}
+#iwroot .q2act [data-qe].off{background:#B8A99A!important;border-color:#B8A99A!important;color:#fff!important}
+#iwroot .gpick .nofit{opacity:.45}
+`;document.head.appendChild(st)})();
+function infoPost(){const R=document.getElementById('iwroot');if(!R)return;
+ const tab=R.querySelector('.iwtab');if(tab&&!tab.dataset.p7){tab.dataset.p7=1;const bg=tab.querySelector('[data-it="bag"]');if(bg){bg.textContent='🛡️ 장비·가방';tab.prepend(bg)}const mp=tab.querySelector('[data-itmap]');if(mp)mp.remove()}
+ const iwb=R.querySelector('.iwb');const bt=R.querySelector('.bagtab');
+ if(bt&&!bt.querySelector('[data-ivg]')){const gb=R.querySelector('.gbt');const n=gb?((gb.textContent.match(/(\d+)개/)||[])[1]||0):0;const b=document.createElement('button');b.dataset.ivg=1;b.textContent=`💎 구슬(${n})`;bt.appendChild(b);
+  const cnt=[...R.querySelectorAll('.iwb>.muted')].find(e=>/가방\s*\d+\/\d+칸/.test(e.textContent));if(cnt){const s=document.createElement('span');s.className='bagn';s.textContent=cnt.textContent.replace('가방 ','');bt.appendChild(s);cnt.remove()}
+  b.onclick=()=>{IVG=true;infoPost()};bt.querySelectorAll('[data-qt]').forEach(x=>x.addEventListener('click',()=>{IVG=false},true))}
+ if(iwb&&bt){iwb.classList.toggle('ivg',IVG);bt.querySelectorAll('[data-qt]').forEach(x=>{if(IVG)x.classList.remove('on')});const gbb=bt.querySelector('[data-ivg]');if(gbb){gbb.classList.toggle('on',IVG);gbb.style.cssText=IVG?'background:#5a3a20;color:#fff;border-color:#5a3a20':''}}
+ R.querySelectorAll('.qorbbar [data-qod]').forEach(b=>{if(b.dataset.p7)return;b.dataset.p7=1;const t=b.textContent.trim(),m=t.match(/^(\S+)\s*(\S+)\s*(\d+)/);if(m){b.title=m[2]+'석';b.innerHTML=`${m[1]} <b>${m[3]}</b>`}});
+ const qf=R.querySelector('.qfilt');if(qf&&!qf.dataset.p7){qf.dataset.p7=1;const w=document.createTreeWalker(qf,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode()){if(/바닥에 보이기/.test(t.nodeValue))t.nodeValue='바닥 표시 필터: ';}const mu=qf.querySelector('.muted');if(mu)mu.textContent='(전설·구슬 자동 표시)'}
+ // 장비 상세
+ const gh=R.querySelector('.gsbh');if(gh&&!gh.dataset.p7){gh.dataset.p7=1;gh.innerHTML='💎 구슬 칸 <span class="muted">(장착 시 적용 · 스킬 최대 1개 / 속성 최대 1개)</span>'}
+ R.querySelectorAll('.gsk .ge').forEach(e=>{if(/빈\s?칸/.test(e.textContent))e.textContent='+'});
+ R.querySelectorAll('.q2act [data-qe]').forEach(b=>{const t=b.textContent.trim();if(t==='끼기')b.textContent='장착하기';else if(t==='빼기'){b.textContent='해제하기';b.classList.add('off')}});
+ R.querySelectorAll('.q2tip .q2ln.mut').forEach(e=>{const m=e.textContent.match(/팔면\s*🪙\s*([\d,]+)/);if(m){const act=e.parentElement.querySelector('.q2act');if(act&&!act.querySelector('.sellp')){const s=document.createElement('span');s.className='sellp';s.textContent='판매가 🪙'+m[1];act.prepend(s);e.remove()}}});
+ R.querySelectorAll('.qorbs [data-qo]').forEach(b=>{if(b.dataset.p7)return;b.dataset.p7=1;const n=((b.textContent.match(/(\d+)개/)||[])[1])||0;b.innerHTML=b.dataset.qo==='cx'?`🟣 옵션 재설정 <small>(혼돈 ${n})</small>`:b.dataset.qo==='dv'?`⚪ 수치 재설정 <small>(신성 ${n})</small>`:b.innerHTML});
+ const gl=R.querySelector('.gpick .glist');if(gl&&!gl.dataset.p7){gl.dataset.p7=1;[...gl.querySelectorAll('.nofit')].forEach(e=>gl.appendChild(e));gl.querySelectorAll('small.no').forEach(s=>s.textContent='❌ 현재 무기 장착 불가')}
+}
+(function(){let busy=false,q=false;const run=()=>{q=false;if(busy)return;busy=true;try{infoPost()}catch(e){console.error(e)}busy=false};
+ const ob=new MutationObserver(()=>{if(busy||q)return;if(!document.getElementById('iwroot'))return;q=true;setTimeout(run,0)});
+ const go=()=>{const mb=document.getElementById('mb');if(mb)ob.observe(mb,{childList:true,subtree:true});else setTimeout(go,300)};go()})();
+
+// ---------- 능력치 탭: 카드 3개 ----------
+(function(){const st=document.createElement('style');st.textContent=`
+#iwroot .stc{background:#fff;border:1px solid #E6D8C7;border-radius:14px;padding:6px 10px;margin-bottom:8px}
+#iwroot .stc.alt{background:#F2E6D5}
+#iwroot .stc h5{margin:2px 0 4px;font-size:12px;color:#8C7A6B}
+#iwroot .stc .strow{display:flex;align-items:center;gap:6px;min-height:34px;border:none!important;padding:0!important;margin:0!important}
+#iwroot .stc .strow .sti{font-size:16px;width:20px;text-align:center}
+#iwroot .stc .strow .stn{flex:1;font-size:13px;color:#4A3B32}
+#iwroot .stc .strow b{font-size:14px;color:#4A3B32;text-align:right}
+#iwroot .stc .strow small{width:auto!important;flex:none!important;font-size:10px;color:#8C7A6B;background:#EFE3D2;border-radius:6px;padding:2px 6px;white-space:nowrap}
+#iwroot .stc .strow small:empty{display:none}
+@media (min-width:601px){#iwroot .stcw{display:grid;grid-template-columns:1fr 1fr;gap:10px}#iwroot .stcw>div{min-width:0}}
+#iwroot .spbar{position:sticky;bottom:-16px;z-index:5;background:#fff8ec;border-top:1px solid #eadcc8;padding:8px 4px!important;margin:8px -4px 0;display:flex;gap:6px;align-items:center}
+#iwroot .spbar button{height:44px;border-radius:12px;font-weight:800}
+#iwroot .spbar [data-spok]{flex:1.6;background:#FF6B8B!important;color:#fff!important;border-color:#FF6B8B!important;font-size:15px}
+#iwroot .spbar [data-spno]{flex:1}
+#iwroot .spbar span{display:none}
+`;document.head.appendChild(st)})();
+function statPost(){const R=document.getElementById('iwroot');if(!R)return;const iwb=R.querySelector('.iwb');if(!iwb||iwb.querySelector('.stcw'))return;const rows=[...iwb.querySelectorAll(':scope>.strow')];if(rows.length<10)return;
+ const mk=(cls,t,rs)=>{const d=document.createElement('div');d.className='stc '+cls;d.innerHTML=`<h5>${t}</h5>`;rs.forEach(r=>d.appendChild(r));return d};
+ const w=document.createElement('div');w.className='stcw';const L=document.createElement('div'),Rr=document.createElement('div');
+ L.appendChild(mk('','기본 능력치',rows.slice(0,4)));L.appendChild(mk('alt','공격 · 크리',rows.slice(4,7)));Rr.appendChild(mk('','회복 · 방어',rows.slice(7,10)));w.appendChild(L);w.appendChild(Rr);iwb.prepend(w);
+ const mu=[...iwb.querySelectorAll(':scope>.muted')].find(e=>/레벨이 오르면/.test(e.textContent));if(mu){mu.textContent='레벨업 시 공격·방어·최대 체력이 상승해요 (최대 Lv.50)';mu.style.textAlign='center';mu.style.fontSize='11px';Rr.appendChild(mu)}}
+function starPost(){const R=document.getElementById('iwroot');if(!R)return;const iwb=R.querySelector('.iwb');if(!iwb||!iwb.querySelector('#stcv'))return;
+ const hm=iwb.querySelector('.sthead .muted');if(hm&&/레벨마다/.test(hm.textContent))hm.textContent=hm.textContent.replace(/레벨마다 1포인트 \(최고 레벨 50\)/,'레벨당 +1 (최대 Lv.50)');
+ const g=[...iwb.querySelectorAll(':scope>.muted')].find(e=>/예약/.test(e.textContent)&&/빼기|적용/.test(e.textContent));if(g)g.textContent='별 터치 시 경로 자동 예약 · 재터치 시 취소';
+ const sb=iwb.querySelector('.stsum>b');if(sb&&sb.textContent.trim()==='찍은 효과')sb.textContent='적용 중인 별자리 효과';
+ const bar=iwb.querySelector('.spbar');if(bar){if(bar.parentElement!==iwb)iwb.appendChild(bar);const ok=bar.querySelector('[data-spok]');const n=(bar.textContent.match(/예약\s*(\d+)개/)||[])[1];if(ok&&n&&!/적용하기/.test(ok.textContent))ok.textContent=`✨ 적용하기 (${n}개)`;const no=bar.querySelector('[data-spno]');if(no&&no.textContent.trim()==='취소')no.textContent='예약 취소'}}
+{const _ip=infoPost;infoPost=function(){_ip();try{statPost();starPost()}catch(e){console.error(e)}}}
+
+// ---------- 재련사 루비의 공방 ----------
+(function(){const st=document.createElement('style');st.textContent=`
+#mb.rf7{height:min(600px,86vh);max-height:86vh}
+@media (min-width:601px){#mb.rf7{height:min(640px,86vh)}}
+#mb.rf7 .rfslots{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
+#mb.rf7 .rfslots>div{height:76px;border:1.5px dashed #C7B2D6;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:12px;background:#fff}
+#mb.rf7 .rfslots>div.e{font-size:22px;color:#B8A99A}
+#mb.rf7 .rfown{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
+#mb.rf7 .rfown button{min-height:38px;text-align:left;font-size:12px;border-left:5px solid var(--gc,#A0A0A0)!important;padding:4px 8px!important}
+#mb.rf7 .rfskb{background:#FFF8EB;border-radius:8px;padding:5px 8px;margin:6px 0;font-size:12px;color:#9C6B19}
+#mb.rf7 .mok{color:#2ECC71;font-weight:700}#mb.rf7 .mno{color:#D9822B;font-weight:700}
+#mb.rf7 .rfsum{background:#F2E6D5;border-radius:12px;padding:10px;margin:6px 0;font-size:12px;line-height:1.6}
+#mb.rf7 .rfempty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 10px;gap:6px}
+#mb.rf7 .rfempty .ic{font-size:48px}
+#mb.rf7 .rfempty b{font-size:15px;color:#4A3B32}#mb.rf7 .rfempty span{font-size:12px;color:#8C7A6B}
+`;document.head.appendChild(st)})();
+function rfPost(){const mb=mbx();if(!mb)return;const tabs=mb.querySelector('.rftab');if(!tabs){mb.classList.remove('rf7');return}if(mb.dataset.rf7done===String(mb.childElementCount)+tabs.innerHTML.length+(mb.querySelector('#rfgo')||{}).disabled)return;
+ mb.classList.add('rf7');const t=mb.querySelector('.uihd b');if(t)t.textContent='🔨 재련사 루비의 공방';
+ // 구슬 합성
+ const inf=mb.querySelector('.rfinfo span');if(inf)inf.innerHTML='같은 등급 구슬 <b>3개</b> → 상위 등급 <b>1개</b>';
+ const go=mb.querySelector('#rfgo');if(go){const sl=go.previousElementSibling&&go.previousElementSibling.previousElementSibling;if(sl&&sl.children.length===3&&!sl.querySelector('button'))sl.classList.add('rfslots');if(sl)[...sl.children].forEach(c=>{if(/^빈\s?칸$/.test(c.textContent.trim())){c.textContent='+';c.classList.add('e')}else c.classList.remove('e')});
+  if(go.disabled)go.textContent='구슬 3개를 선택하세요';else if(!/✨ 구슬 합성하기/.test(go.textContent))go.textContent='✨ 구슬 합성하기'+(go.textContent.match(/🪙\s*[\d,]+/)?' ('+go.textContent.match(/🪙\s*[\d,]+/)[0]+')':'');
+  go.style.cssText+=go.disabled?';background:#D0C5B8;color:#fff;border-color:#D0C5B8':';background:#FF6B8B;color:#fff;border-color:#FF6B8B'}
+ const oh=[...mb.querySelectorAll('div')].find(d=>d.childElementCount<=2&&/안 끼고 있는 구슬\s*\d+개/.test(d.textContent));if(oh){const n=(oh.textContent.match(/(\d+)개/)||[])[1];oh.innerHTML=`💎 보유 구슬 ${n}개 <span class="muted">· 터치해 등록/해제</span>`;const ls=oh.nextElementSibling;if(ls&&ls.querySelector('[data-rf]')){ls.classList.add('rfown');ls.querySelectorAll('[data-rf]').forEach(b=>{const g=(b.querySelector('b')||{}).textContent||'';b.style.setProperty('--gc',/희귀/.test(g)?'#F5A623':/고급/.test(g)?'#4A90E2':/전설/.test(g)?'#FF6B8B':'#A0A0A0')})}}
+ // 고대 병기
+ const p=[...mb.querySelectorAll(':scope>p')].find(e=>/진품 유물/.test(e.textContent));if(p&&!p.classList.contains('rfsum')){const st2=(p.textContent.match(/(\d+)단계/)||[])[1],cost=(p.textContent.match(/제련비\s*🪙\s*([\d,]+)/)||[])[1];p.className='rfsum';p.innerHTML=`<b>진품 유물로 전설 무기 제련</b> (구슬 3칸 · 옵션 3~4개 · 고유 스킬)<br><span style="color:#D9822B">현재 제련 단계: ${st2||'-'}단계 · 비용 🪙 ${cost||'-'}</span>`}
+ mb.querySelectorAll('[data-anc]').forEach(b=>{const card=b.closest('div')&&b.closest('div').parentElement;if(!card||card.dataset.p7)return;card.dataset.p7=1;const sk=[...card.children].find(c=>/^★/.test(c.textContent.trim()));if(sk)sk.classList.add('rfskb');card.querySelectorAll('span').forEach(s=>{const m=s.textContent.match(/(\d+)\/(\d+)/);if(m)s.className=+m[1]>=+m[2]?'mok':'mno'})});
+ // 4칸 장비
+ const ss=mb.querySelector('.ssinfo');if(ss&&!ss.dataset.p7){ss.dataset.p7=1;const tx=ss.textContent;const n=(tx.match(/결정\s*(\d+)개/)||[])[1]||0;const w=(tx.match(/무기:\s*결정\s*(\d+)\s*\+\s*🪙\s*([\d,]+)/)||[]),a=(tx.match(/갑옷:\s*결정\s*(\d+)\s*\+\s*🪙\s*([\d,]+)/)||[]);ss.className='ssinfo rfsum';ss.innerHTML=`<b>보유 재료: 💎 전설의 별 결정 ${n}개</b><br>확장 비용: 무기(결정 ${w[1]||'-'} + 🪙${w[2]||'-'}) · 갑옷(결정 ${a[1]||'-'} + 🪙${a[2]||'-'})`}
+ const em=[...mb.querySelectorAll(':scope>p.muted')].find(e=>/전설 무기·갑옷이 없어요/.test(e.textContent));if(em){const d=document.createElement('div');d.className='rfempty';d.innerHTML='<span class="ic">💎</span><b>확장 가능한 전설 장비가 없어요</b><span>보스 전설 장비나 고대 병기를 먼저 획득해 보세요!</span>';em.replaceWith(d)}
+ mb.dataset.rf7done=String(mb.childElementCount)+tabs.innerHTML.length+(mb.querySelector('#rfgo')||{}).disabled}
+{const _ip=infoPost;infoPost=function(){_ip()}}
+(function(){let q=false;const ob=new MutationObserver(()=>{if(q)return;q=true;setTimeout(()=>{q=false;try{const mb=mbx();if(mb&&mb.querySelector('.rftab'))rfPost();else if(mb)mb.classList.remove('rf7')}catch(e){console.error(e)}},0)});const go=()=>{const mb=mbx();if(mb)ob.observe(mb,{childList:true,subtree:true,characterData:true});else setTimeout(go,300)};go()})();
+
+// ---------- 4차: 마을 화면들 ----------
+(function(){const st=document.createElement('style');st.textContent=`
+@media (max-width:600px){#bA>br,#bA>br+span{display:none}}
+#mb.v7 .row button{min-height:36px}
+#mb.v7 .row{gap:6px}
+#mb.v7.vcl .tabs,#mb.v7.vgs .tabs{display:grid!important;gap:4px}
+#mb.v7.vcl .tabs{grid-template-columns:repeat(5,1fr)}
+#mb.v7.vgs .tabs{grid-template-columns:repeat(3,1fr)}
+#mb.v7 .tabs button{min-width:0;padding:6px 2px!important;white-space:nowrap;font-size:13px}
+#mb.v7.vgs .row>span:first-of-type,#mb.v7.vcl .row>span:first-of-type{flex:1;min-width:0}
+#mb.v7 .nmd{display:block;font-size:11px;color:#8C7A6B;line-height:1.2}
+#mb.v7 .wearb{display:inline-flex;align-items:center;height:36px;padding:0 10px;border-radius:10px;background:#E8EEEA;color:#5a7a6a;font-size:12px;font-weight:800;white-space:nowrap}
+#mb.v7 .ckopt{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px}
+#mb.v7 .ckopt b{font-size:13px}#mb.v7 .ckopt small{font-size:11px;color:#8C7A6B;padding-left:24px}
+#mb.v7 .cs7{display:flex;align-items:center;gap:8px;margin:2px 0 8px;font-size:13px;font-weight:700;color:#4A3B32}
+#mb.v7 .cs7 button{padding:4px 10px!important;font-size:12px;min-height:30px}
+#mb.v7 .ml7{border-radius:12px;padding:8px 10px!important;margin-bottom:6px;border:none!important;position:relative;display:block!important;cursor:pointer}
+#mb.v7 .ml7.un{background:#fff;box-shadow:0 1px 0 #e6d8c7}
+#mb.v7 .ml7.rd{background:#F5ECE0;opacity:.75}
+#mb.v7 .ml7 .mf{font-weight:800;font-size:14px;color:#4A3B32}
+#mb.v7 .ml7.un .mf:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF6B8B;margin-right:6px;vertical-align:middle}
+#mb.v7 .ml7 .md{position:absolute;top:8px;right:10px;font-size:11px;color:#8C7A6B}
+#mb.v7 .ml7 .mp{font-size:13px;color:#4A3B32;margin-top:2px;padding-right:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mb.v7 .ml7 .mg{position:absolute;right:10px;bottom:8px;font-size:16px}
+@media (min-width:601px){#mb.v7.vgs .rows7,#mb.v7.vcl .rows7{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
+`;document.head.appendChild(st)})();
+function vilPost(){const mb=mbx();if(!mb)return;const t=(mb.querySelector('.uihd b')||{}).textContent||'';const K=/^요리하기/.test(t)?'ck':/^진열장/.test(t)?'cs':/옷가게/.test(t)?'cl':/잡화점/.test(t)?'gs':/^우체통/.test(t)?'ml':'';
+ ['v7','vck','vcs','vcl','vgs','vml'].forEach(c=>mb.classList.remove(c));if(!K)return;mb.classList.add('v7','v'+K);
+ if(K==='ck'){const lb=mb.querySelector('input#cg');const L=lb&&lb.closest('label');if(lb&&L){if(!L.classList.contains('ckopt')){L.classList.add('ckopt');const m=L.querySelector('.muted');L.innerHTML='';const row=document.createElement('span');row.appendChild(lb);row.insertAdjacentHTML('beforeend',' <b>낮은 등급 재료 우선 사용</b>');L.appendChild(row);L.insertAdjacentHTML('beforeend','<small>끄면 좋은 재료부터 써서 별 요리가 나와요</small>')}}
+  mb.querySelectorAll('.row .muted').forEach(s=>{if(s.dataset.p7)return;const tx=s.textContent;if(/\(\d+\)/.test(tx)&&!/재료:/.test(tx)){s.dataset.p7=1;s.textContent='재료: '+tx.replace(/\((\d+)\)/g,'(보유 $1)')}})}
+ if(K==='cs'){const cup=mb.querySelector('#cup');const blk=cup&&cup.closest('.uprow')&&cup.closest('.uprow').parentElement;const intro=[...mb.querySelectorAll(':scope>p.muted')].find(p=>/진열\s*\d+\/\d+/.test(p.textContent));
+  if(!mb.querySelector('.cs7')){const m=intro?intro.textContent.match(/진열\s*(\d+)\/(\d+)/):null;const row=document.createElement('div');row.className='cs7';row.innerHTML=`🍽 진열 ${m?m[1]+'/'+m[2]:''}칸 ${cup?`<button class="gb ui-y" data-cs7="1">+확장 ${esc(cup.textContent.trim())}</button>`:''}`;const hd=mb.querySelector('.uihd');hd.after(row);if(intro)intro.textContent=intro.textContent.replace(/\s*\(진열\s*\d+\/\d+\)/,'');const bt=row.querySelector('[data-cs7]');if(bt)bt.onclick=()=>cup.click()}
+  if(blk&&blk.querySelector('h3'))blk.style.display='none'}
+ if(K==='cl'){mb.querySelectorAll('.row').forEach(r=>{if(r.dataset.p7)return;r.dataset.p7=1;const sp=[...r.children].filter(e=>e.tagName==='SPAN');const cb=r.querySelector('[data-cb]');if(cb&&sp[1]&&/^[\d,]+$/.test(sp[1].textContent.trim())&&cb.textContent.trim()==='사기'){cb.textContent=`🪙 ${sp[1].textContent.trim()} 사기`;sp[1].style.display='none'}
+   sp.forEach(s=>{const x=s.textContent.trim();if(x==='보유 중')s.style.display='none';if(x==='입는 중'||x==='입는중'){s.outerHTML='<span class="wearb">👕 착용 중</span>'}})})}
+ if(K==='gs'){const TI={sell:'💰 팔기',buy:'🌱 씨앗·소모품',tool:'⛏️ 도구',decor:'🪑 가구',ext:'🌲 섬 꾸미기',int:'🎨 벽지·바닥'};mb.querySelectorAll('.tabs [data-tab]').forEach(b=>{if(TI[b.dataset.tab])b.textContent=TI[b.dataset.tab]});
+  mb.querySelectorAll('.row').forEach(r=>{const s=r.querySelector(':scope>span');if(!s||s.dataset.p7)return;s.dataset.p7=1;const mu=s.querySelector('.muted');if(mu&&/^\(.+\)$/.test(mu.textContent.trim())){mu.className='nmd';mu.textContent=mu.textContent.trim().replace(/^\(|\)$/g,'').replace(/!$/,'')}})}
+ if(K==='ml'){mb.querySelectorAll('[data-lt]').forEach(r=>{if(r.classList.contains('ml7'))return;const dot=r.firstElementChild,un=dot&&/255,\s*90,\s*122|ff5a7a/i.test(dot.getAttribute('style')||'');const info=r.children[1];if(!info)return;const f=(info.querySelector('b')||{}).textContent||'';const mu=(info.querySelector('.muted')||{}).textContent||'';const d=mu.split('·')[0].trim();const gift=/선물 있음/.test(mu);const pv=(info.querySelector('br+span')||info.lastElementChild||{}).textContent||'';
+   r.classList.add('ml7',un?'un':'rd');r.innerHTML=`<div class="mf">${esc(f)}</div><span class="md">${esc(d)}</span><div class="mp">${esc(pv)}</div>${gift?'<span class="mg">🎁</span>':''}`})}
+}
+(function(){let q=false;const ob=new MutationObserver(()=>{if(q)return;q=true;setTimeout(()=>{q=false;try{vilPost()}catch(e){console.error(e)}},0)});const go=()=>{const mb=mbx();if(mb)ob.observe(mb,{childList:true,subtree:true});else setTimeout(go,300)};go()})();
+// 오늘 할 일: 처음엔 접힌 상태
+(function f(){try{if(typeof S!=='undefined'&&S&&(ME||S.name)){if(S.tdFold===undefined)S.tdFold=true;return}}catch(e){}setTimeout(f,500)})();
 
 
 </script></body></html>
