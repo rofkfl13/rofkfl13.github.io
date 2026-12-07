@@ -7991,6 +7991,9 @@ function skFxOK(){return BT&&BT.L&&BT.L.fx&&BT.L.fx.length<420}
  else if(k==='proj'){fxA({k:'line',x:p.x-4,y:p.y-4,x2:p.x+4,y2:p.y+4,c:'#fff',w:1.5,life:.06});fxA({k:'line',x:p.x+4,y:p.y-4,x2:p.x-4,y2:p.y+4,c:col,w:1.5,life:.06});fxA({k:'ring',x:p.x+p.ax*6,y:p.y+p.ay*6,r:6,c:col,life:.12,grow:1})}
  else if(id==='whirl'||id==='nova'){fxA({k:'ring',x:p.x,y:p.y,r:28,c:col,life:.25,grow:1});fxA({k:'ring',x:p.x,y:p.y,r:20,c:'#fff',life:.18,grow:1})}
  }catch(e){}return r}}
+// 잉크 도전 빨간 점: 아직 안 산 별빛 가구·옷(1번만)을 지금 별조각으로 살 수 있을 때
+function inkDot(){try{const b=mapB();b.ssh=b.ssh||{};return SSHOP.some(([k,,,,p,once])=>once&&!b.ssh[k]&&(b.sf||0)>=p)}catch(e){return false}}
+{const _lbb=lbBuild;lbBuild=function(){_lbb();try{const q=document.querySelector('#mb.lbx [data-lbq="ink"]');if(q&&inkDot()&&!q.querySelector('.rdot')){q.insertAdjacentHTML('beforeend','<i class="rdot" style="position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:#FF3B30;border:1.5px solid #fff"></i>')}}catch(e){}}}
 
 // ===== pfix7.js : 3차·4차 UI — 곰 가게 · 내 정보 · 별자리 · 능력치 · 루비 공방 · 마을 화면들 =====
 // ---------- 용어 통일 ----------
@@ -8071,10 +8074,11 @@ var IVG=false;
 #iwroot .q2op{display:inline-block;width:49%;vertical-align:top;font-size:12px}
 #iwroot .gsk .ge{font-size:20px;color:#B8A99A;font-weight:700}
 #iwroot .q2act{display:flex;gap:8px;align-items:stretch}
-#iwroot .q2act .sellp{flex:0 0 35%;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#EFE3D2;border:1.5px solid #D8C7B4;font-size:12px;font-weight:800;color:#4A3B32}
+#iwroot .q2act .sellp{flex:0 0 35%;cursor:pointer;padding:0 4px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#EFE3D2;border:1.5px solid #D8C7B4;font-size:12px;font-weight:800;color:#4A3B32}
 #iwroot .q2act [data-qe]{flex:1;height:44px;font-size:15px;font-weight:800;border-radius:12px}
 #iwroot .q2act [data-qe].off{background:#B8A99A!important;border-color:#B8A99A!important;color:#fff!important}
-#iwroot .gpick .nofit{opacity:.45}
+#iwroot .gpick .nofit,#iwroot .gpick .dupk{opacity:.45}
+#iwroot .gpick .dupb{display:inline-block;background:#FF6B8B;color:#fff;border-radius:6px;padding:1px 6px;font-size:10px;margin-top:2px}
 `;document.head.appendChild(st)})();
 function infoPost(){const R=document.getElementById('iwroot');if(!R)return;
  const tab=R.querySelector('.iwtab');if(tab&&!tab.dataset.p7){tab.dataset.p7=1;const bg=tab.querySelector('[data-it="bag"]');if(bg){bg.textContent='🛡️ 장비·가방';tab.prepend(bg)}const mp=tab.querySelector('[data-itmap]');if(mp)mp.remove()}
@@ -8089,9 +8093,9 @@ function infoPost(){const R=document.getElementById('iwroot');if(!R)return;
  const gh=R.querySelector('.gsbh');if(gh&&!gh.dataset.p7){gh.dataset.p7=1;gh.innerHTML='💎 구슬 칸 <span class="muted">(장착 시 적용 · 스킬 최대 1개 / 속성 최대 1개)</span>'}
  R.querySelectorAll('.gsk .ge').forEach(e=>{if(/빈\s?칸/.test(e.textContent))e.textContent='+'});
  R.querySelectorAll('.q2act [data-qe]').forEach(b=>{const t=b.textContent.trim();if(t==='끼기')b.textContent='장착하기';else if(t==='빼기'){b.textContent='해제하기';b.classList.add('off')}});
- R.querySelectorAll('.q2tip .q2ln.mut').forEach(e=>{const m=e.textContent.match(/팔면\s*🪙\s*([\d,]+)/);if(m){const act=e.parentElement.querySelector('.q2act');if(act&&!act.querySelector('.sellp')){const s=document.createElement('span');s.className='sellp';s.textContent='판매가 🪙'+m[1];act.prepend(s);e.remove()}}});
+ R.querySelectorAll('.q2tip .q2ln.mut').forEach(e=>{const m=e.textContent.match(/팔면\s*🪙\s*([\d,]+)/);if(m){const act=e.parentElement.querySelector('.q2act');if(act&&!act.querySelector('.sellp')){const s=document.createElement('button');s.className='sellp';s.textContent='판매 🪙'+m[1];act.prepend(s);e.remove();const qe=act.querySelector('[data-qe]');s.onclick=()=>bagSell(qe&&qe.dataset.qe)}}});
  R.querySelectorAll('.qorbs [data-qo]').forEach(b=>{if(b.dataset.p7)return;b.dataset.p7=1;const n=((b.textContent.match(/(\d+)개/)||[])[1])||0;b.innerHTML=b.dataset.qo==='cx'?`🟣 옵션 재설정 <small>(혼돈 ${n})</small>`:b.dataset.qo==='dv'?`⚪ 수치 재설정 <small>(신성 ${n})</small>`:b.innerHTML});
- const gl=R.querySelector('.gpick .glist');if(gl&&!gl.dataset.p7){gl.dataset.p7=1;[...gl.querySelectorAll('.nofit')].forEach(e=>gl.appendChild(e));gl.querySelectorAll('small.no').forEach(s=>s.textContent='❌ 현재 무기 장착 불가')}
+ const gl=R.querySelector('.gpick .glist');if(gl&&!gl.dataset.p7){gl.dataset.p7=1;try{const sel=R.querySelector('.gsk.sel[data-gs2]')||R.querySelector('[data-gs2]');const [iu,sl]=(sel?sel.dataset.gs2:'|').split('|');const bb=bst(),kind=id=>TSK[id]?'sk':TEL[id]?'el':'sup';const on=(bb.gems||[]).filter(g=>g.at&&g.at.split('|')[0]===iu&&g.at.split('|')[1]!==sl);const has={sk:on.some(g=>kind(g.id)==='sk'),el:on.some(g=>kind(g.id)==='el')};gl.querySelectorAll('[data-gin2]').forEach(bt=>{const g=(bb.gems||[]).find(x=>x.u===bt.dataset.gin2);if(!g)return;const k=kind(g.id);if((k==='sk'&&has.sk)||(k==='el'&&has.el)){bt.classList.add('dupk');if(!bt.querySelector('.dupb'))(bt.querySelector('.gtx')||bt).insertAdjacentHTML('beforeend','<small class="dupb">'+(k==='sk'?'이미 스킬 구슬 장착됨':'이미 속성 구슬 장착됨')+'</small>')}});const shown=new Set([...gl.querySelectorAll('[data-gin2]')].map(b=>b.dataset.gin2));(bb.gems||[]).filter(g=>!g.at&&!shown.has(g.u)).forEach(g=>{const k=kind(g.id);if(!((k==='sk'&&has.sk)||(k==='el'&&has.el)))return;let nm='';try{nm=gName(g.id)}catch(e){nm=g.id}let ic='';try{ic=gIcon(g.id)}catch(e){}gl.insertAdjacentHTML('beforeend','<button class="dupk" disabled><span class="gi">'+ic+'</span><span class="gtx"><b>'+esc(nm)+'</b><small class="dupb">'+(k==='sk'?'이미 스킬 구슬 장착됨':'이미 속성 구슬 장착됨')+'</small></span></button>')})}catch(e){}[...gl.querySelectorAll('.nofit,.dupk')].forEach(e=>gl.appendChild(e));gl.querySelectorAll('small.no').forEach(s=>s.textContent='❌ 현재 무기 장착 불가')}
 }
 (function(){let busy=false,q=false;const run=()=>{q=false;if(busy)return;busy=true;try{infoPost()}catch(e){console.error(e)}busy=false};
  const ob=new MutationObserver(()=>{if(busy||q)return;if(!document.getElementById('iwroot'))return;q=true;setTimeout(run,0)});
@@ -8204,6 +8208,30 @@ function vilPost(){const mb=mbx();if(!mb)return;const t=(mb.querySelector('.uihd
 (function(){let q=false;const ob=new MutationObserver(()=>{if(q)return;q=true;setTimeout(()=>{q=false;try{vilPost()}catch(e){console.error(e)}},0)});const go=()=>{const mb=mbx();if(mb)ob.observe(mb,{childList:true,subtree:true});else setTimeout(go,300)};go()})();
 // 오늘 할 일: 처음엔 접힌 상태
 (function f(){try{if(typeof S!=='undefined'&&S&&(ME||S.name)){if(S.tdFold===undefined)S.tdFold=true;return}}catch(e){}setTimeout(f,500)})();
+
+// 가방 장비 상세에서 바로 팔기 (가게 팔기와 같은 규칙)
+function bagSell(u){try{const b=bst(),x=qItem(u);if(!x)return;if(Object.values(b.eq||{}).includes(u)){toast('착용 중인 장비는 팔 수 없어요. 먼저 해제해요');return}
+ const pr=qPrice(x);const doit=()=>{(b.gems||[]).forEach(g=>{if(g.at&&g.at.split('|')[0]===x.u)g.at=''});const i=b.items.indexOf(x);if(i>=0)b.items.splice(i,1);if(b.own)delete b.own[x.u];b.jc+=pr;save(true);toast(`🪙 ${fmt(pr)} 받았어요`);try{QSEL=null}catch(e){}myInfo('bag')};
+ if(typeof uiConfirm==='function')uiConfirm({ic:'💰',t:`${qName(x)} 팔까요?`,s:`🪙 ${fmt(pr)} 받아요${x.r>=2?' · '+QR[x.r][0]+' 장비예요':''}`,okT:'판매',y:1,ok:doit});else if(confirm(`${qName(x)} 팔까요? (🪙 ${fmt(pr)})`))doit()}catch(e){console.error(e)}}
+
+// ---------- 던전 도감(동굴 입구 퀵 메뉴) · 섬 소식 정리 ----------
+(function(){const st=document.createElement('style');st.textContent=`
+#mb.dx7 .dxz{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px;overflow:visible!important;flex-wrap:wrap}
+#mb.dx7 .dxz button{min-width:0;padding:6px 2px!important;font-size:12px;white-space:nowrap}
+#mb.dx7 .dx7h{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-right:44px;position:relative}
+#mb.dx7 .dx7h b{font-size:17px;flex:1}
+#mb.dx7 .dx7h .uix{position:absolute!important;right:0;top:-4px}
+#mb.nw7 .uihd{position:sticky;top:-14px;z-index:6;background:#fff8ec;margin:-14px -14px 6px;padding:12px 54px 8px 14px}
+#mb.nw7 .uihd .pill{display:none}
+@media (min-width:601px){#mb.dx7 .dxz{grid-template-columns:repeat(7,1fr)}}
+`;document.head.appendChild(st)})();
+function dexPost(){const mb=mbx();if(!mb||typeof BT==='undefined'||BT||btTab!=='dex'||mb.classList.contains('dx7'))return;const dxw=mb.querySelector('.dxw');if(!dxw)return;mb.classList.add('dx7');
+ const x=mb.querySelector('[data-x]');[...mb.children].forEach(c=>{if(c!==dxw&&!c.classList.contains('lbold'))c.style.display='none'});
+ const t=dxw.querySelector(':scope>div:first-child');const h=document.createElement('div');h.className='dx7h';h.innerHTML='<b>📖 던전 도감</b>';if(t){const pill=t.querySelector('.pill');if(pill)h.appendChild(pill);t.style.display='none'}if(x){x.classList.add('uix');x.textContent='✕';h.appendChild(x)}mb.prepend(h)}
+{const _lb=btLobby;btLobby=function(){const r=_lb.apply(this,arguments);try{dexPost()}catch(e){console.error(e)}return r}}
+{const _om=openModal;openModal=function(h){try{const m=mbx();m&&m.classList.remove('dx7','nw7')}catch(e){}return _om.apply(this,arguments)}}
+{const _n=newsUI;newsUI=function(){const r=_n.apply(this,arguments);try{const m=mbx();if(m&&/섬 소식/.test((m.querySelector('.uihd b')||{}).textContent||''))m.classList.add('nw7')}catch(e){}return r}}
+try{if(MDT.ember)MDT.ember[5]=1.3}catch(e){}
 
 
 </script></body></html>
