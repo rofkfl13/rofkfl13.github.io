@@ -7709,5 +7709,288 @@ const PHFR={basic:['기본','#e8d8b8',null],spring:['봄','#ffd0e0','🌸'],fest
  if(PHF!=='basic'||PHS.length)draw()}catch(e){}}}
 (function(){const st=document.createElement('style');st.textContent=`.phsel{margin:8px 0;text-align:left}.phsel div{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 8px}.phsel .gb{font-size:12px}`;document.head.appendChild(st)})();
 
+// ---------- 보물방 층 계단 버그: 상자 열리면 보물방에 계단 생성 ----------
+function tdTreasStairs(){const L=BT&&BT.L;if(!L||!BT.td||L.kind!=='treasure'||L.stairs||!L.chest||!L.chest.open)return;
+ const c=L.chest,tx=Math.floor(c.x/TDT),ty=Math.floor(c.y/TDT);let at=null;
+ for(const [dx,dy] of [[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,2],[4,0],[-4,0]]){const x=tx+dx,y=ty+dy;if(tdT(L,x,y)===1&&tdT(L,x+1,y)===1&&tdT(L,x,y+1)===1){at=[x,y];break}}
+ if(!at)at=[tx,ty+1];L.stairs={x:at[0]*TDT,y:at[1]*TDT,on:false};
+ const r=L.rooms.find(r=>r.type==='treasure');if(r){r.type='stairs';r.cleared=true;r.seen=true}
+ btBanner('🪜 계단이 나타났어요!','#ffe070')}
+{const _u=tdUpdate;tdUpdate=function(dt){_u(dt);try{tdTreasStairs()}catch(e){}};btUpdate=tdUpdate}
+// ---------- 밸런스 패치 (1+2+4+5) ----------
+// 1) 층별 피해 계수: 계단식 → 1층 ×0.6 ~ 50층 ×1.0 매끄럽게
+const SMOOTHM=f=>Math.min(1,.6+(Math.max(1,f)-1)*.00816);
+// 2) 포위 보정: 근처 몬스터 3마리 -10% · 4마리 -20% · 5마리 이상 -30%
+function tdSiegeMul(){const L=BT&&BT.L,p=BT&&BT.p;if(!L||!p)return 1;const R=2.5*TDT;let c=0;L.mobs.forEach(m=>{if(m.hp>0&&!m.hid&&Math.hypot(m.x-p.x,m.y-p.y)<R+(m.r||0))c++});return c>=5?.7:c===4?.8:c===3?.9:1}
+{const _h=tdHurt;tdHurt=function(dmg,from,soft){
+ try{if(BT&&!BT.dead&&dmg>0&&BT.td){if(!BT.inf)dmg*=SMOOTHM(BT.f)/STEPM(BT.f);dmg*=tdSiegeMul()}}catch(e){}
+ const hp0=BT?BT.hp:0;const r=_h(dmg,from,soft);
+ // 5) 위기 1초 무적: 체력 25% 아래로 떨어지면 방마다 1번
+ try{if(BT&&BT.td&&!BT.dead&&BT.hp>0&&BT.hp<hp0){const mx=stats().hp;if(BT.hp<mx*.25){const L=BT.L,rm=typeof tdRoomAt==='function'?tdRoomAt(L,BT.p.x,BT.p.y):null,k=BT.f+'_'+(rm?rm.i:'x')+'_'+(L.kind||'');BT.crisis=BT.crisis||{};
+  if(!BT.crisis[k]){BT.crisis[k]=1;BT.p.inv=bnow()+1;btBanner('⚠ 위험해요! 1초 무적','#ff5a6a');try{sfx('warn')}catch(e){}}}}}catch(e){}
+ return r}}
+// 4) 몬스터 수: 4층마다 +1 → 6층마다 +1 (새로 나온 일반 몬스터만 줄임)
+{const _w=tdSpawnWave;tdSpawnWave=function(r){const L=BT&&BT.L,n0=L?L.mobs.length:0;_w(r);try{if(!L||BT.guest)return;const fk=BT.inf?BT.f-CMAX:BT.f;
+ const want=Math.min(9,3+Math.floor(fk/6)+Math.floor(Math.random()*3));const fresh=L.mobs.slice(n0).filter(m=>!m.minion&&!m.boss&&!m.mid&&!/^장판 엘리트/.test(m.n||''));
+ let cut=fresh.length-want;if(cut<=0)return;const del=new Set(fresh.slice(-cut));L.mobs=L.mobs.filter(m=>!del.has(m))}catch(e){}};}
+btHurt=tdHurt;
+// ---------- 등급 보너스 상향: 일반 100 · 고급 110 · 희귀 120 · 전설 135% ----------
+try{GRM[1]=1.1;GRM[2]=1.2;GRM[3]=1.35}catch(e){}
+try{(bst().items||[]).forEach(it=>{try{qReg(it)}catch(e){}})}catch(e){}
+// ---------- 종합 전투력 ----------
+const QPIT={};
+{const _c=q2Card;q2Card=function(it,right){try{if(it&&it.u)QPIT[it.u]=it}catch(e){}return _c(it,right)}}
+function qPow(u){const e=BEQ[u];if(!e)return 0;let it=null;try{it=qItem(u)}catch(x){}it=it||QPIT[u]||{o:[],r:0};const o={};(it.o||[]).forEach(x=>{o[x.k]=(o[x.k]||0)+(+x.v||0)});
+ let sk=0;try{sk=gSock(u)||0}catch(x){}const KN=new Set(['atkp','aspd','crit','critd','vamp','skf','ski','skb','skm','skg','skp','def','hp','dr','regen','mpmax','mpreg','mpless','spd','jmp']);let oth=0;for(const k in o)if(!KN.has(k))oth+=o[k]*.5;const sp=(it.q&&QU[it.q]&&QU[it.q].sp)||it.anc?10:0;
+ if(e.t==='w'){const pct=(o.atkp||0)+(o.aspd||0)+(o.crit||0)*2+(o.critd||0)*.3+(o.vamp||0)*3+['skf','ski','skb','skm','skg','skp'].reduce((a,k)=>a+(o[k]||0)*.5,0)+sk*5+sp+oth;return Math.round((e.atk||0)*4*(1+pct/100))}
+ const base=(e.def||0)*4+(e.hp||0)+(e.hdef||0)*4+(e.hhp||0)+(e.spd||0)*200+(e.jmp||0)*100+(o.def||0)*4+(o.hp||0);
+ const pct=(o.dr||0)*3+(o.regen||0)*10+(o.mpmax||0)*.3+(o.mpreg||0)*.3+(o.mpless||0)+(o.spd||0)+(o.jmp||0)*.5+sk*5+sp+oth;return Math.round(base*(1+pct/100))}
+function qPowTx(u){const e=BEQ[u];if(!e)return'';const p=qPow(u),b=bst(),cur=b.eq[e.t];let d='';if(cur&&cur!==u&&BEQ[cur]){const c=qPow(cur),x=p-c;d=x>0?` <span class="q2up">▲${x}</span>`:x<0?` <span class="q2dn">▼${-x}</span>`:' <span class="q2eq">=</span>'}
+ return`<b class="qpw" style="color:#c0600a;white-space:nowrap;font-size:14px">⚔ 전투력 ${p}</b>${d}`}
+{const _c=q2Cmp;q2Cmp=function(u){const r=_c(u);try{if(!BEQ[u])return r;return r+(r?' · ':'')+qPowTx(u)}catch(e){return r}}}
+{const _t=qBaseTx;qBaseTx=function(it){const r=_t(it);try{if(it&&it.u&&BEQ[it.u])return r+' · '+qPowTx(it.u)}catch(e){}return r}}
+{const _t=q2Tip;q2Tip=function(it){let h=_t(it);try{if(it&&it.u&&BEQ[it.u]&&!/class="qpw"/.test(h)){const ln=`<div class="q2ln" style="margin:2px 0">${qPowTx(it.u)}</div>`;const i=h.indexOf('<div class="q2tb">');h=i>=0?h.slice(0,i+18)+ln+h.slice(i+18):ln+h}}catch(e){}return h}}
+// ---------- 효과음 버그: psnd4의 sfx(k)가 기존 sfx(주파수,길이)를 덮어써서 숫자 효과음이 안 나던 것 복구 ----------
+{const _s=sfx;sfx=function(k,d){if(typeof k==='number'){try{if(S&&S.opt&&S.opt.sfx===0)return}catch(e){}try{beep(k,d)}catch(e){}return}return _s(k)}}
+// ---------- 루비 공방: 새로 열면 구슬 합성 탭부터 · 탭 줄은 항상 제목 바로 아래 ----------
+{const _r=refineUI;refineUI=function(){try{if(!mOpen)RFT='g'}catch(e){}return _r.apply(this,arguments)}}
+{const _t=rfTabs;rfTabs=function(){_t();try{const box=document.querySelector('#mb')||document.querySelector('#modal .box'),t=box&&box.querySelector('.rftab'),hd=box&&box.querySelector('.uihd, h2, h3');if(t&&hd&&hd.parentNode===t.parentNode&&hd.nextElementSibling!==t)hd.after(t)}catch(e){}}}
+// ---------- 레벨당 최대 체력 +4 → +5 ----------
+{const _st=stats;stats=function(){const r=_st.apply(this,arguments);try{const L=Math.max(1,bst().lv||1)-1;if(r&&typeof r.hp==='number')r.hp=Math.round(r.hp+L)}catch(e){}return r}}
+// ---------- 우리 집: 가구 옮기기/돌리기 버튼이 오른쪽 메뉴(가방·지도…)와 겹치던 것 → 메뉴 왼쪽으로 ----------
+(function(){const st=document.createElement('style');st.textContent='#hmb,#hrotb{right:var(--vbw,60px)!important}';document.head.appendChild(st);
+ const fit=()=>{try{const v=document.getElementById('vbtns');if(!v)return;const w=v.offsetWidth;if(w)document.documentElement.style.setProperty('--vbw',(w+14)+'px')}catch(e){}};
+ setInterval(fit,1000);window.addEventListener('resize',fit);setTimeout(fit,500)})();
+
+// ===== pfix6.js : 2차 UI — 동굴 입구 새 창 · 전투 HUD · 스킬 이펙트 =====
+// ---------- 용어: 지도 도전 → 잉크 도전 ----------
+try{UIW.push([/지도 도전/g,'잉크 도전'],[/무한의 탑이 열렸어요/g,'무한의 탑(잉크 도전)이 열렸어요'])}catch(e){}
+
+// ---------- 동굴 입구 ----------
+var LBZ=-1,LBRET=0,LBPET=0;
+(function(){const st=document.createElement('style');st.textContent=`
+#mb.lbx{background:#FAF3E8;padding:0!important;overflow:hidden;display:flex;flex-direction:column;max-height:min(92vh,760px)}
+.lbx .lbh{padding:12px 12px 8px;flex:none;position:relative}
+.lbx .lbh>.uix{position:absolute!important;right:12px;top:14px;width:30px;height:30px;min-width:30px;border-radius:50%;background:#EFE3D2!important;border:none;padding:0;font-size:13px;color:#4A3B32}
+.lbx .lbr1{padding-right:36px}
+.lbx .lbq button{background:#fff!important;color:#4A3B32!important;border:1.5px solid #D8C7B4!important}
+.lbx .lbr1{display:flex;align-items:center;gap:6px;height:34px}
+.lbx .lbt{font-size:17px;font-weight:800;color:#4A3B32;flex:1;white-space:nowrap}
+.lbx .lbcap{height:26px;border-radius:13px;background:#EFE3D2;padding:0 9px;display:flex;align-items:center;font-size:12px;font-weight:700;color:#4A3B32;white-space:nowrap}
+.lbx .lbr1 .uix{position:static!important;width:30px;height:30px;min-width:30px;border-radius:50%;background:#EFE3D2;border:none;padding:0;font-size:13px}
+.lbx .lbq{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:8px}
+.lbx .lbq button{height:32px;background:#fff;border:1.5px solid #D8C7B4;border-radius:10px;font-size:12px;font-weight:700;color:#4A3B32;padding:0 4px;white-space:nowrap;position:relative}
+.lbx .lbbody{flex:1;overflow-y:auto;padding:0 12px 8px;min-height:0}
+.lbx .lbcard{background:#3E3647;border-radius:14px;padding:12px;color:#fff}
+.lbx .lbtop{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-bottom:8px}
+.lbx .lbtop b{color:#ffd84a;font-size:14px}
+.lbx .lbzs{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.lbx .lbzs button{width:34px;height:32px;border-radius:9px;background:#5a5068;border:none;color:#fff;font-size:16px;padding:0}
+.lbx .lbzs button:disabled{opacity:.3}
+.lbx .lbzn{flex:1;text-align:center;font-weight:800;font-size:15px}
+.lbx .lbzn small{font-weight:400;opacity:.75;font-size:12px}
+.lbx .lbg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.lbx .lbf{height:44px;border-radius:10px;border:2px solid transparent;background:#5a5068;color:#fff;font-weight:800;font-size:14px;position:relative;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.lbx .lbf.ok{background:#7a6c8e;cursor:pointer}
+.lbx .lbf.done{background:#8f7fb0}
+.lbx .lbf.lock{opacity:.35;cursor:default}
+.lbx .lbf.boss{background:linear-gradient(#e8b830,#c8901a);color:#4a3000}
+.lbx .lbf.boss.lock{background:#6a5a40;color:#fff}
+.lbx .lbf.cur{border-color:#fff;box-shadow:0 0 0 2px #fff6}
+.lbx .lbf.fr{border-color:#FF66C4}
+.lbx .lbf.fr:after{content:'';position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#FF66C4}
+.lbx .lbf i{font-style:normal;font-size:10px}
+.lbx .lbf .pv{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px}
+.lbx .lblg{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11px;opacity:.9}
+.lbx .lblg i{display:inline-block;width:10px;height:4px;vertical-align:middle;margin-right:3px}
+.lbx .lbsec{display:flex;align-items:center;justify-content:space-between;margin:12px 0 6px}
+.lbx .lbsec b{font-size:14px;color:#4A3B32}
+.lbx .lbshop{height:30px;border-radius:15px;background:#fff;border:1.5px solid #D8C7B4;font-size:12px;font-weight:700;padding:0 10px;color:#4A3B32}
+.lbx .lbprep{display:grid;grid-template-columns:3fr 1fr;gap:6px;align-items:start}
+.lbx .fdbox{background:transparent!important;padding:0!important;margin:0!important}
+.lbx .fdbox .fdt{display:none}
+.lbx .fdbox .fds{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}
+.lbx .fdbox [data-fd]{height:76px;border-radius:12px;background:#fff;border:1.5px solid #D8C7B4;font-size:11px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;overflow:hidden;width:auto!important;margin:0!important}
+.lbx .fdbox [data-fd]:before{content:attr(data-k);position:absolute;top:3px;left:6px;font-size:10px;font-weight:800;color:#8C7A6B}
+.lbx .fdbox [data-fd].on{border-color:#FF6B8B;box-shadow:0 0 0 2px #FF6B8B55}
+.lbx .fdbox [data-fd] small{font-size:9px;color:#8C7A6B;line-height:1.15;max-height:22px;overflow:hidden}
+.lbx .fdbox [data-fd] b{font-size:12px;line-height:1.1}
+.lbx .fdbox .fdl{margin-top:6px}
+.lbx .lbpet{height:76px;border-radius:12px;background:#FFE8F0;border:1.5px solid #ffb6cf;font-size:11px;font-weight:700;color:#a04a6a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;width:100%}
+.lbx .lbpet img{width:28px;height:28px;image-rendering:pixelated}
+.lbx .petbox{margin:6px 0 0!important}
+.lbx .lbfoot{flex:none;padding:10px 12px 12px;border-top:1px solid #eadcc8;background:#FAF3E8}
+.lbx .lbfr{background:#ffe3f1;border:1.5px solid #FF66C4;color:#a0306a;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700;margin-bottom:8px;cursor:pointer;text-align:center}
+.lbx .lbgo{width:100%;height:52px;border-radius:14px;background:#FF6B8B;border:none;color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
+.lbx .lbgo kbd,.lbx kbd{font-family:inherit;font-size:10px;background:#fff3;border:1px solid #fff8;border-radius:4px;padding:1px 5px}
+.lbx .lb2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.lbx .lb2 button{height:40px;border-radius:12px;background:#fff;border:1.5px solid #D8C7B4;font-size:13px;font-weight:700;color:#4A3B32}
+.lbx .lb2 button:disabled{opacity:.4}
+.lbx .lbold{display:none}
+.lbx .lbkey{display:none}
+@media (min-width:601px){
+ #mb.lbx{max-width:760px!important;width:92vw;max-height:min(92vh,720px)}
+ .lbx .lbh{display:flex;align-items:center;gap:10px}
+ .lbx .lbr1{flex:1}
+ .lbx .lbq{margin:0 40px 0 0;display:flex;gap:6px}
+ .lbx .lbr1{padding-right:0}
+ .lbx .lbq button{padding:0 10px}
+ .lbx .lbpc{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+ .lbx .lbf{height:54px}
+ .lbx .lbprep{grid-template-columns:1fr}
+ .lbx .fdbox [data-fd]{height:84px}
+ .lbx .lbpet{height:64px;flex-direction:row;gap:8px}
+ .lbx .lbkey{display:inline}
+ .lbx button:not(:disabled):hover{filter:brightness(1.06)}
+ .lbx .lbsec:first-child{margin-top:0}
+}`;document.head.appendChild(st)})();
+{const _om=openModal;openModal=function(h){try{document.getElementById('mb').classList.remove('lbx')}catch(e){}return _om.apply(this,arguments)}}
+function lbBuild(){const box=document.getElementById('mb');if(!box||box.classList.contains('lbx'))return;const b=bst();
+ const q=s=>box.querySelector(s),qa=s=>[...box.querySelectorAll(s)];
+ const xBtn=q('[data-x]');const old=document.createElement('div');old.className='lbold';while(box.firstChild)old.appendChild(box.firstChild);
+ const fd=old.querySelector('.fdbox'),pet=old.querySelector('.petbox');
+ // 구역·층 정보 (원래 표에서 읽기)
+ const card=old.querySelector('div[style*="background:#2a2240"]');const rows=card?[...card.querySelectorAll('div[style*="margin:3px 0"]')].filter(r=>r.querySelector('b')):[];
+ const zones=rows.map(r=>({n:r.querySelector('b').textContent.trim(),cells:[...((r.querySelector('b')||{}).nextElementSibling||{children:[]}).children]}));
+ const top=Math.min(CMAX,(b.max||0)+1);if(LBZ<0||LBZ>=zones.length)LBZ=Math.min(zones.length-1,Math.floor((top-1)/10));
+ let frq=[];try{frq=(friendsAt()||[]).filter(x=>!x.inf)}catch(e){}
+ const coin=(typeof fmt==='function'?fmt(S.coins):S.coins);let drop='0';try{const pl=[...old.querySelectorAll('.pill')].find(p=>/💧|🫧/.test(p.textContent));if(pl)drop=pl.textContent.replace(/[💧🫧\s]/g,'')}catch(e){}
+ const inkB=old.querySelector('[data-inf]'),infoB=old.querySelector('[data-l2]'),dexB=old.querySelector('[data-bt="dex"]');
+ const legend=(typeof PATHS!=='undefined'?Object.values(PATHS).map(P=>`<span><i style="background:${P[2]}"></i>${P[0]}</span>`).join(''):'')+`<span><i style="background:#FF66C4;height:8px;width:8px;border-radius:50%"></i>끼끼 위치</span><span><i style="background:#e8b830;height:8px;width:8px"></i>👑 보스</span>`;
+ const z=zones[LBZ]||{n:'',cells:[]};const z0=LBZ*10+1;
+ const fl=z.cells.map((c,j)=>{const f=z0+j,ok=!!c.dataset.go,done=f<=(b.max||0),boss=(f%10===0),fr=frq.find(x=>x.fl===f);let pv='';try{const k=b.pv&&b.pv[f];if(k&&PATHS[k]&&ok)pv=`<span class="pv" style="background:${PATHS[k][2]}"></span>`}catch(e){}
+  return`<button class="lbf ${ok?'ok':'lock'} ${done?'done':''} ${boss?'boss':''} ${f===top?'cur':''} ${fr?'fr':''}" data-lbf="${j}" ${ok?'':'disabled'} title="${fr?esc(fr.n)+' 있는 곳':f+'층'}">${boss?'<i>👑</i>':''}${f}${pv}</button>`}).join('');
+ const cont=old.querySelector('.gb[data-go]');const start1=old.querySelector('.gb[data-go="1"]');const zs=old.querySelector(`.gb[data-go="${z0}"]`)||(z.cells[0]&&z.cells[0].dataset.go?z.cells[0]:null);
+ const fol=old.querySelector('[data-fol],[data-folt]');const frb=frq[0];
+ const petId=b.pet||'';let petImg='';try{const pb=pet&&pet.querySelector(`[data-pet="${petId}"] img`);if(pb)petImg=`<img src="${pb.src}">`}catch(e){}const petN=petId&&typeof DPET!=='undefined'?(DPET.find(p=>p[0]===petId)||[])[1]:'';
+ box.classList.add('lbx');
+ box.innerHTML=`<div class="lbh"><div class="lbr1"><span class="lbt">⚔️ 동굴 입장</span><span class="lbcap">🪙 ${coin}</span><span class="lbcap">🫧 ${drop}</span></div>
+ <div class="lbq">${inkB?'<button data-lbq="ink">📜 잉크 도전</button>':''}<button data-lbq="info">👤 내 정보</button><button data-lbq="dex">📖 던전 도감</button></div></div>
+ <div class="lbbody"><div class="lbpc"><div>
+  <div class="lbcard"><div class="lbtop"><span>최고 기록 <b>${b.max||0}층</b></span><span style="opacity:.8">층수 터치 시 바로 시작</span></div>
+  <div class="lbzs"><button data-lbz="-1" ${LBZ<=0?'disabled':''}>‹</button><div class="lbzn">${esc(z.n)} <small>(${z0}~${z0+9}층)</small></div><button data-lbz="1" ${LBZ>=zones.length-1?'disabled':''}>›</button></div>
+  <div class="lbg">${fl}</div><div class="lblg">${legend}</div></div></div>
+  <div><div class="lbsec"><b>전투 준비 <span class="lbkey" style="font-weight:400;font-size:11px;color:#8C7A6B">(안에서 1·2·3 키)</span></b><button class="lbshop" data-lbshop="1">🛒 대장간 상점</button></div>
+  <div class="lbprep"><div class="lbfd"></div><button class="lbpet" data-lbpet="1">${petImg||'🧚'}<span>${petN?esc(petN):'동행 펫'}</span></button></div><div class="lbpetbox" style="display:${LBPET?'block':'none'}"></div></div>
+ </div></div>
+ <div class="lbfoot">${fol&&frb?`<div class="lbfr" data-lbfol="1">👯 ${esc(String(frb.n).slice(0,6))}님이 ${frb.fl}층 탐험 중! (${frb.fl}층 터치 시 합류)</div>`:''}
+  <button class="lbgo" data-lbgo="1">▶ 이어하기 ${cont?(+cont.dataset.go):1}층 <kbd class="lbkey">Space</kbd></button>
+  <div class="lb2"><button data-lbs1="1">처음부터 1층</button><button data-lbzs="1" ${zs?'':'disabled'}>${esc(z.n)} 시작 (${z0}층)</button></div></div>`;
+ box.appendChild(old);
+ const r1=box.querySelector('.lbh');if(xBtn){xBtn.classList.add('uix');xBtn.textContent='✕';r1.appendChild(xBtn)}
+ if(fd){fd.querySelectorAll('[data-fd]').forEach((e,i)=>e.dataset.k=i+1);box.querySelector('.lbfd').appendChild(fd)}
+ if(pet)box.querySelector('.lbpetbox').appendChild(pet);
+ const on=(s,f)=>box.querySelectorAll(s).forEach(e=>e.onclick=f);
+ on('[data-lbf]',e=>{const c=z.cells[+e.currentTarget.dataset.lbf];if(c&&c.dataset.go)c.click()});
+ on('[data-lbz]',e=>{LBZ=Math.max(0,Math.min(zones.length-1,LBZ+ +e.currentTarget.dataset.lbz));btLobby('go')});
+ on('[data-lbgo]',()=>{(cont||start1)&&(cont||start1).click()});
+ on('[data-lbs1]',()=>{start1&&start1.click()});
+ on('[data-lbzs]',()=>{zs&&zs.click()});
+ on('[data-lbfol]',()=>{fol&&fol.click()});
+ on('[data-lbpet]',()=>{LBPET=!LBPET;const pb=box.querySelector('.lbpetbox');if(pb)pb.style.display=LBPET?'block':'none'});
+ on('[data-lbshop]',()=>{LBRET=1;try{smithUI()}catch(e){}});
+ on('[data-lbq]',e=>{const k=e.currentTarget.dataset.lbq;LBRET=1;if(k==='ink'&&inkB)inkB.click();else if(k==='info'&&infoB)infoB.click();else if(k==='dex'&&dexB)dexB.click()});
+}
+{const _lb=btLobby;btLobby=function(tab){const r=_lb.apply(this,arguments);try{if(!BT&&btTab==='go'){LBRET=0;lbBuild()}}catch(e){console.error(e)}return r}}
+// 퀵 메뉴·상점에서 ✕ → 동굴 입구로 돌아오기
+document.addEventListener('click',e=>{try{if(!LBRET||BT)return;const x=e.target.closest&&e.target.closest('#modal [data-x], #modal .uix, #modal .iwx, #modal [aria-label="닫기"]');if(!x||document.getElementById('mb').classList.contains('lbx'))return;e.stopImmediatePropagation();e.preventDefault();LBRET=0;btLobby('go')}catch(er){}},true);
+// PC: 입구 창에서 Space = 이어하기
+document.addEventListener('keydown',e=>{try{if(BT||e.code!=='Space')return;const mb=document.getElementById('mb');if(!mb||!mb.classList.contains('lbx')||!mOpen)return;if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))return;e.preventDefault();e.stopImmediatePropagation();const g=mb.querySelector('[data-lbgo]');g&&g.click()}catch(er){}},true);
+// 조작법: 입구 창에서 빼고 1층 들어갈 때 3초 안내로
+{const _bs=btStart;btStart=function(f){const r=_bs.apply(this,arguments);try{if(+f===1){const pc=innerWidth>600;setTimeout(()=>{try{if(BT&&!BT.inf&&BT.f===1)btBanner(pc?'⌨️ 방향키 이동 · Space 공격 · Shift 구르기 · R/T 스킬 · 1·2·3 음식':'🕹 조이스틱 이동 · ⚔️ 공격 · 💨 구르기 · 스킬 버튼','#fff2c0')}catch(e){}},700)}}catch(e){}return r}}
+
+// ---------- 전투 HUD ----------
+(function(){const st=document.createElement('style');st.textContent=`
+body.inbt #bhts{position:absolute!important;left:50%!important;top:40%!important;transform:translate(-50%,-50%)!important;background:#1e1830b8!important;color:#fff!important;font-size:15px!important;font-weight:900!important;padding:9px 20px!important;border-radius:16px!important;white-space:nowrap;z-index:8;pointer-events:none;box-shadow:0 4px 14px #0005}
+body.inbt #tdmap,body.inbt #btem{width:36px!important;height:42px!important;border-radius:10px!important;background:#fffdf6!important;border:1.5px solid #D8C7B4!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;padding:0!important;font-size:16px!important;line-height:1!important;gap:2px}
+body.inbt #tdmap:after{content:'지도';font-size:9px;font-weight:800;color:#4A3B32}
+body.inbt #btem:after{content:'감정표현';font-size:8px;font-weight:800;color:#4A3B32;letter-spacing:-.5px}
+body.inbt #btem{top:100px!important}
+body.inbt #fcol{display:none!important}
+body.inbt #btqs{gap:6px!important;bottom:8px!important}
+body.inbt #btqs [data-q]{width:48px!important;height:48px!important;min-width:48px;border-radius:12px!important;background:#ffffffe6!important;border:1.5px solid #D8C7B4!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;padding:2px!important;font-size:10px!important;line-height:1.1!important;position:relative;color:#4A3B32;overflow:visible}
+body.inbt #btqs [data-q]:before{content:attr(data-n);position:absolute;top:2px;left:4px;font-size:9px;font-weight:800;color:#8C7A6B}
+body.inbt #btqs [data-q] img{width:24px!important;height:24px!important}
+body.inbt #btqs [data-q].qe{border-style:dashed!important;background:#fffdf6dd!important;color:#a8957f;font-size:18px!important;font-weight:700}
+body.inbt #btqs [data-q] .tag,body.inbt #btqs [data-q] .kb{display:none}
+#pcdock{display:none}
+body.inbt #toast{bottom:66px!important}
+body.inbt #bthud .pf{left:58px!important}
+body.inbt #btqs [data-q]:before{z-index:2}
+@media (max-width:600px){
+ body.inbt #rcl{width:170px!important;height:170px!important}
+ body.inbt #rcl #bA{right:0!important;bottom:4px!important;top:auto!important;left:auto!important;width:88px!important;height:88px!important;border-radius:50%!important}
+ body.inbt #rcl #bJ{right:100px!important;bottom:16px!important;top:auto!important;left:auto!important;width:58px!important;height:58px!important;border-radius:50%!important}
+ body.inbt #rcl .rsk.rsk0{right:78px!important;bottom:96px!important;top:auto!important;left:auto!important;width:58px!important;height:58px!important}
+ body.inbt #rcl .rsk.rsk1{right:6px!important;bottom:104px!important;top:auto!important;left:auto!important;width:58px!important;height:58px!important}
+ body.inbt #bA .atk{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+ body.inbt #bA .atk b{font-size:24px}
+ body.inbt #bA .atk span{font-size:14px;font-weight:800}
+}
+@media (min-width:601px){
+ body.inbt #joy,body.inbt #rcl{display:none!important}
+ body.inbt #pcdock{display:flex;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);gap:6px;align-items:flex-end;pointer-events:auto;background:#1e1830a0;border-radius:14px;padding:6px 8px;z-index:6}
+ body.inbt #pcdock #btqs{position:static!important;transform:none!important}
+ #pcdock .sep{width:1px;align-self:stretch;background:#fff3;margin:0 2px}
+ #pcdock .pk{width:48px;height:48px;border-radius:12px;background:#fffdf6;border:1.5px solid #D8C7B4;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#4A3B32;position:relative;padding:2px;line-height:1.1;cursor:pointer;overflow:hidden;text-align:center}
+ #pcdock .pk kbd{position:absolute;top:2px;left:3px;font-family:inherit;font-size:8px;background:#4A3B32;color:#fff;border-radius:3px;padding:0 3px}
+ #pcdock .pk b{font-size:16px;margin-top:6px}
+ #pcdock .pk.cd{opacity:.5}
+ #pcdock .pk.no{opacity:.35}
+ body.inbt #tdmap:after{content:'지도 [M]'}
+ body.inbt #btqs [data-q]:before{display:none}
+ body.inbt #toast{bottom:78px!important}
+}`;document.head.appendChild(st)})();
+// 층 입장 안내는 짧게(1.5초)
+{const _bb=btBanner;btBanner=function(t,c){_bb(t,c);try{if(BT&&BT.msg&&/\d+층/.test(t)&&!/계단|위험/.test(t))BT.msg.until=bnow()+1.5}catch(e){}}}
+// 음식 칸: 번호·빈 칸 +
+{const _d=btQsDraw;btQsDraw=function(){_d();try{document.querySelectorAll('#btqs [data-q]').forEach((e,i)=>{e.dataset.n=i+1;const t=e.textContent.trim();if(/빈\s?칸|^·$/.test(t)){e.classList.add('qe');e.innerHTML='+'}else e.classList.remove('qe')})}catch(er){}}}
+// 스킬 버튼 MP 아이콘 🔷
+{const _s=tdSkBtn;tdSkBtn=function(){_s();try{['btsk','btsk2'].forEach(id=>{const e=$(id);if(e&&e.innerHTML.includes('💧'))e.innerHTML=e.innerHTML.replace(/💧/g,'🔷')})}catch(er){}}}
+function hudTick(){try{const on=!!(BT&&BT.td&&BT.L);const bA=$('bA');
+ if(bA){if(on&&innerWidth<=600){if(!bA.dataset.orig){bA.dataset.orig=bA.innerHTML;bA.innerHTML='<span class="atk"><b>⚔️</b><span>공격</span></span>'}}else if(bA.dataset.orig){bA.innerHTML=bA.dataset.orig;delete bA.dataset.orig}}
+ if(!on)return;try{const ts=$('bhts'),bh=$('bthud');if(ts&&bh&&ts.parentNode!==bh)bh.appendChild(ts)}catch(e){}const ui=$('btui');if(!ui)return;let dk=$('pcdock');
+ if(innerWidth>600){if(!dk){dk=document.createElement('div');dk.id='pcdock';ui.appendChild(dk)}const q=$('btqs');if(q&&q.parentNode!==dk){dk.innerHTML='';dk.appendChild(q);dk.insertAdjacentHTML('beforeend','<span class="sep"></span><div class="pk" data-pk="a"><kbd>Space</kbd><b>⚔️</b>공격</div><div class="pk" data-pk="r"><kbd>Shift</kbd><b>💨</b>구르기</div><div class="pk" data-pk="s0"><kbd>R</kbd><b>✨</b><span>스킬 1</span></div><div class="pk" data-pk="s1"><kbd>T</kbd><b>✨</b><span>스킬 2</span></div>');
+   dk.querySelector('[data-pk="s0"]').onclick=()=>{const b=$('btsk');b&&b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))};dk.querySelector('[data-pk="s1"]').onclick=()=>{const b=$('btsk2');b&&b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))}}
+  ['btsk','btsk2'].forEach((id,i)=>{const b=$(id),c=dk.querySelector(`[data-pk="s${i}"]`);if(!c)return;if(!b||b.style.display==='none'||/없음/.test(b.textContent)){c.style.display=i?'none':'';c.classList.add('no');c.querySelector('span').textContent='스킬 없음';return}c.style.display='';c.classList.remove('no');c.classList.toggle('cd',+b.style.opacity<1);const nm=(b.querySelector('b')||b).textContent.replace(/스킬\s?\d|🔷\s?\d+|\d+(\.\d)?초?/g,'').trim().slice(0,5);const em=(b.textContent.match(/\p{Extended_Pictographic}/u)||['✨'])[0];c.querySelector('b').textContent=em==='🔷'?'✨':em;c.querySelector('span').textContent=nm||('스킬 '+(i+1))})}
+ else if(dk){const q=$('btqs');if(q&&q.parentNode===dk)ui.appendChild(q);dk.remove()}}catch(e){}}
+setInterval(hudTick,150);
+
+// ---------- 스킬 이펙트: 공통 타격감 + 5가지 틀 ----------
+const SKFX={};
+'orb knife wind boom swave split rapid pshot charge frag snare earrow'.split(' ').forEach(k=>SKFX[k]='proj');
+'bash stab whirl dash rend blade shadow'.split(' ').forEach(k=>SKFX[k]='slash');
+'slam quake giant meteor smite arain srain'.split(' ').forEach(k=>SKFX[k]='drop');
+'pillar storm mwall stasis bhole tornado nova breath'.split(' ').forEach(k=>SKFX[k]='pillar');
+'bounce ric whorl'.split(' ').forEach(k=>SKFX[k]='chain');
+const SKCOL={proj:'#c890ff',slash:'#ffb347',drop:'#fff3b0',pillar:'#bfe8ff',chain:'#ffe066'};
+const SKSHK={proj:.05,slash:.07,chain:.06,pillar:.09,drop:.12};
+function skCol(c,k){return (c&&['fi','ic','bo'].includes(c.el))?TELC[c.el]:(k==='proj'&&c&&c.id!=='orb'?(TELC[c.el]||SKCOL.proj):SKCOL[k])}
+function skFxOK(){return BT&&BT.L&&BT.L.fx&&BT.L.fx.length<420}
+// 스킬 피해 숫자는 크게
+{const _n=btNum;btNum=function(x,y,t,c,big){return _n(x,y,t,c,big||!!(BT&&BT._skh))}}
+{const _h=tdHitMob;tdHitMob=function(m,dmg,c,o){const sk=c&&c.id&&!c.isSpl;if(BT)BT._skh=!!(c&&c.id);let r;try{r=_h(m,dmg,c,o)}finally{if(BT)BT._skh=false}
+ try{if(!r||!sk||!skFxOK())return r;const k=SKFX[c.id]||'proj',col=skCol(c,k),n=bnow();
+  BT.shake=Math.max(BT.shake||0,n+(SKSHK[k]||.05));m.flash=Math.max(m.flash||0,n+.08);
+  c._fxn=(c._fxn||0)+1;const few=c._fxn<=5;
+  if(k==='proj'){tdBurst(m.x,m.y,col,c.id==='orb'?6:4)}
+  else if(k==='slash'&&few){const p=BT.p,a=Math.atan2(m.y-p.y,m.x-p.x);fxA({k:'arc',x:m.x-Math.cos(a)*6,y:m.y-Math.sin(a)*6,r:13,a,w:1.3,c:col,life:.14});
+   if(c.id==='bash'){fxA({k:'line',x:m.x-6,y:m.y-6,x2:m.x+6,y2:m.y+6,c:'#fff',w:2,life:.12});fxA({k:'line',x:m.x+6,y:m.y-6,x2:m.x-6,y2:m.y+6,c:'#fff',w:2,life:.12});for(let i=0;i<3;i++)fxA({x:m.x,y:m.y+m.r,vx:(Math.random()-.5)*50,vy:-10-Math.random()*20,c:'#b8a080',life:.35,s:3})}
+   if(c.id==='stab')for(let i=0;i<3;i++)fxA({k:'line',x:p.x,y:p.y,x2:m.x+Math.cos(a)*6,y2:m.y+Math.sin(a)*6+(i-1)*3,c:i===1?'#fff':'#bfe8ff',w:1,life:.08+i*.04})}
+  else if(k==='drop'&&few){if(c.id==='smite'){fxA({k:'line',x:m.x,y:m.y-100,x2:m.x,y2:m.y,c:'#fffbe8',w:8,life:.2});fxA({k:'line',x:m.x,y:m.y-100,x2:m.x,y2:m.y,c:'#ffd84a',w:3,life:.24});for(let i=0;i<8;i++)fxA({x:m.x,y:m.y,vx:(Math.random()-.5)*90,vy:-Math.random()*60,c:i%2?'#fff':'#ffd84a',life:.4,s:2})}
+   else{fxA({k:'line',x:m.x+8,y:m.y-60,x2:m.x,y2:m.y,c:col,w:3,life:.12});fxA({k:'ring',x:m.x,y:m.y,r:16,c:col,life:.25,grow:1});for(let i=0;i<4;i++)fxA({x:m.x+(Math.random()-.5)*10,y:m.y+m.r,vx:(Math.random()-.5)*60,vy:-8-Math.random()*16,c:'#a89070',life:.4,s:3})}}
+  else if(k==='pillar'&&few){for(let i=0;i<5;i++)fxA({x:m.x+(Math.random()-.5)*12,y:m.y+4,vx:(Math.random()-.5)*8,vy:-40-Math.random()*50,c:i%2?col:'#ffffff',life:.45,s:2})}
+  else if(k==='chain'){fxA({k:'ring',x:m.x,y:m.y,r:12,c:col,life:.22,grow:1});const L=BT._chn;if(L&&L.id===c.id&&n-L.t<.6&&Math.hypot(L.x-m.x,L.y-m.y)<160)fxA({k:'line',x:L.x,y:L.y,x2:m.x,y2:m.y,c:col,w:2,life:.2});BT._chn={id:c.id,t:n,x:m.x,y:m.y}}
+ }catch(e){}return r}}
+// 투사체: 꼬리 잔상 + 마력 구슬 빛나는 코어
+{const _su=tdShotsUpdate;tdShotsUpdate=function(dt,L,n){_su(dt,L,n);try{if(!skFxOK())return;L.shots.forEach(s=>{if(!s.c||!s.c.id||s.stuck)return;s._tr=(s._tr||0)+dt;if(s._tr<.03)return;s._tr=0;const col=s.c.id==='orb'?'#b86bff':(s.col||'#fff');fxA({x:s.x,y:s.y,vx:0,vy:0,c:col,life:.2,s:s.c.id==='orb'?3:2})})}catch(e){}}}
+{const _ds=tdDrawShots;tdDrawShots=function(g,L,n){_ds(g,L,n);try{L.shots.forEach(s=>{if(!s.c||s.arrow)return;if(s.c.id==='orb'||s.c.id==='bounce'){const r=Math.max(2,(s.r||3)*.55);g.fillStyle=s.c.id==='orb'?'#b86bff':'#ffe066';g.globalAlpha=.55;g.beginPath();g.arc(s.x,s.y,r+2,0,7);g.fill();g.globalAlpha=1;g.fillStyle='#fff';g.beginPath();g.arc(s.x,s.y,r*.6,0,7);g.fill()}})}catch(e){}}}
+// 시전 순간: 베기/돌진 잔상 · 마법 섬광
+{const _c=tdCast;tdCast=function(id,c){const r=_c(id,c);try{if(!skFxOK())return r;const k=SKFX[id]||'proj',p=BT.p,col=skCol(c,k);
+ if(k==='slash'){const a=Math.atan2(p.ay,p.ax);fxA({k:'arc',x:p.x,y:p.y,r:20,a,w:2,c:col,life:.12});if(id==='dash'||id==='shadow')for(let i=1;i<=3;i++)fxA({x:p.x-p.ax*i*8,y:p.y-p.ay*i*8,vx:0,vy:0,c:'#ffffff',life:.18+i*.04,s:5})}
+ else if(k==='proj'){fxA({k:'line',x:p.x-4,y:p.y-4,x2:p.x+4,y2:p.y+4,c:'#fff',w:1.5,life:.06});fxA({k:'line',x:p.x+4,y:p.y-4,x2:p.x-4,y2:p.y+4,c:col,w:1.5,life:.06});fxA({k:'ring',x:p.x+p.ax*6,y:p.y+p.ay*6,r:6,c:col,life:.12,grow:1})}
+ else if(id==='whirl'||id==='nova'){fxA({k:'ring',x:p.x,y:p.y,r:28,c:col,life:.25,grow:1});fxA({k:'ring',x:p.x,y:p.y,r:20,c:'#fff',life:.18,grow:1})}
+ }catch(e){}return r}}
+
 
 </script></body></html>
