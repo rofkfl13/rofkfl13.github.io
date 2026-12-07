@@ -8233,7 +8233,14 @@ function dexPost(){const mb=mbx();if(!mb||typeof BT==='undefined'||BT||btTab!=='
 {const _n=newsUI;newsUI=function(){const r=_n.apply(this,arguments);try{const m=mbx();if(m&&/섬 소식/.test((m.querySelector('.uihd b')||{}).textContent||''))m.classList.add('nw7')}catch(e){}return r}}
 try{if(MDT.ember)MDT.ember[5]=1.3}catch(e){}
 // ---------- 합성기 → 구슬 합성 탭 / 재련사 루비 → 고대 병기 탭 ----------
-{const _lk=look;look=function(){const r=_lk.apply(this,arguments);try{if(r&&r.l==='재련사 루비와 말하기')r.fn=()=>{refineUI();RFT='a';refineUI()};else if(r&&r.l==='구슬 합성기')r.fn=()=>{RFT='g';refineUI()}}catch(e){}return r}}
+let RFMODE=null;
+{const _lk=look;look=function(){const r=_lk.apply(this,arguments);try{if(r&&r.l==='재련사 루비와 말하기')r.fn=()=>{RFMODE='ruby';refineUI()};else if(r&&r.l==='구슬 합성기')r.fn=()=>{RFMODE='gem';RFT='g';refineUI()}}catch(e){}return r}}
+{const _rf=refineUI;refineUI=function(){const r=_rf.apply(this,arguments);try{if(RFMODE==='ruby'&&RFT==='g'){RFT='a';return _rf.apply(this,arguments)}if(RFMODE==='gem'&&RFT!=='g'){RFT='g';return _rf.apply(this,arguments)}}catch(e){}return r}}
+{const _cm=closeModal;closeModal=function(){RFMODE=null;return _cm.apply(this,arguments)}}
+function rfMode(){const mb=mbx();if(!mb||!RFMODE)return;const tabs=mb.querySelector('.rftab');if(!tabs)return;const t=mb.querySelector('.uihd b');
+ if(RFMODE==='gem'){tabs.style.display='none';if(t&&t.textContent!=='🔮 구슬 합성기')t.textContent='🔮 구슬 합성기'}
+ else{const g=tabs.querySelector('[data-rft="g"]');if(g&&g.style.display!=='none')g.style.display='none'}}
+(function(){let q=false;const ob=new MutationObserver(()=>{if(q)return;q=true;setTimeout(()=>{q=false;try{rfMode()}catch(e){}},0)});const go=()=>{const mb=mbx();if(mb)ob.observe(mb,{childList:true,subtree:true,characterData:true});else setTimeout(go,300)};go()})();
 // ---------- 땅속으로 숨는 몬스터(두더지 버섯·용암 두더지·모래 장어) 비중 줄이기: 약 20% → 약 8% ----------
 {const _sm=tdSpawnMob;tdSpawnMob=function(id,x,y,o){try{if(!(o&&o.boss)&&MDT[id]&&MDT[id][3]==='burrow'&&Math.random()<.6){const L=BT.L,alt=(ZMT[L.z]||[]).filter(k=>MDT[k]&&MDT[k][3]!=='burrow');if(alt.length)id=alt[Math.floor(Math.random()*alt.length)]}}catch(e){}return _sm.call(this,id,x,y,o)}}
 
