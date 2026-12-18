@@ -8779,5 +8779,64 @@ body.inbt #pcq8{display:none!important}
 // PC(마우스): 가방 버튼은 펼침 없이 바로 가방
 (function(){const go=()=>{const v=$('vbtns');if(!v||!v.firstElementChild){setTimeout(go,500);return}const b=v.firstElementChild;if(b.dataset.p10b)return;b.dataset.p10b=1;b.addEventListener('click',e=>{if(matchMedia('(min-width:768px) and (pointer:fine)').matches){const m=$('bagm8');if(m)m.remove()}},false)};go()})();
 
+// ===== pui11.js : 아이폰 실사용 피드백 — 구슬 창 닫기 꼬임 · 구슬 구멍 겹침 · 속성 배지 · 구슬 창 압축 =====
+// ---------- 1) 창 닫기 꼬임 ----------
+// 장비 팝업(.pop9) 안의 ✕(구슬 선택 닫기 등)는 팝업만 처리 — 동굴 입구로 튀지 않게
+// 진짜 창 닫기로 동굴 입구에 돌아갈 땐 '내 정보 켜짐' 상태를 꺼서 입구 버튼이 다시 눌리게
+addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest)return;const mb=document.getElementById('mb');
+ const pop=t.closest('#mb .pop9');
+ if(pop){if(t===pop){const x=pop.querySelector('.pop9x');if(x){e.stopImmediatePropagation();e.preventDefault();x.click()}return}
+  if(typeof LBRET!=='undefined'&&LBRET){const v=LBRET;LBRET=0;setTimeout(()=>{if(!LBRET)LBRET=v},0)}return}
+ if(typeof LBRET!=='undefined'&&LBRET&&!BT&&mb&&!mb.classList.contains('lbx')&&t.closest('#modal [data-x], #modal .uix, #modal .iwx, #modal [aria-label="닫기"]')){
+  INFO.on=false;QSEL=null;try{GS2=null}catch(_){}const p=mb.querySelector('.pop9');p&&p.remove()}
+}catch(er){}},true);
+// 일반 닫기에서도 팝업 상태 정리
+{const _cm=closeModal;closeModal=function(){try{QSEL=null;GS2=null}catch(e){}return _cm.apply(this,arguments)}}
+
+// ---------- 2) 구슬 종류 판정: 속성 구슬이 '스킬'로 뜨던 것 (GEMS에 속성도 들어 있어서) ----------
+gKind9=function(id){try{return TEL[id]?'el':SUPS[id]?'sup':'sk'}catch(e){return'sup'}};
+
+// ---------- 3) 스타일 ----------
+(function(){const st=document.createElement('style');st.textContent=`
+#mb.iw8 .sock9{left:auto!important;right:-5px!important;bottom:-5px!important;transform:none!important;gap:2px!important}
+#mb.iw8 .sock9 i{width:19px!important;height:19px!important;font-size:10px!important;border-width:2px!important}
+#mb.iw8 .sock9 i::after{inset:-6px!important}
+#mb.iw8 .pop9{z-index:50!important}
+#mb.p9on .uix,#mb.p9on .iwx,#mb.p9on [data-x],#mb.p9on [aria-label="닫기"]{visibility:hidden!important;pointer-events:none!important}
+#mb.p9on .pop9 .uix{visibility:visible!important;pointer-events:auto!important}
+#mb.iw8 .pop9 [data-gx2]{position:static!important;width:auto!important;height:26px!important;min-width:0!important;padding:0 10px!important;border-radius:13px!important;border:none!important;box-shadow:none!important;background:#EFE6D8!important;color:#6E5D4F!important;font-size:12px!important;font-weight:700!important}
+#mb.iw8 .pop9c .gsl .gsk{min-height:64px!important;height:auto!important;padding:6px 4px!important}
+#mb.iw8 .pop9c .q2tb .dup11{display:none!important}
+#mb.iw8 .pop9{padding:8px!important}
+#mb.iw8 .pop9c{padding:8px!important}
+#mb.iw8 .pop9c .q2th{gap:8px!important;padding-right:34px!important}
+#mb.iw8 .pop9c .q2ic{width:40px!important;height:40px!important}
+#mb.iw8 .pop9c .q2ic img{width:36px!important;height:36px!important}
+#mb.iw8 .pop9c .q2nm{font-size:15px!important}
+#mb.iw8 .pop9c .q2tip{padding:8px 10px!important}
+#mb.iw8 .pop9c .sk9{margin:6px 0 4px!important;padding:5px 8px!important}
+#mb.iw8 .pop9c .q2tb .q2ln{margin:1px 0!important;line-height:1.35!important}
+#mb.iw8 .pop9c .gsb{margin-top:6px!important;padding:6px 8px!important}
+#mb.iw8 .pop9c .glist button{padding:6px 8px!important;min-height:0!important}
+#mb.iw8 .pop9c .glist .gtx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mb.iw8 .pop9c .gtx{min-width:0}
+`;document.head.appendChild(st)})();
+
+// ---------- 4) 구슬 설명 짧게 (긴 설명 → 핵심 한 줄) ----------
+var GLONG11=null;
+function gLong11(){if(GLONG11)return GLONG11;const m=[];try{const S=typeof GSHORT8!=='undefined'?GSHORT8:{};
+ for(const id in GEMS){const g=GEMS[id];const sh=S[g[0]];if(sh&&g[6]&&g[6].length>sh.length)m.push([g[6],sh])}
+ for(const id in SUPS){const g=SUPS[id];const sh=S[g[0]];if(sh&&g[3]&&g[3].length>sh.length)m.push([g[3],sh])}}catch(e){}
+ m.sort((a,b)=>b[0].length-a[0].length);GLONG11=m;return m}
+function pop11(){const mb=document.getElementById('mb');if(!mb)return;const p=mb.querySelector('.pop9');mb.classList.toggle('p9on',!!p);if(!p)return;
+ const L=gLong11();if(!L.length)return;const tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n;const ch=[];
+ while(n=tw.nextNode()){const v=n.nodeValue;if(v.length<10)continue;for(const[a,b]of L){if(v.includes(a)){ch.push([n,v.split(a).join(b)]);break}}}
+ ch.forEach(([n,v])=>{n.nodeValue=v});
+ p.querySelectorAll('.q2tb .q2ln,.q2tb div').forEach(e=>{if(!e.dataset.d11&&/^\s*💎\s*구슬 칸/.test(e.textContent)&&!e.querySelector('.gsk')){e.dataset.d11=1;e.classList.add('dup11')}});
+ const gx=p.querySelector('[data-gx2]');if(gx&&gx.textContent!=='닫기')gx.textContent='닫기';
+ const h=p.querySelector('.gsbh .muted');if(h&&!h.dataset.p11){h.dataset.p11=1;h.textContent='(스킬 1개 · 속성 1개까지)'}}
+(function(){const go=()=>{const mb=document.getElementById('mb');if(!mb)return setTimeout(go,300);
+ let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{pop11()}catch(e){console.warn(e)}})}).observe(mb,{childList:true,subtree:true})};go()})();
+
 
 </script></body></html>
