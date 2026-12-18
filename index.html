@@ -4447,10 +4447,11 @@ function starDraw(){const cv=$('stcv');if(!cv)return;const S=sb(),dpr=window.dev
  const z=SV.z,T=(x,y)=>[W/2+(x-SV.x)*z,H/2+(y-SV.y)*z],on=id=>id==='S'+S.s||S.a.includes(id);
  SE.forEach(([a,b])=>{const[x1,y1]=T(SN[a].x,SN[a].y),[x2,y2]=T(SN[b].x,SN[b].y),lit=on(a)&&on(b);g.strokeStyle=lit?'#ffe070':'#ffffff30';g.lineWidth=lit?3:1.5;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()});
  for(const id in SN){const s=SN[id],[x,y]=T(s.x,s.y),r=(s.t==='start'?13:s.t==='k'?12:s.t==='n'?9:5.5)*Math.max(.7,Math.min(1.4,z)),lit=on(id),can=sCan(id);
+  const dim8=!lit&&!can&&s.t!=='start'&&id!==SSEL&&!(typeof SPEND!=='undefined'&&SPEND.includes(id));g.globalAlpha=dim8?.45:1;
   const base=s.t==='start'?STARTS[s.v][1]:s.t==='k'?'#ff9a4a':s.t==='n'?'#7ab8ff':s.reg==='ring'?'#c8a0ff':'#d8d0c0';
-  if(lit){g.fillStyle=base+'55';g.beginPath();g.arc(x,y,r*1.9,0,7);g.fill()}g.fillStyle=lit?base:'#3a3458';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.lineWidth=2;g.strokeStyle=can?'#ffe070':base;g.stroke();
+  if(lit){g.fillStyle=base+'55';g.beginPath();g.arc(x,y,r*1.9,0,7);g.fill()}g.fillStyle=lit?base:'#3a3458';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.lineWidth=can&&!lit?3.5:2;g.strokeStyle=can?'#ffe070':base;if(can&&!lit){g.shadowColor='#ffd84a';g.shadowBlur=14}g.stroke();g.shadowBlur=0;if(can&&!lit){const ph=(Date.now()%1200)/1200;g.globalAlpha=.6*(1-ph);g.lineWidth=2;g.beginPath();g.arc(x,y,r+3+ph*6,0,7);g.stroke();g.globalAlpha=1}
   if(id===SSEL){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,r+4,0,7);g.stroke()}
-  if((s.t!=='s')&&z>=.8){g.font=`700 ${s.t==='k'?11:10}px sans-serif`;g.textAlign='center';if(s.t==='start'){const tw=g.measureText(sName(id)).width;g.fillStyle='rgba(25,22,40,.85)';const bx=x-tw/2-8,by=y+r+2,bw=tw+16,bh=14;g.beginPath();if(g.roundRect)g.roundRect(bx,by,bw,bh,7);else g.rect(bx,by,bw,bh);g.fill()}g.fillStyle=lit?'#fff':'#ffffffa0';g.fillText(sName(id),x,y+r+12)}}}
+  if((s.t!=='s')&&z>=.8){g.font=`700 ${s.t==='k'?11:10}px sans-serif`;g.textAlign='center';{const tw=g.measureText(sName(id)).width;g.fillStyle='rgba(25,22,40,.85)';const bx=x-tw/2-6,by=y+r+2,bw=tw+12,bh=14;g.beginPath();if(g.roundRect)g.roundRect(bx,by,bw,bh,7);else g.rect(bx,by,bw,bh);g.fill()}g.fillStyle=lit||can?'#fff':'#ffffffa0';g.fillText(sName(id),x,y+r+12)}g.globalAlpha=1}}
 function starAfter(){const b=bst(),S=sb(),re=()=>keepScroll(()=>myInfo('star'));
  document.querySelectorAll('[data-sst]').forEach(e=>e.onclick=()=>{S.s=e.dataset.sst;S.a=[];SV.init=false;save(true);re()});
  document.querySelectorAll('[data-sreset]').forEach(e=>e.onclick=()=>{if(S.a.length)return;S.s=null;SSEL=null;save(true);re()});
@@ -4462,7 +4463,7 @@ function starAfter(){const b=bst(),S=sb(),re=()=>keepScroll(()=>myInfo('star'));
  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);moved=0;if(pts.size===2){const[a,c]=[...pts.values()];pinch=Math.hypot(a[0]-c[0],a[1]-c[1])}});
  cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const pr=pts.get(e.pointerId),nx=e.offsetX,ny=e.offsetY;pts.set(e.pointerId,[nx,ny]);
   if(pts.size===2){const[a,c]=[...pts.values()],d=Math.hypot(a[0]-c[0],a[1]-c[1]);if(pinch){SV.z=Math.max(.5,Math.min(2.6,SV.z*d/pinch))}pinch=d;moved=9}else{const dx=nx-pr[0],dy=ny-pr[1];if(Math.abs(dx)+Math.abs(dy)>0)moved+=Math.abs(dx)+Math.abs(dy);SV.x-=dx/SV.z;SV.y-=dy/SV.z}starDraw()});
- const up=e=>{const was=pts.has(e.pointerId);pts.delete(e.pointerId);if(pts.size<2)pinch=0;if(!was||moved>6||pts.size)return;
+ const up=e=>{const was=pts.has(e.pointerId);pts.delete(e.pointerId);if(pts.size<2)pinch=0;if(!was||moved>10||pts.size)return;
   const W=cv.clientWidth,H=cv.clientHeight;let best=null,bd=1e9;for(const id in SN){const s=SN[id],x=W/2+(s.x-SV.x)*SV.z,y=H/2+(s.y-SV.y)*SV.z,d=Math.hypot(x-e.offsetX,y-e.offsetY);if(d<bd){bd=d;best=id}}if(bd<22){SSEL=SSEL===best?null:best;re()}};
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pinch=0});
  cv.addEventListener('wheel',e=>{e.preventDefault();SV.z=Math.max(.5,Math.min(2.6,SV.z*(e.deltaY<0?1.12:.89)));starDraw()},{passive:false})}
@@ -4513,7 +4514,7 @@ function sTap(id){const S=sb();if(!S.s||!SN[id]||SN[id].t==='start'||S.a.include
  nc.addEventListener('pointerdown',e=>{nc.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);moved=0;if(pts.size===2){const[a,c]=[...pts.values()];pinch=Math.hypot(a[0]-c[0],a[1]-c[1])}});
  nc.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const pr=pts.get(e.pointerId),nx=e.offsetX,ny=e.offsetY;pts.set(e.pointerId,[nx,ny]);
   if(pts.size===2){const[a,c]=[...pts.values()],d=Math.hypot(a[0]-c[0],a[1]-c[1]);if(pinch)SV.z=Math.max(.5,Math.min(2.6,SV.z*d/pinch));pinch=d;moved=9}else{const dx=nx-pr[0],dy=ny-pr[1];moved+=Math.abs(dx)+Math.abs(dy);SV.x-=dx/SV.z;SV.y-=dy/SV.z}starDraw()});
- nc.addEventListener('pointerup',e=>{const was=pts.has(e.pointerId);pts.delete(e.pointerId);if(pts.size<2)pinch=0;if(!was||moved>6||pts.size)return;
+ nc.addEventListener('pointerup',e=>{const was=pts.has(e.pointerId);pts.delete(e.pointerId);if(pts.size<2)pinch=0;if(!was||moved>10||pts.size)return;
   const W=nc.clientWidth,H=nc.clientHeight;let best=null,bd=1e9;for(const id in SN){const s=SN[id],x=W/2+(s.x-SV.x)*SV.z,y=H/2+(s.y-SV.y)*SV.z,d=Math.hypot(x-e.offsetX,y-e.offsetY);if(d<bd){bd=d;best=id}}if(bd<22){sTap(best);re()}});
  nc.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pinch=0});nc.addEventListener('wheel',e=>{e.preventDefault();SV.z=Math.max(.5,Math.min(2.6,SV.z*(e.deltaY<0?1.12:.89)));starDraw()},{passive:false})}}
 {const _cm=closeModal;closeModal=function(...a){SPEND=[];return _cm(...a)}}
@@ -8243,6 +8244,16 @@ function rfMode(){const mb=mbx();if(!mb||!RFMODE)return;const tabs=mb.querySelec
 (function(){let q=false;const ob=new MutationObserver(()=>{if(q)return;q=true;setTimeout(()=>{q=false;try{rfMode()}catch(e){}},0)});const go=()=>{const mb=mbx();if(mb)ob.observe(mb,{childList:true,subtree:true,characterData:true});else setTimeout(go,300)};go()})();
 // ---------- 땅속으로 숨는 몬스터(두더지 버섯·용암 두더지·모래 장어) 비중 줄이기: 약 20% → 약 8% ----------
 {const _sm=tdSpawnMob;tdSpawnMob=function(id,x,y,o){try{if(!(o&&o.boss)&&MDT[id]&&MDT[id][3]==='burrow'&&Math.random()<.6){const L=BT.L,alt=(ZMT[L.z]||[]).filter(k=>MDT[k]&&MDT[k][3]!=='burrow');if(alt.length)id=alt[Math.floor(Math.random()*alt.length)]}}catch(e){}return _sm.call(this,id,x,y,o)}}
+// ---------- 채집(낚시·곤충) 알림: 대화창 대신 한 줄 알림 + 옆에 [✨ 자랑] 버튼, 귀한 것(4등급 이상)은 앞에 "와!" ----------
+function catchToast(txt,id){try{const e=$('toast'),it=IT[id],can=it&&BRAGCAT.includes(it.cat);const prev=e.style.display==='block'&&!e.querySelector('.ctbr')&&tt>1.9?e.textContent:null;e.classList.add('ct7');e.innerHTML=`<span class="ctx">${escH(txt)}</span>`+(can?`<button class="ctbr" style="pointer-events:auto;cursor:pointer;margin-left:6px;flex-shrink:0;padding:2px 9px;border-radius:999px;border:1.5px solid #f0a0b8;background:#fff0f6;font-size:12px;font-weight:700;color:#c0507a;white-space:nowrap">✨ 자랑</button>`:'');
+ e.style.display='block';tt=4;TQT=Date.now()+2500;const b=e.querySelector('.ctbr');if(b)b.onclick=ev=>{ev.stopPropagation();b.remove();bragUI(id)};const bb=$('bragb');if(bb)bb.style.display='none';if(prev)toast(prev)}catch(err){toast(txt)}}
+{const _ct=catchThing;catchThing=function(id,verb,n){const d0=dlg;const r=_ct.apply(this,arguments);try{const it=IT[id];if(r&&it&&dlg&&dlg!==d0){const D=dlg;setTimeout(()=>{try{if(dlg!==D)return;const all=D.lines.join(' '),rare=it.r>=4,cm=(all.match(/\(([\d.]+)cm/)||[])[1],best=/최고 기록/.test(all),nw=/도감에 새로 등록/.test(all),xn=(all.match(/!\s*x(\d+)/)||[])[1];const s=(rare?'와! ':'')+it.n+(xn?' x'+xn:'')+' ('+(['','흔함','보통','희귀','귀함','전설'][it.r]||'흔함')+')'+(nw?' (도감 등록)':'')+(cm?' ('+cm+'cm)':'')+(best?' -최고기록':'');dlg=null;$('dlg').style.display='none';keys={};catchToast(s,id)}catch(e){}},0)}}catch(e){}return r}}
+// 알림이 한꺼번에 오면 덮어쓰지 않고 1.3초씩 차례로 보여주기 (최대 3개 대기, 같은 글은 1번)
+let TQ=[],TQT=0;{const _t0=toast;const _t=function(s){try{$('toast').classList.remove('ct7')}catch(e){}return _t0.apply(this,arguments)};toast=function(s){try{if(typeof s==='string'){const n=Date.now();if(n>=TQT&&!TQ.length){TQT=n+1300;return _t(s)}if(TQ.includes(s)||TQ.length>=3)return;TQ.push(s);if(TQ.length===1)setTimeout(function nx(){const m=TQ.shift();if(m==null)return;TQT=Date.now()+1300;_t(m);if(TQ.length)setTimeout(nx,1300)},Math.max(0,TQT-n));return}}catch(e){}return _t.apply(this,arguments)}}
+(function(){const st=document.createElement('style');st.textContent='#bragb{top:80px!important}';document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent='#toast.ct7{display:flex!important;align-items:center;white-space:nowrap;max-width:98%!important}#toast.ct7[style*="display: none"]{display:none!important}#toast.ct7 .ctx{white-space:normal;word-break:keep-all;min-width:0;line-height:1.3;text-align:left}@media(max-width:600px){#toast.ct7{font-size:10.5px;padding:4px 5px 4px 8px;max-width:99%!important}#toast.ct7 .ctbr{font-size:11px!important;padding:2px 7px!important;margin-left:4px!important}}';document.head.appendChild(st)})();
+// ---------- 같이 던전: 방장이 먼저 나가면 손님이 몬스터를 이어받기 (방 기록이 지워지면 1.5초 뒤) ----------
+{const _g=tdGuestApply;tdGuestApply=function(){try{if(BT&&BT.guest&&BT.key&&!BT.dead){const r=BMP.rooms[BT.key];if(!r){if(!BT.goneT)BT.goneT=bnow();if(bnow()-BT.goneT>1.5){BT.goneT=0;tdTakeover();return}return}BT.goneT=0}}catch(e){console.warn(e)}return _g.apply(this,arguments)}}
 
 // ===== pfx8.js : 화려한 스킬 이펙트 (37개 전부) =====
 // 빛 번짐(lighter) · 흰 코어+속성색 외곽 · 예고→폭발(1.4배 튕김)→잔여 파티클 · 3단계 화면 연출(강/중/약) · 번쩍임 0.5초에 1번 · 3겹 그리기
@@ -8375,6 +8386,398 @@ function fx8Draw(g,L,n,cx,cy,VW,VH){const A=L.fx2;const dt=Math.min(.05,n-(L.fx8
   if(s.kind==='boom'){for(let j=0;j<3;j++){const a=n*18+j*2.09;g.globalAlpha=.5-j*.12;g.strokeStyle=j?col:'#fff';g.lineWidth=1.5;g.beginPath();g.arc(s.x,s.y,r*2,a,a+1.2);g.stroke()}}
   else for(let j=0;j<3;j++){const a=n*9+j*2.09;g.globalAlpha=.9;g.fillStyle=j?col:'#ffffff';g.fillRect(s.x+Math.cos(a)*r*1.9-.8,s.y+Math.sin(a)*r*1.9-.8,1.6,1.6)}});g.restore();g.globalAlpha=1}catch(e){}}}
 {const _su=tdShotsUpdate;tdShotsUpdate=function(dt,L,n){_su(dt,L,n);try{if(fx8Busy())return;L.shots.forEach(s=>{if(!s.c||!s.c.id||s.stuck||s.arrow||s.kind==='torn')return;s._t8=(s._t8||0)+dt;if(s._t8<.03)return;s._t8=0;fx8({k:'glow',x:s.x,y:s.y,r:Math.max(1.8,(s.r||3)*.6),c:fx8Col(s.c),life:.2})})}catch(e){}}}
+
+// ===== pui8.js : UI 대개편 1단계 — 곰 대장장이 상점 압축 + 폰/PC 레이아웃 =====
+// 결정: PC(768px 이상) 최대 1000px · 높이 85vh · 왼쪽 340px 고정 / 등급 색 유지(일반 회색·고급 파랑·희귀 주황·전설 분홍)
+const GRC8={'일반':'#A0A0A0','고급':'#4A90E2','희귀':'#F5A623','전설':'#FF6B8B'};
+// 구슬 설명 한 줄 (15자 안쪽)
+const GSHORT8={'여러 발':'투사체 +2개','범위 증가':'범위 +40%','연쇄':'연쇄 2회','빠르게':'투사체 속도 +60%','쿨타임 감소':'쿨타임 -25%','관통':'몬스터 관통','추적':'자동 추적','강한 한 방':'피해 +40% · 쿨 +20%','상태이상 강화':'상태이상 2배','크리 강화':'크리 +15% · 크피 +30%','밀어내기':'멀리 밀어내기','넓게 베기':'근접 범위 +30%','연타':'한 번 더 휘두름 60%','충격파':'충격파 40%','갑옷 부수기':'받는 피해 +15% (3초)','처치하면 폭발':'처치 시 폭발','흡혈':'피해 2% 흡혈','집중':'범위 -30% · 피해 +35%','저항 억제':'별빛 저항 절반',
+ '물리석':'물리 속성 · 출혈','불꽃 부여':'불 속성 · 화상','서리 부여':'얼음 속성 · 느려짐','번개 부여':'번개 속성 · 감전'};
+(function(){const st=document.createElement('style');st.textContent=`
+/* 창: 게임 화면 밖, 브라우저 기준 + 뒤 어둡게 (조이스틱·행동 버튼 가림) */
+#modal.sm8{position:fixed!important;inset:0;z-index:60;background:rgba(0,0,0,.45);padding:8px;align-items:center;justify-content:center}
+#modal.sm8 #mb.sm7{max-height:90vh;max-height:90dvh;width:100%;max-width:480px}
+/* 공통 압축 */
+#mb.sm7 .uihd b{white-space:nowrap;font-size:16px!important}
+#mb.sm7 .uihd .pill{font-size:11.5px!important;padding:2px 7px!important;white-space:nowrap}
+#mb.sm7 .uihd{gap:5px!important;margin-bottom:4px!important;padding-top:10px!important;padding-bottom:6px!important}
+#mb.sm7 .smhq{width:26px;height:26px;border-radius:50%;border:1.5px solid #D8C7B4;background:#fff;font-weight:800;color:#8C7A6B;font-size:13px;padding:0;flex-shrink:0;cursor:pointer}
+#mb.sm7 .smhelp{display:none;background:#FFF8EB;border:1.5px solid #E8D4A8;border-radius:10px;padding:8px 10px;margin:4px 0;font-size:11.5px;line-height:1.5;color:#6E5D4F}
+#mb.sm7.smh .smhelp{display:block}
+#mb.sm7 .smhelp p{margin:0 0 4px}
+#mb.sm7 .q2note,#mb.sm7 .q2gr,#mb.sm7 .smunl{display:none!important}
+#mb.sm7 .q2tabs button{padding:5px 2px!important;font-size:12px!important}
+#mb.sm7 .q2chips{gap:4px!important;margin:3px 0!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+#mb.sm7 .q2chips::-webkit-scrollbar{display:none}
+#mb.sm7 .q2chips button{padding:3px 9px!important;font-size:11.5px!important;white-space:nowrap;flex-shrink:0}
+#mb.sm7 .smz{margin:3px 0!important;grid-template-columns:repeat(var(--zn,4),minmax(0,1fr))!important}
+#mb.sm7 .q2card .sm8s{color:#8C7A6B;font-size:10.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mb.sm7 .smz button{padding:2px 2px!important;min-height:0}
+#mb.sm7 .smz button b{font-size:11.5px}#mb.sm7 .smz button small{font-size:9.5px}
+#mb.sm7 .smbase{font-size:11px!important;margin:2px 0!important;color:#8C7A6B}
+#mb.sm7 .smbar{height:30px!important;margin:4px 0!important}
+#mb.sm7 .smg3{margin:3px 0!important}#mb.sm7 .smg3 button{padding:5px 2px!important}
+#mb.sm7 .q2sec{margin:6px 0 2px!important;padding:4px 10px!important;font-size:12px!important}
+#mb.sm7 .smeq{margin:0 0 6px!important}
+#mb.sm7 .smeq>div{padding:3px 6px!important}
+/* 상품 카드: 이름+등급 / 핵심 한 줄 / 가격 */
+#mb.sm7 .q2card{padding:6px 8px!important;margin:5px 0!important;gap:8px!important;border-width:2px}
+#mb.sm7 .q2card .q2ic{width:36px!important;height:36px!important;min-width:36px;display:flex;align-items:center;justify-content:center}
+#mb.sm7 .q2card .q2ic img{width:30px!important;height:30px!important}
+#mb.sm7 .q2card .q2nm{font-size:13.5px!important;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mb.sm7 .q2card .q2ln{font-size:11.5px!important;line-height:1.35}
+#mb.sm7 .q2card .q2b{min-width:0;flex:1}
+#mb.sm7 .q2card .sm8x{display:none!important}
+#mb.sm7 .q2card .qpw{font-size:11.5px!important}
+#mb.sm7 .q2card .sm8one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mb.sm7 .smfold .smeq{flex-direction:column}#mb.sm7 .smfold .smeq>div{min-width:0!important}
+#mb.sm7 .q2card .sm8d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#4A3B32;font-weight:700}
+#mb.sm7 .q2card .sm8m{color:#8C7A6B}
+#mb.sm7 .q2card .q2bd.sm8k{background:none!important;color:#9a8a7a!important;border:1px solid #D8C7B4;font-size:9.5px;padding:0 4px}
+#mb.sm7 .q2buy{min-width:70px!important;padding:4px 6px!important;font-size:12.5px!important;line-height:1.15}
+#mb.sm7 .q2buy small{font-size:10.5px!important}
+/* PC (768px 이상): 1000px · 85vh · 왼쪽 340px 고정 + 오른쪽 상품 2열 */
+@media (min-width:768px){
+ #modal.sm8 #mb.sm7{width:90vw;max-width:1000px!important;height:85vh;max-height:85vh}
+ #mb.sm7 .smbar{display:none!important}
+ #mb.sm7 .q2two{display:grid!important;grid-template-columns:340px minmax(0,1fr)!important;gap:16px;align-items:start}
+ #mb.sm7 .q2two>.smL{position:sticky;top:48px;max-height:calc(85vh - 140px);overflow:auto}
+ #mb.sm7 .smfold.shut{display:block!important}
+ #mb.sm7 .q2two>.smR .q2cards{display:grid!important;grid-template-columns:1fr 1fr;gap:0 10px}
+ #mb.sm7 .q2two>.smR .q2cards .q2card{margin:5px 0!important}
+ #mb.sm7 .q2card .q2nm{font-size:14px!important}
+}
+@media (max-width:767px){#mb.sm7 .q2two{display:block!important}#mb.sm7 .smfold.shut{display:none!important}}
+`;document.head.appendChild(st)})();
+function sm8Post(){const mb=mbx();if(!mb)return;const iw=!!document.getElementById('iwroot');if(!iw)mb.classList.remove('iw8');const on=mb.classList.contains('sm7');const md=$('modal');if(md)md.classList.toggle('sm8',on||iw);if(!on)return;
+ // [?] 도움말: 안내 문구는 여기로
+ const hd=mb.querySelector('.uihd');if(hd&&!hd.querySelector('.smhq')){const q=document.createElement('button');q.className='smhq';q.textContent='?';q.title='도움말';q.onclick=e=>{e.stopPropagation();mb.classList.toggle('smh')};const at=hd.querySelector('.pill');at?at.before(q):hd.appendChild(q)}
+ const tabs=mb.querySelector('.q2tabs');let hp=mb.querySelector('.smhelp');if(!hp&&tabs){hp=document.createElement('div');hp.className='smhelp';tabs.after(hp)}
+ if(hp){const src=[...mb.querySelectorAll('.q2note,.q2gr')];[...mb.querySelectorAll('.q2ln.mut')].forEach(e=>{if(/부위별 개별 해금/.test(e.textContent))e.classList.add('smunl')});src.push(...mb.querySelectorAll('.smunl'));
+  const txt=src.map(e=>e.innerHTML).filter(Boolean);const key=txt.join('|').length;if(hp.dataset.k!=String(key)){hp.dataset.k=key;hp.innerHTML=txt.map(t=>`<p>${t}</p>`).join('')+(Q2T==='gm'?'<p>속성 구슬은 그 장비의 모든 스킬 속성을 바꿔요 (무기에 끼우면 기본 공격도)</p>':'')||'<p>도움말이 없어요</p>'}}
+ // 착용 중 3칸 줄
+ const qc=mb.querySelector('.q2coin');const eq=qc&&qc.nextElementSibling;if(eq&&!eq.className&&/^[⛑🛡👟⚔]/.test(eq.textContent.trim()))eq.classList.add('smeq');
+ {const se=mb.querySelector('.smeq'),fd=mb.querySelector('.smfold');if(se&&fd&&!fd.contains(se)){const lb=[...fd.querySelectorAll('.q2ln.mut')].find(e=>e.textContent.trim()==='착용 중');lb?lb.after(se):fd.prepend(se)}}
+ const zr=mb.querySelector('.smz');if(zr)zr.style.setProperty('--zn',Math.min(5,zr.children.length));
+ // 기본 효과 줄
+ [...mb.querySelectorAll('.smR>.q2ln')].forEach(e=>{if(/^기본 효과/.test(e.textContent.trim()))e.classList.add('smbase')});
+ // 카드 정리
+ mb.querySelectorAll('.q2card').forEach(c=>{if(c.dataset.s8)return;c.dataset.s8=1;const bd=c.querySelector('.q2nm .q2bd');const ln=[...c.querySelectorAll(':scope .q2b>.q2ln')];
+  if(c.querySelector('[data-q2buy]')||c.querySelector('[data-q2sell]')||/단계 (몸|머리|신발|무기)/.test(c.textContent)){// 장비
+   const g=bd&&GRC8[bd.textContent.trim()];if(g){c.style.setProperty('--rc',g);c.style.setProperty('--rl',g+'22')}
+   ln.forEach(l=>{const t=l.textContent.trim();if(/^\d+단계 (몸|머리|신발)$/.test(t)||/기본 효과:/.test(t))l.classList.add('sm8x');else if(/^\d+단계 무기 · /.test(t)){l.textContent=t.replace(/^\d+단계 무기 · /,'').split(' · ').slice(0,2).join(' · ');l.classList.add('sm8one')}
+    else if(l.querySelector('.qpw')&&!l.dataset.s8){l.dataset.s8=1;const seg=l.innerHTML.split(' · ');const pi=seg.findIndex(x=>/qpw/.test(x));if(pi>0){const main=[seg[0],seg[pi]].join(' · ');const rest=seg.filter((x,i)=>i!==0&&i!==pi).map(x=>x.replace(/<span class="q2eq">\(같음\)<\/span>/,'')).filter(x=>x.trim());l.innerHTML=(main+(rest.length?`<div class="sm8s">${rest.join(' · ')}</div>`:'')).replace(/([▲▼])\s*[+-]/g,'$1')}}})}
+  else if(c.querySelector('[data-q2gb],[data-q2gsell]')){// 구슬
+   const nmEl=c.querySelector('.q2nm');const nm=nmEl?[...nmEl.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').replace(/\s*Lv\d+/,'').trim():'';
+   if(bd)bd.classList.add('sm8k');const l=ln[0];if(!l)return;const t=l.textContent;
+   if(GSHORT8[nm]){l.innerHTML=`<span class="sm8d">${GSHORT8[nm]}</span>`}
+   else{const cd=(t.match(/⏱\s*([\d.]+초)/)||[])[1],mp=(t.match(/MP\s*(\d+)/)||[])[1],ty=(t.match(/^(\S+)\s*(\S+형)/)||[]);let d=t.replace(/^\S+\s*\S+형\s*·\s*/,'').replace(/\s*·\s*⏱.*$/,'');if(nm==='하늘 내려치기')d='몬스터 자리에 빛기둥이 꽂혀요';
+    l.innerHTML=`<span class="sm8d" style="display:block">${esc(d)}</span><span class="sm8m">${ty[1]||''} ${ty[2]||''}${cd?' · ⏱'+cd:''}${mp?' · 🔷'+mp:''}</span>`}}
+  else{// 작물·기타: 어디서 나는지 같은 보조 줄 숨김
+   ln.forEach(l=>{if(l.classList.contains('mut'))l.classList.add('sm8x')})}});
+}
+{const _s=qShop;qShop=function(){const r=_s.apply(this,arguments);try{sm8Post();setTimeout(sm8Post,0);setTimeout(sm8Post,60)}catch(e){console.error(e)}return r}}
+(function(){const go=()=>{const mb=$('mb');if(!mb){setTimeout(go,300);return}let q=false;new MutationObserver(()=>{if(q)return;q=true;setTimeout(()=>{q=false;try{sm8Post()}catch(e){}},0)}).observe(mb,{attributes:true,attributeFilter:['class'],childList:true,subtree:true})};go()})();
+{const _c=closeModal;closeModal=function(){const r=_c.apply(this,arguments);try{$('modal').classList.remove('sm8')}catch(e){}return r}}
+// ===== 디자인 다듬기 (닌텐도·동물의 숲 느낌): 선 줄이기 · 3색(아이보리·코코아·코랄) · 젤리 버튼 · 굵은 제목/가격 =====
+(function(){const st=document.createElement('style');st.textContent=`
+#mb.sm7{background:#FAF6F0!important;border:none!important;box-shadow:0 10px 30px rgba(40,30,20,.25)!important;color:#4A3B32}
+#mb.sm7 .uihd{background:#FAF6F0!important;border-bottom:1px solid #EFE6D8}
+#mb.sm7 .uihd b{color:#4A3B32;font-weight:800}
+#mb.sm7 .uihd .pill{background:#fff!important;border:none!important;box-shadow:0 1px 4px rgba(74,59,50,.12);color:#4A3B32;font-weight:700}
+#mb.sm7 .uix{border:none!important;background:#fff!important;box-shadow:0 2px 6px rgba(74,59,50,.15)!important}
+#mb.sm7 .smhq{border:none!important;box-shadow:0 1px 4px rgba(74,59,50,.15)}
+/* 탭: 흰 바탕 + 선택은 코코아 젤리 */
+#mb.sm7 .q2tabs button{background:#fff!important;border:none!important;border-bottom:3px solid #E6DACB!important;border-radius:12px!important;color:#6E5D4F!important;font-weight:700!important;box-shadow:none!important}
+#mb.sm7 .q2tabs button.on{background:#4A3B32!important;color:#fff!important;border-bottom-color:#2E241E!important}
+#mb.sm7 .q2chips button,#mb.sm7 .smz button,#mb.sm7 .smg3 button{background:#fff!important;border:none!important;box-shadow:0 1px 3px rgba(74,59,50,.12)!important;color:#6E5D4F!important;border-radius:999px!important}
+#mb.sm7 .smz button,#mb.sm7 .smg3 button{border-radius:10px!important}
+#mb.sm7 .q2chips button.on,#mb.sm7 .smz button.on,#mb.sm7 .smg3 button.on{background:#4A3B32!important;color:#fff!important;box-shadow:none!important}
+#mb.sm7 .smz .ui-y{background:#FFF1EC!important;color:#C8553F!important}
+#mb.sm7 .smbar,#mb.sm7 .q2mine,#mb.sm7 .smeq>div{background:#fff!important;border:none!important;box-shadow:0 1px 4px rgba(74,59,50,.08)!important}
+#mb.sm7 .smbase,#mb.sm7 .q2ln.mut{color:#8C7A6B!important}
+#mb.sm7 .q2sec{border:none!important;border-radius:8px!important;background:#EFE6D8!important;color:#4A3B32!important;font-weight:800}
+#mb.sm7 .q2sec small{color:#4A3B32!important}
+#mb.sm7 .smfold div[style*="border"],#mb.sm7 .smfold [data-q2eqv]{border:none!important;box-shadow:0 1px 4px rgba(74,59,50,.08)!important;background:#fff!important}
+#mb.sm7 .q2mine h4,#mb.sm7 .q2mine h4 *{color:#4A3B32!important}
+#mb.sm7 .smhelp{border:none!important;background:#fff!important;box-shadow:0 1px 4px rgba(74,59,50,.1)}
+/* 상품 카드: 흰 카드 + 은은한 그림자, 등급은 왼쪽 세로 바 + 뱃지 */
+#mb.sm7 .q2card{background:#fff!important;border:none!important;border-left:5px solid var(--rc)!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(74,59,50,.08)!important;padding:8px 10px 8px 9px!important}
+#mb.sm7 .q2card .q2ic{background:#FAF6F0!important;border:none!important;border-radius:10px!important}
+#mb.sm7 .q2card .q2nm{color:#4A3B32!important;font-weight:800!important}
+#mb.sm7 .q2card .q2bd:not(.sm8k){border:none}
+#mb.sm7 .q2card .q2ln{color:#6E5D4F}
+#mb.sm7 .q2card .qpw{color:#C86D2D!important}
+#mb.sm7 .q2card .sm8d{color:#4A3B32!important}
+/* 구매 버튼: 코랄 젤리 */
+#mb.sm7 .q2buy{background:#FF7A6B!important;color:#fff!important;border:none!important;border-bottom:3px solid #D9594B!important;border-radius:12px!important;font-weight:800!important;box-shadow:none!important;text-shadow:none!important}
+#mb.sm7 .q2buy small{color:#fff!important;opacity:.9;font-weight:700}
+#mb.sm7 .q2buy:active{transform:translateY(2px);border-bottom-width:1px!important}
+#mb.sm7 .q2buy[disabled],#mb.sm7 .q2buy.off{background:#D8CCBE!important;border-bottom-color:#BFB2A3!important}
+`;document.head.appendChild(st)})();
+
+// ===== pui9.js : UI 대개편 2단계 — 내 정보(장비·가방) 개편 + 코인 금색 캡슐 + 창 최소 높이 =====
+const GKC9={sk:['#FF7A6B','스킬'],el:['#4A90E2','속성'],sup:['#5BB98C','보조']};
+function gKind9(id){try{return TSK[id]||GEMS[id]?'sk':TEL[id]?'el':'sup'}catch(e){return'sup'}}
+(function(){const st=document.createElement('style');st.textContent=`
+/* 코인: 금색 캡슐 */
+.coin9,#mb.sm7 .uihd .pill:not(.smbag){background:#FFF1C9!important;color:#8F5B0A!important;font-weight:800!important;box-shadow:none!important}
+/* 창: 게임 화면 밖 + 최소 높이 */
+#modal.sm8 #mb.sm7,#modal.sm8 #mb.iw8{min-height:75vh;min-height:75dvh}
+#modal.sm8 #mb.iw8{max-height:90vh;max-height:90dvh;width:100%;max-width:480px!important;display:flex;flex-direction:column;overflow:hidden!important;position:relative;background:#FAF6F0!important;border:none!important;box-shadow:0 10px 30px rgba(40,30,20,.25)!important;padding:10px 12px!important}
+#mb.iw8 #iwroot{flex:1;min-height:0;display:flex;flex-direction:column}
+#mb.iw8 #iwroot>.iwb{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:6px}
+#mb.iw8 .iwh{flex-shrink:0;background:#fff!important;border:none!important;box-shadow:0 2px 8px rgba(74,59,50,.08)}
+
+#mb.iw8 .iwtab{flex-shrink:0}
+#mb.iw8 .iwtab button{border:none!important;border-bottom:3px solid #E6DACB!important;background:#fff!important;color:#6E5D4F!important;font-weight:700}
+#mb.iw8 .iwtab button.on{background:#4A3B32!important;color:#fff!important;border-bottom-color:#2E241E!important}
+#mb.iw8 .iwfix{flex-shrink:0}
+#mb.iw8 .bagtop{margin-bottom:4px!important}
+#mb.iw8 .qstat{margin:2px 0 4px!important;font-size:12px}
+/* 구슬 구멍 (무기·몸 칸) */
+#mb.iw8 .bslot{position:relative!important;overflow:visible!important}
+#mb.iw8 .sock9{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);display:flex;gap:3px;z-index:2}
+#mb.iw8 .sock9 i{width:17px;height:17px;border-radius:50%;background:#fff;border:2px solid #CBBBA8;box-shadow:0 1px 2px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:9px;font-style:normal;color:#B8A99A;cursor:pointer}
+#mb.iw8 .sock9 i.f{border-color:var(--kc);background:var(--kc);color:#fff}
+/* 가방 탭·필터 한 줄 */
+#mb.iw8 .bagtab{position:sticky;top:0;z-index:3;background:#FAF6F0;padding:2px 0 4px;margin:0!important}
+#mb.iw8 .bagtab button{border:none!important;border-bottom:3px solid #E6DACB!important;background:#fff!important;color:#6E5D4F!important;border-radius:10px!important;padding:6px 4px!important;font-weight:700;font-size:12.5px!important}
+#mb.iw8 .bagtab button.on,#mb.iw8 .bagtab button[data-ivg].on{background:#4A3B32!important;color:#fff!important;border-bottom-color:#2E241E!important}
+#mb.iw8 .flt9{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;margin:4px 0}
+#mb.iw8 .flt9::-webkit-scrollbar{display:none}
+#mb.iw8 .flt9>*{flex-shrink:0}
+#mb.iw8 .flt9 .q2chips,#mb.iw8 .flt9 .qorbbar{display:flex!important;gap:4px!important;margin:0!important;flex-wrap:nowrap!important}
+#mb.iw8 .flt9 button{padding:3px 8px!important;font-size:11.5px!important;border:none!important;background:#fff!important;box-shadow:0 1px 3px rgba(74,59,50,.12)!important;border-radius:999px!important;color:#6E5D4F!important;white-space:nowrap;flex:none!important}
+#mb.iw8 .flt9 .q2chips button.on{background:#4A3B32!important;color:#fff!important}
+#mb.iw8 .flt9 .sep9{width:1px;height:18px;background:#E6DACB}
+/* 가방 칸: 흰 카드 + 등급 테두리 · 단계 숫자(오른쪽 위) · 장착 E(왼쪽 아래) · ▲ 더 좋은 장비 */
+#mb.iw8 .baggr{background:none!important;padding:2px 0!important;gap:8px!important}
+#mb.iw8 .bcell{background:#fff!important;border:2px solid var(--gc9,#E6DACB)!important;border-radius:12px!important;box-shadow:0 2px 6px rgba(74,59,50,.07)!important;position:relative}
+#mb.iw8 .bcell.emp{background:#F3ECE1!important;border-color:transparent!important;box-shadow:none!important}
+#mb.iw8 .bcell .zn{position:absolute;top:3px;right:5px;left:auto;bottom:auto;font-size:11px;font-weight:800;color:#8C7A6B;font-style:normal}
+#mb.iw8 .bcell em{position:absolute;left:4px;bottom:3px;font-size:0!important;background:#4A3B32;border-radius:6px;width:16px;height:16px;padding:0!important}
+#mb.iw8 .bcell em::after{content:'E';font-size:10px;font-weight:800;color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;height:100%}
+#mb.iw8 .bcell .up9{position:absolute;top:3px;left:5px;font-size:12px;color:#2ECC71;font-weight:900;font-style:normal;text-shadow:0 0 2px #fff}
+#mb.iw8 .bcell.sel{outline:3px solid #FF7A6B;outline-offset:1px}
+/* 장비 상세: 작은 팝업 */
+#mb.iw8 .pop9{position:absolute;inset:0;z-index:20;background:rgba(40,30,20,.35);display:flex;align-items:center;justify-content:center;padding:12px;border-radius:inherit}
+#mb.iw8 .pop9c{background:#FAF6F0;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);width:100%;max-height:100%;overflow:auto;padding:12px;position:relative}
+#mb.iw8 .pop9x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:none;background:#fff;box-shadow:0 1px 4px rgba(74,59,50,.2);font-weight:800;color:#6E5D4F;cursor:pointer;z-index:2}
+#mb.iw8 .pop9c .q2tip{margin:0!important;border:none!important;background:#fff!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(74,59,50,.08)!important}
+#mb.iw8 .pop9c .q2th{padding-right:30px}
+#mb.iw8 .pop9c .gsb{background:#fff!important;border:none!important;border-radius:12px;box-shadow:0 2px 8px rgba(74,59,50,.08);margin-top:8px!important;padding:8px!important}
+#mb.iw8 .pop9c .qorbs{margin-top:8px}
+#mb.iw8 .pop9c .q2act [data-qe]{background:#FF7A6B!important;border:none!important;border-bottom:3px solid #D9594B!important;color:#fff!important}
+#mb.iw8 .pop9c .q2act [data-qe].off{background:#B8A99A!important;border-bottom-color:#9C8C7C!important}
+#mb.iw8 .pop9c .sellp{background:#FFF1C9!important;color:#8F5B0A!important;border:none!important;border-bottom:3px solid #E8D29A!important}
+#mb.iw8 .gsk{position:relative;border-style:solid!important;border-color:#E6DACB!important;background:#FAF6F0!important}
+#mb.iw8 .gsk.f9{border-color:var(--kc)!important;background:#fff!important}
+#mb.iw8 .gsk .k9{position:absolute;top:3px;left:4px;font-size:9.5px;font-weight:800;color:#fff;background:var(--kc);border-radius:5px;padding:0 4px}
+#mb.iw8 .gsk .o9{position:absolute;top:2px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;border:1.5px solid #D8C7B4;font-size:10px;line-height:15px;color:#8C7A6B;font-weight:800;cursor:pointer}
+#mb.iw8 .gsk .e9{display:block;font-size:10px;color:#8C7A6B;font-weight:600;margin-top:2px}
+#mb.iw8 .gsk.sel{outline:3px solid #FF7A6B}
+/* PC: 1000px · 85vh · 왼쪽 340px */
+@media (min-width:768px){
+ #modal.sm8 #mb.iw8{width:90vw;max-width:1000px!important;height:85vh;max-height:85vh}
+ #mb.iw8 #iwroot{display:grid!important;grid-template-columns:340px minmax(0,1fr);gap:16px;min-height:0;height:100%}
+ #mb.iw8 #iwroot>.iwL{overflow:auto;min-height:0}
+ #mb.iw8 #iwroot>.iwb{min-height:0;height:100%}
+ #mb.iw8 .pop9c{max-width:520px}
+ #mb.iw8 .baggr{grid-template-columns:repeat(6,minmax(0,1fr))!important;display:grid!important}
+}
+`;document.head.appendChild(st)})();
+function iw8Post(){const mb=$('mb'),R=$('iwroot');const md=$('modal');if(!mb)return;
+ if(!R){mb.classList.remove('iw8');if(md&&!mb.classList.contains('sm7'))md.classList.remove('sm8');return}
+ mb.classList.add('iw8');if(md)md.classList.add('sm8');
+ const b=bst();const iwb=R.querySelector(':scope>.iwb');if(!iwb)return;
+ // PC: 왼쪽 340px 칸(머리말·탭·캐릭터·장비) / 폰: 캐릭터·장비 칸은 위에 고정, 가방만 스크롤
+ const wide=innerWidth>=768;
+ if(wide){let L=R.querySelector(':scope>.iwL');if(!L){L=document.createElement('div');L.className='iwL';R.insertBefore(L,R.firstChild)}
+  [R.querySelector(':scope>.iwh'),R.querySelector(':scope>.iwtab'),R.querySelector(':scope>.iwfix'),iwb.querySelector(':scope>.bagtop'),iwb.querySelector(':scope>.qstat')].forEach(e=>{if(e&&e.parentElement!==L)L.appendChild(e)})}
+ else if(!R.querySelector('.iwL')){const top=iwb.querySelector(':scope>.bagtop');if(top){let fx=R.querySelector(':scope>.iwfix');if(!fx){fx=document.createElement('div');fx.className='iwfix';R.insertBefore(fx,iwb)}fx.appendChild(top);const qs=iwb.querySelector(':scope>.qstat');if(qs)fx.appendChild(qs)}}
+ // 구슬 개수: 어느 탭이든 실제 보유 수
+ const gb=R.querySelector('.bagtab [data-ivg]');if(gb){const n=(b.gems||[]).length;const t=`💎 구슬(${n})`;if(gb.textContent!==t)gb.textContent=t;if(!gb.dataset.p9){gb.dataset.p9=1;gb.onclick=e=>{e.stopPropagation();IVG=true;if(BAGT==='c'){BAGT='e';myInfo('bag')}else infoPost()}}}
+ // 없는 탭 안내 문구 정리
+ R.querySelectorAll('.qsk span').forEach(s=>{if(/스킬 탭에서 끼워요|다음 업데이트/.test(s.textContent))s.textContent=s.textContent.replace(/구멍\s*(\d+)개.*$/,'💎 구슬 칸 $1개')});
+ // 무기·몸 칸에 구슬 구멍
+ R.querySelectorAll('.bslot[data-qs]').forEach(sl=>{const u=sl.dataset.qs;if(!u||sl.querySelector('.sock9'))return;let n=0;try{n=gSock(u)}catch(e){}if(!n)return;const w=document.createElement('span');w.className='sock9';
+  for(let i=0;i<n;i++){const g=gAt(u,i);const k=g?gKind9(g.id):null;const d=document.createElement('i');if(g){d.className='f';d.style.setProperty('--kc',GKC9[k][0]);d.title=gName(g.id)}else d.textContent='+';d.onclick=e=>{e.stopPropagation();QSEL=u;GS2={u,i};myInfo('bag')};w.appendChild(d)}sl.appendChild(w)});
+ // 가방 필터 한 줄: 부위 칩 + 강화석 개수
+ const ch=iwb.querySelector(':scope>.q2chips'),ob=iwb.querySelector(':scope>.qorbbar');if(ch||ob){let f=iwb.querySelector(':scope>.flt9');if(!f){f=document.createElement('div');f.className='flt9';(ch||ob).before(f)}if(ch&&ch.parentElement!==f)f.appendChild(ch);if(ob&&ob.parentElement!==f){if(ch){const s=document.createElement('span');s.className='sep9';f.appendChild(s)}f.appendChild(ob)}}
+ // 가방 칸: 등급 테두리 · ▲ · 빈 칸은 줄 맞춤만큼만
+ const gr=iwb.querySelector('.baggr');if(gr){gr.querySelectorAll('.bcell[data-qs]').forEach(c=>{if(c.dataset.p9)return;c.dataset.p9=1;const u=c.dataset.qs;let it=null;try{it=qItem(u)}catch(e){}if(it&&QR[it.r])c.style.setProperty('--gc9',QR[it.r][1]);
+   try{const e=BEQ[u];const cur=b.eq[e.t];if(cur!==u&&!Object.values(b.eq).includes(u)){const p=qPow(u),q=cur?qPow(cur):0;if(p>q)c.insertAdjacentHTML('beforeend','<i class="up9" title="착용 중인 장비보다 좋아요">▲</i>')}}catch(e){}});
+  const cells=[...gr.children],full=cells.filter(c=>!c.classList.contains('emp')).length,cols=innerWidth>=768?6:4,keep=Math.max(cols*2,Math.ceil(full/cols)*cols)-full;cells.filter(c=>c.classList.contains('emp')).forEach((c,i)=>{c.style.display=i<keep?'':'none'})}
+ // 장비 상세 → 작은 팝업
+ const tip=iwb.querySelector(':scope>.q2tip')||iwb.querySelector(':scope>.bagdt');if(tip&&!R.querySelector('.pop9')){const pop=document.createElement('div');pop.className='pop9';const c=document.createElement('div');c.className='pop9c';pop.appendChild(c);
+  const x=document.createElement('button');x.className='pop9x';x.textContent='✕';x.onclick=e=>{e.stopPropagation();QSEL=null;try{GS2=null}catch(err){}myInfo('bag')};c.appendChild(x);
+  [tip,iwb.querySelector(':scope>.gsb'),iwb.querySelector(':scope>.qorbs')].forEach(e=>{if(e)c.appendChild(e)});pop.onclick=e=>{if(e.target===pop)x.onclick(e)};R.appendChild(pop);
+  if(typeof GS2!=='undefined'&&GS2){setTimeout(()=>{const pk=c.querySelector('.gpick');if(pk)pk.scrollIntoView({block:'nearest'})},30)}}
+ // 구슬 칸: 종류 표시 + 바로 빼기
+ R.querySelectorAll('.gsk[data-gs2]').forEach(k=>{if(k.dataset.p9)return;k.dataset.p9=1;const[u,i]=k.dataset.gs2.split('|');const g=gAt(u,+i);
+  if(g){const kd=gKind9(g.id);k.classList.add('f9');k.style.setProperty('--kc',GKC9[kd][0]);k.insertAdjacentHTML('afterbegin',`<span class="k9">${GKC9[kd][1]}</span>`);const o=document.createElement('button');o.className='o9';o.textContent='✕';o.title='빼기';o.onclick=e=>{e.stopPropagation();g.at='';save(true);try{GS2=null}catch(err){}toast(`${gName(g.id)} 뺐어요`);myInfo('bag')};k.appendChild(o)}
+  else{const ge=k.querySelector('.ge');if(ge)ge.innerHTML='+<span class="e9">아무 구슬</span>'}});
+}
+{const _ip=infoPost;infoPost=function(){_ip();try{iw8Post()}catch(e){console.error(e)}}}
+{const _mi=myInfo;myInfo=function(tab){const r=_mi.apply(this,arguments);try{iw8Post()}catch(e){console.error(e)}return r}}
+{const _c=closeModal;closeModal=function(){const r=_c.apply(this,arguments);try{$('mb').classList.remove('iw8')}catch(e){}return r}}
+// 상점·소모품 코인 표시도 금색 캡슐
+(function(){const go=()=>{const mb=$('mb');if(!mb){setTimeout(go,300);return}new MutationObserver(()=>{try{mb.querySelectorAll('.bcell.c').forEach(c=>{if(/코인/.test(c.textContent)&&!c.classList.contains('coin9'))c.classList.add('coin9')})}catch(e){}}).observe(mb,{childList:true,subtree:true})};go()})();
+
+// ===== pui10.js : UI 대개편 3단계 — 장비·구슬 마감 · 퀵슬롯 · 가방 메뉴 · 별자리 · 모든 창 공통 · 잡화점 보호 · 던전 음식 칸 =====
+(function(){const st=document.createElement('style');st.textContent=`
+/* ---- 모든 창 공통: 화면 전체 기준 + 뒤 어둡게 + 조작 버튼 숨김 ---- */
+#modal{position:fixed!important;inset:0!important;z-index:60!important;background:rgba(0,0,0,.45)!important;padding:8px!important;align-items:center;justify-content:center}
+#toast{z-index:70!important}#dlg{z-index:65!important}
+body.mo8 #ctrl,body.mo8 #joy,body.mo8 #pcdock,body.mo8 #btqs,body.mo8 #bA,body.mo8 #bJ,body.mo8 .rsk0,body.mo8 .rsk1{visibility:hidden!important}
+#modal .box{background:#FAF6F0!important;border:none!important;box-shadow:0 10px 30px rgba(40,30,20,.25)!important;color:#4A3B32}
+#modal .box.big8{min-height:75vh;min-height:75dvh}
+/* 3색: 탭 선택 = 코코아, 코인 쓰기 = 코랄, 코인 = 금색 캡슐 */
+#modal .box .tabs .gb{background:#fff!important;border:none!important;border-bottom:3px solid #E6DACB!important;color:#6E5D4F!important;font-weight:700;box-shadow:none!important}
+#modal .box .tabs .gb.on{background:#4A3B32!important;color:#fff!important;border-bottom-color:#2E241E!important}
+#modal .box .q2chips button.on{background:#4A3B32!important;color:#fff!important;border-color:#4A3B32!important}
+#modal .box .ui-y{background:#FF7A6B!important;color:#fff!important;border:none!important;border-bottom:3px solid #D9594B!important;font-weight:800!important;text-shadow:none!important}
+#modal .box .ui-y small{color:#fff!important}
+#modal .box .pill.coin8{background:#FFF1C9!important;color:#8F5B0A!important;border:none!important;font-weight:800}
+#modal .box .row{border-bottom:1px dashed #EADFD0!important}
+/* 잡화점 PC 2단 */
+@media (min-width:768px){#modal .box.gs8{width:90vw;max-width:1000px!important;height:85vh;max-height:85vh}#modal .box.gs8 .rows8{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}}
+/* 동굴 입장: 코랄 젤리 버튼 · 아래 여백 */
+#modal .box.lbx .lbgo{background:#FF7A6B!important;border-bottom:3px solid #D9594B!important}
+#modal .box.lbx .lbfoot{padding-bottom:18px!important}
+/* 던전 음식 칸: 25% 작게 · 반투명 (누르는 곳은 그대로) */
+body.inbt #btqs [data-q]{width:36px!important;height:36px!important;min-width:36px;opacity:.72;font-size:9px!important;position:relative}
+body.inbt #btqs [data-q]::after{content:'';position:absolute;inset:-6px}
+body.inbt #btqs [data-q]:active{opacity:1}
+/* 가방 펼침 메뉴 */
+#bagm8{position:absolute;z-index:30;display:flex;flex-direction:column;gap:5px;background:#FAF6F0;border-radius:14px;padding:6px;box-shadow:0 6px 18px rgba(40,30,20,.25)}
+#bagm8 button{display:flex;align-items:center;gap:6px;border:none;background:#fff;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;color:#4A3B32;box-shadow:0 1px 3px rgba(74,59,50,.12);white-space:nowrap;cursor:pointer;font-family:inherit}
+/* ---- 장비 팝업 ---- */
+#mb.iw8 .sk9{background:#FFF1EC;color:#C8553F;border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:800;margin:8px 0 0;line-height:1.4}
+#mb.iw8 .sk9.none{background:#F3ECE1;color:#8C7A6B}
+#mb.iw8 .ft9{position:sticky;bottom:-12px;margin:10px -12px -12px;padding:10px 12px 12px;background:#FAF6F0;border-top:1px solid #EFE6D8;display:flex;flex-direction:column;gap:6px;z-index:3}
+#mb.iw8 .ft9 .main9{height:48px;border:none;border-radius:14px;font-size:16px;font-weight:800;color:#fff;background:#FF7A6B;border-bottom:3px solid #D9594B;cursor:pointer;font-family:inherit}
+#mb.iw8 .ft9 .main9.off{background:#4A3B32;border-bottom-color:#2E241E}
+#mb.iw8 .ft9 .main9.on9{background:#EFE6D8;color:#8C7A6B;border-bottom-color:#E0D3C2;cursor:default}
+#mb.iw8 .ft9 .sell9{align-self:center;border:none;background:none;color:#8F5B0A;font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;font-family:inherit}
+#mb.iw8 .pop9c .q2act{display:none!important}
+#mb.iw8 .sock9{bottom:-16px!important}
+#mb.iw8 .sock9 i{width:24px!important;height:24px!important;font-size:12px!important;position:relative}
+#mb.iw8 .sock9 i::after{content:'';position:absolute;inset:-5px}
+#mb.iw8 .bagtop{margin-bottom:16px!important}
+#mb.iw8 .go9{display:block;width:100%;margin-top:8px;border:none;border-radius:12px;padding:10px;background:#fff;box-shadow:0 1px 4px rgba(74,59,50,.15);font-weight:800;color:#4A3B32;cursor:pointer;font-family:inherit}
+#mb.iw8 .gq9{display:inline-flex;width:18px;height:18px;border-radius:50%;background:#fff;border:1px solid #D8C7B4;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#8C7A6B;cursor:pointer;margin-left:4px;vertical-align:1px}
+#mb.iw8 .gdet9{display:flex;gap:6px;margin-top:8px}
+#mb.iw8 .gdet9 button{flex:1;border:none;border-radius:12px;padding:9px 6px;font-weight:800;font-size:13px;background:#FF7A6B;color:#fff;border-bottom:3px solid #D9594B;cursor:pointer;font-family:inherit}
+#mb.iw8 .gdet9 button[disabled]{background:#E6DACB;color:#9a8a7a;border-bottom-color:#D8CCBE;cursor:default}
+#mb.iw8 .gwhy9{font-size:11px;color:#C8553F;margin-top:4px}
+#mb.iw8 .sw9,#mb.sm7 .sw9{border:none;background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;color:#4A3B32;box-shadow:0 1px 4px rgba(74,59,50,.15);cursor:pointer;white-space:nowrap;font-family:inherit}
+#mb.iw8 .iwh .sw9{position:absolute;right:46px;top:10px}
+#mb.iw8 .iwh{position:relative}
+/* 소모품: 퀵슬롯 등록 */
+#mb.iw8 .fq9{margin-top:10px;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(74,59,50,.08);padding:8px 10px}
+#mb.iw8 .fq9 h4{margin:0 0 6px;font-size:13px;color:#4A3B32}
+#mb.iw8 .fq9 .cur9{display:flex;gap:6px;margin-bottom:8px}
+#mb.iw8 .fq9 .cur9 span{flex:1;background:#FAF6F0;border-radius:10px;padding:5px 6px;font-size:11.5px;text-align:center;color:#6E5D4F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mb.iw8 .fq9 .cur9 b{color:#4A3B32}
+#mb.iw8 .fq9 .it9{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px dashed #EADFD0}
+#mb.iw8 .fq9 .it9 img{width:24px;height:24px;image-rendering:pixelated}
+#mb.iw8 .fq9 .it9 .nm{flex:1;min-width:0;font-size:12.5px;font-weight:700}
+#mb.iw8 .fq9 .it9 .nm small{display:block;font-weight:500;color:#8C7A6B;font-size:11px}
+#mb.iw8 .fq9 .it9 button{width:32px;height:32px;border:none;border-radius:10px;background:#FAF6F0;font-weight:800;color:#4A3B32;box-shadow:0 1px 3px rgba(74,59,50,.12);cursor:pointer;font-family:inherit}
+#mb.iw8 .fq9 .it9 button.on{background:#4A3B32;color:#fff}
+/* 별자리 미리보기 */
+#iwroot .pv9{font-size:11.5px;color:#2E8B57;font-weight:800;margin-left:4px}
+`;document.head.appendChild(st)})();
+// ---------- 창 열림 → 조작 버튼 숨김 · 큰 창 최소 높이 · 코인 캡슐 · 잡화점 2단 ----------
+function mo8Post(){const md=$('modal'),mb=$('mb');if(!md||!mb)return;const open=md.style.display==='flex'||getComputedStyle(md).display==='flex';document.body.classList.toggle('mo8',open);if(!open)return;
+ const big=!!mb.querySelector('.tabs,.q2tabs,#iwroot,.lbbody,.iwtab');mb.classList.toggle('big8',big);
+ mb.querySelectorAll('.pill').forEach(p=>{if(!p.classList.contains('coin8')&&/코인|🪙/.test(p.textContent)&&!/🎒/.test(p.textContent))p.classList.add('coin8')});
+ const t=mb.querySelector('b');const gs=!!(mb.querySelector('[data-tab="sell"]')&&mb.querySelector('[data-tab="buy"]'));mb.classList.toggle('gs8',gs);
+ if(gs){const rows=[...mb.querySelectorAll(':scope>.row')];if(rows.length){let w=null;rows.forEach(r=>{const prev=r.previousElementSibling;if(!w||prev!==w){w=document.createElement('div');w.className='rows8';r.before(w)}w.appendChild(r)})}}}
+(function(){const go=()=>{const md=$('modal'),mb=$('mb');if(!md||!mb){setTimeout(go,300);return}let q=false;const run=()=>{q=false;try{mo8Post()}catch(e){}};const ob=new MutationObserver(()=>{if(q)return;q=true;setTimeout(run,0)});ob.observe(md,{attributes:true,attributeFilter:['style']});ob.observe(mb,{childList:true,subtree:true})};go()})();
+// ---------- 폰: "Space · ~" → "행동 · ~" ----------
+(function(){const go=()=>{const h=$('hint');if(!h){setTimeout(go,300);return}const fix=()=>{if(!(matchMedia('(pointer:coarse)').matches||innerWidth<768))return;const t=h.textContent;if(/^Space\s*·/.test(t))h.textContent=t.replace(/^Space\s*·/,'행동 ·')};new MutationObserver(fix).observe(h,{childList:true,characterData:true,subtree:true});fix()};go()})();
+// ---------- 잡화점 [가방 전부 팔기]: 확인 + 전설·착용 중 보호 ----------
+{const _su=shopUI;shopUI=function(){const r=_su.apply(this,arguments);try{const sa=$('sa');if(sa&&!sa.dataset.p10){sa.dataset.p10=1;sa.textContent='가방 전부 팔기 (씨앗·소모품·가구·전설·착용 중 빼고)';
+  sa.onclick=()=>{const worn=new Set(Object.values(S.eq||{}).filter(Boolean));const list=S.inv.filter(([id,n])=>IT[id]&&!['seed','use','decor'].includes(IT[id].cat)&&!(IT[id].r>=5)&&!worn.has(id));const leg=S.inv.filter(([id])=>IT[id]&&IT[id].r>=5&&!['seed','use','decor'].includes(IT[id].cat)).length;
+   if(!list.length){toast('팔 물건이 없어요');return}let est=0,c=0;list.forEach(([id,n])=>{c+=n;try{est+=sellP(id)*n}catch(e){}});
+   const doit=()=>{let tot=0,cc=0,un=[];list.slice().forEach(([id,n])=>{const cur=S.inv.find(v=>v[0]===id);if(!cur)return;const rr=sellRaw(id,cur[1]);tot+=rr.t;cc+=cur[1];if(rr.u)un.push(rr.u)});save(true);toast(`${cc}개를 🪙 ${fmt(tot)}에 팔았어요!`+(un.length?` 새 씨앗 진열: ${un.join(', ')}`:''));try{shopUI()}catch(e){}};
+   const sub=`${c}개${est?` · 약 🪙 ${fmt(est)}`:''}${leg?` · 전설 ${leg}종은 지켜요`:''}`;
+   if(typeof uiConfirm==='function')uiConfirm({ic:'💰',t:'가방을 전부 팔까요?',s:sub,okT:'전부 팔기',y:1,ok:doit});else if(confirm('가방을 전부 팔까요? '+sub))doit()}}}catch(e){console.error(e)}return r}}
+// ---------- 가방 버튼 → 펼침 메뉴 (마을에서만) ----------
+function bagMenu8(btn){let m=$('bagm8');if(m){m.remove();return}m=document.createElement('div');m.id='bagm8';const scr=$('scr');const r=btn.getBoundingClientRect(),s=scr.getBoundingClientRect();
+ m.style.right=(s.right-r.left+6)+'px';m.style.top=(r.top-s.top)+'px';
+ const it=[['🎒','가방',()=>$('bI')&&$('bI').click()],['👤','내 정보',()=>{closeModal();myInfo('bag')}],['🐧','잡화점',()=>{closeModal();shopTab='sell';shopUI()}],['⚒️','대장장이',()=>{closeModal();Q2T='wp';qShop()}]];
+ it.forEach(([ic,n,f])=>{const b=document.createElement('button');b.innerHTML=`<span>${ic}</span>${n}`;b.onclick=e=>{e.stopPropagation();m.remove();f()};m.appendChild(b)});scr.appendChild(m);
+ setTimeout(()=>{const off=e=>{if(!m.contains(e.target)){m.remove();document.removeEventListener('pointerdown',off,true)}};document.addEventListener('pointerdown',off,true)},0)}
+(function(){const go=()=>{const v=$('vbtns');if(!v||!v.firstElementChild){setTimeout(go,500);return}const b=v.firstElementChild;if(b.dataset.p10)return;b.dataset.p10=1;b.addEventListener('click',e=>{if(document.body.classList.contains('inbt'))return;if(matchMedia('(min-width:768px) and (pointer:fine)').matches)return;e.stopImmediatePropagation();e.preventDefault();bagMenu8(b)},true)};go()})();
+// ---------- 장비·구슬 마감 (내 정보) ----------
+function skSum9(u){let n=0;try{n=gSock(u)}catch(e){}if(!n)return null;let sk=null,el=null;const sp=[];for(let i=0;i<n;i++){const g=gAt(u,i);if(!g)continue;if(TSK[g.id])sk=gName(g.id);else if(TEL[g.id])el=(GSHORT8[gName(g.id)]||gName(g.id)).split(' · ')[0];else sp.push(GSHORT8[gName(g.id)]||gName(g.id))}
+ if(!sk&&!el&&!sp.length)return'<div class="sk9 none">⚡ 스킬 없음 · 아래 + 칸에 구슬을 끼워요</div>';return`<div class="sk9">⚡ 스킬: ${[sk||'(스킬 구슬 없음)',el,...sp].filter(Boolean).map(esc).join(' · ')}</div>`}
+function gFit9(g,t){const b=bst(),u=b.eq[t];if(!u)return[null,t==='w'?'무기가 없어요':'갑옷을 안 꼈어요'];let n=0;try{n=gSock(u)}catch(e){}if(!n)return[null,'구슬 칸이 없어요'];
+ let free=-1,sk=false,el=false;for(let i=0;i<n;i++){const x=gAt(u,i);if(!x){if(free<0)free=i}else{if(TSK[x.id])sk=true;if(TEL[x.id])el=true}}
+ if(free<0)return[null,'빈 칸이 없어요'];if(TSK[g.id]&&sk)return[null,'이미 스킬 구슬이 있어요'];if(TEL[g.id]&&el)return[null,'이미 속성 구슬이 있어요'];
+ if(TSK[g.id]&&t==='w'){try{const D=TSK[g.id],wg=TWG[tdWClass()];if(D[2]!=='th'&&D[2]!==wg)return[null,'지금 무기로는 못 써요']}catch(e){}}return[{u,i:free},'']}
+function iw10Post(){const R=$('iwroot'),mb=$('mb');if(!R||!mb||!mb.classList.contains('iw8'))return;const b=bst();
+ // 전환 버튼: 내 정보 → 대장장이
+ const hd=R.querySelector('.iwh');if(hd&&!hd.querySelector('.sw9')){const s=document.createElement('button');s.className='sw9';s.textContent='⚒️ 대장장이';s.onclick=e=>{e.stopPropagation();Q2T='wp';qShop()};hd.appendChild(s)}
+ // 장비 팝업
+ const pc=R.querySelector('.pop9c');if(pc&&!pc.dataset.p10){pc.dataset.p10=1;const qe=pc.querySelector('.q2act [data-qe]'),sp=pc.querySelector('.q2act .sellp');let u=(qe&&qe.dataset.qe)||(QSEL||'');const it=u&&BEQ[u];
+  if(it){const on=Object.values(b.eq).includes(u);
+   // 스킬 요약 한 줄
+   const th=pc.querySelector('.q2th');const ss=skSum9(u);if(ss&&th)th.insertAdjacentHTML('afterend',ss);
+   // 긴 설명 줄이기
+   pc.querySelectorAll('.wr.wsp').forEach(w=>{const v=w.lastElementChild||w;v.textContent=v.textContent.replace(/\s*\([^)]*\)/g,'').replace(/맞으면 터지는 구슬/,'주변 폭발').replace(/날아가서 맞으면 펑/,'맞으면 폭발')});
+   pc.querySelectorAll('.q2ln.mut').forEach(l=>{l.innerHTML=l.innerHTML.replace(/각성 구슬로 고급으로 올릴 수 있어요/,'각성 가능').replace(/혼돈 구슬로[^<·]*/,'옵션 재설정 가능')});
+   const gh=pc.querySelector('.gsbh');if(gh&&!gh.dataset.p10){gh.dataset.p10=1;gh.innerHTML='💎 구슬 칸<span class="gq9" title="규칙">?</span>';gh.querySelector('.gq9').onclick=e=>{e.stopPropagation();toast('아무 칸에나 끼워요 · 장비 하나에 스킬 구슬 1개, 속성 구슬 1개까지')}}
+   // 맨 아래 큰 버튼 + 판매는 안 낀 장비만
+   const ft=document.createElement('div');ft.className='ft9';const mbtn=document.createElement('button');mbtn.className='main9';
+   if(!on){mbtn.textContent='착용하기';mbtn.onclick=e=>{e.stopPropagation();qe?qe.click():(b.eq[it.t]=u,save(true),myInfo('bag'))}}
+   else if(it.t==='w'){mbtn.textContent='✔ 착용 중';mbtn.classList.add('on9');mbtn.disabled=true}
+   else{mbtn.textContent='해제하기';mbtn.classList.add('off');mbtn.onclick=e=>{e.stopPropagation();if(qe)qe.click();else{b.eq[it.t]=null;save(true);myInfo('bag')}}}
+   ft.appendChild(mbtn);if(!on&&sp){const s2=document.createElement('button');s2.className='sell9';s2.textContent=sp.textContent.replace(/^판매\s*/,'판매하기 ');s2.onclick=e=>{e.stopPropagation();sp.click()};ft.appendChild(s2)}pc.appendChild(ft)}}
+ // 구슬 고르기: 끼울 구슬 없음 → 대장장이로
+ R.querySelectorAll('.gpick').forEach(pk=>{if(pk.dataset.p10)return;pk.dataset.p10=1;if(!pk.querySelector('[data-gin2]:not(.dupk)')){const g=document.createElement('button');g.className='go9';g.textContent='💎 대장장이에서 구슬 구하기';g.onclick=e=>{e.stopPropagation();Q2T='gm';qShop()};pk.appendChild(g)}});
+ // 빈 장비 칸(머리·신발 등) + 가방에 그 부위 장비 없음 → 대장장이로
+ R.querySelectorAll('.bslot.emp').forEach(sl=>{if(sl.dataset.p10)return;sl.dataset.p10=1;const nm=sl.textContent.trim();const t={'머리':'h','몸':'a','신발':'s','무기':'w'}[nm];if(!t)return;sl.addEventListener('click',e=>{const has=(b.items||[]).some(x=>BEQ[x.u]&&BEQ[x.u].t===t);if(has)return;e.stopImmediatePropagation();e.preventDefault();
+   if(typeof uiConfirm==='function')uiConfirm({ic:'⚒️',t:`가방에 ${nm} 장비가 없어요`,s:'곰 대장장이에서 살 수 있어요',okT:'대장장이로',y:1,ok:()=>{Q2T=t==='w'?'wp':'ar';qShop()}})},true)});
+ // 구슬 탭: 구슬 눌렀을 때 [무기에 끼우기]/[갑옷에 끼우기]
+ R.querySelectorAll('.gbt .muted').forEach(m=>{if(/누르면 설명/.test(m.textContent))m.remove()});
+ const gd=R.querySelector('.gdet');if(gd&&!gd.dataset.p10&&typeof GD2!=='undefined'&&GD2){gd.dataset.p10=1;const g=(b.gems||[]).find(x=>x.u===GD2);if(g){const box=document.createElement('div');
+   if(g.at){const[u]=g.at.split('|');box.innerHTML=`<div class="gdet9"><button data-o9="1">빼기 (${esc(BEQ[u]?BEQ[u].n:'장비')}에 끼움)</button></div>`;box.querySelector('[data-o9]').onclick=e=>{e.stopPropagation();g.at='';save(true);toast(`${gName(g.id)} 뺐어요`);myInfo('bag')}}
+   else{const row=document.createElement('div');row.className='gdet9';const why=[];[['w','무기에 끼우기'],['a','갑옷에 끼우기']].forEach(([t,l])=>{const[slot,w]=gFit9(g,t);const bt=document.createElement('button');bt.textContent=l;if(!slot){bt.disabled=true;why.push(`${t==='w'?'무기':'갑옷'}: ${w}`)}else bt.onclick=e=>{e.stopPropagation();g.at=slot.u+'|'+slot.i;save(true);try{sfx(990,.06)}catch(x){}toast(`${gName(g.id)} → ${BEQ[slot.u].n}에 끼웠어요`);myInfo('bag')};row.appendChild(bt)});box.appendChild(row);if(why.length)box.insertAdjacentHTML('beforeend',`<div class="gwhy9">${why.map(esc).join(' · ')}</div>`)}
+   gd.appendChild(box)}}
+ // 소모품: 회복 작물·음식 → 퀵슬롯 1·2·3 바로 등록
+ const iwb=R.querySelector(':scope>.iwb');if(iwb&&BAGT==='c'&&!iwb.querySelector('.fq9')){b.food=b.food||['','',''];const list=S.inv.filter(v=>{try{return foodBuffs(v[0])&&IT[v[0]]&&IT[v[0]].cat!=='seed'}catch(e){return false}});
+  const w=document.createElement('div');w.className='fq9';const nm=id=>id&&IT[id]?IT[id].n:'비어 있음';
+  w.innerHTML=`<h4>🍱 던전 퀵슬롯 (음식 칸)</h4><div class="cur9">${[0,1,2].map(i=>`<span>${i+1} · <b>${esc(nm(b.food[i]))}</b></span>`).join('')}</div>`+(list.length?list.map(([id,n])=>{let tx='';try{const o=foodBuffs(id);tx=Object.keys(o).map(k=>k==='heal'?`회복 +${o[k]}%`:k==='mp'?`MP +${o[k]}%`:'').filter(Boolean).join(' · ')}catch(e){}let img='';try{img=`<img src="${url(id)}">`}catch(e){}return`<div class="it9">${img}<div class="nm">${esc(IT[id].n)} ×${n}<small>${tx||'먹으면 효과'}</small></div>${[0,1,2].map(i=>`<button data-fq9="${i}|${id}" class="${b.food[i]===id?'on':''}">${i+1}</button>`).join('')}</div>`}).join(''):'<div class="muted" style="font-size:12px">먹을 수 있는 작물·요리가 없어요 · 밭에서 키우거나 곰 대장장이 🥕 작물 탭에서 사요</div>');
+  const qs=iwb.querySelector('#iwqs');(qs||iwb.lastElementChild)?(qs?qs.before(w):iwb.appendChild(w)):iwb.appendChild(w);
+  w.querySelectorAll('[data-fq9]').forEach(bt=>bt.onclick=e=>{e.stopPropagation();const[i,id]=bt.dataset.fq9.split('|');b.food[+i]=b.food[+i]===id?'':id;save(true);toast(b.food[+i]?`${+i+1}번 칸 ← ${IT[id].n}`:`${+i+1}번 칸 비웠어요`);myInfo('bag')})}
+ // 별자리: 예약하면 오를 능력치 미리보기
+ const bar=R.querySelector('.spbar');if(bar&&!bar.dataset.p10&&typeof SPEND!=='undefined'&&SPEND.length){bar.dataset.p10=1;try{const d=[...new Set(SPEND.map(id=>{try{return String(sDesc(id)||'').replace(/<[^>]*>/g,'')}catch(e){return''}}).filter(Boolean))];const sp=bar.querySelector('span');if(sp&&d.length)sp.insertAdjacentHTML('beforeend',`<span class="pv9" style="display:block">▲ ${d.slice(0,4).map(esc).join(' · ')}${d.length>4?' …':''}</span>`)}catch(e){}}
+}
+{const _ip=infoPost;infoPost=function(){_ip();try{iw10Post()}catch(e){console.error(e)}}}
+{const _mi=myInfo;myInfo=function(tab){const r=_mi.apply(this,arguments);try{iw10Post()}catch(e){console.error(e)}return r}}
+// 대장장이 → 내 정보 전환 버튼
+{const _s=qShop;qShop=function(){const r=_s.apply(this,arguments);try{const hd=document.querySelector('#mb.sm7 .uihd');if(hd&&!hd.querySelector('.sw9')){const s=document.createElement('button');s.className='sw9';s.textContent='👤 내 정보';s.onclick=e=>{e.stopPropagation();myInfo('bag')};const q=hd.querySelector('.smhq');q?q.before(s):hd.appendChild(s)}}catch(e){}return r}}
+// 별자리: 찍을 수 있는 별 반짝임(창이 열려 있을 때만 다시 그림)
+setInterval(()=>{try{if($('stcv')&&$('stcv').offsetParent&&!document.hidden)starDraw()}catch(e){}},120);
+// ---------- 최종 다듬기 ----------
+(function(){const st=document.createElement('style');st.textContent=`
+body.mo8 #toast{position:fixed!important;top:12px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:92vw!important;z-index:70!important}
+#pcq8{display:none;gap:6px;justify-content:center;margin:0 0 6px}
+#pcq8 button{border:none;background:#fff;border-radius:12px;padding:7px 12px;font-weight:800;font-size:13px;color:#4A3B32;box-shadow:0 2px 0 #E6DACB,0 1px 4px rgba(74,59,50,.12);cursor:pointer;font-family:inherit;white-space:nowrap}
+#pcq8 button small{color:#8C7A6B;font-weight:700;margin-left:3px}
+@media (min-width:768px) and (pointer:fine){#pcq8{display:flex}}
+body.inbt #pcq8{display:none!important}
+`;document.head.appendChild(st)})();
+// PC: 가방·내 정보·잡화점·대장장이 나란히 (펼치지 않고 바로)
+(function(){const go=()=>{const tip=document.querySelector('#ctrl .tip')||document.querySelector('.tip');if(!tip){setTimeout(go,500);return}if($('pcq8'))return;const r=document.createElement('div');r.id='pcq8';
+ [['🎒 가방','I',()=>$('bI')&&$('bI').click()],['👤 내 정보','',()=>{closeModal();myInfo('bag')}],['🐧 잡화점','',()=>{closeModal();shopTab='sell';shopUI()}],['⚒️ 대장장이','',()=>{closeModal();Q2T='wp';qShop()}]].forEach(([l,k,f])=>{const b=document.createElement('button');b.innerHTML=l+(k?`<small>${k}</small>`:'');b.onclick=e=>{e.stopPropagation();f()};r.appendChild(b)});tip.prepend(r)};go()})();
+// PC(마우스): 가방 버튼은 펼침 없이 바로 가방
+(function(){const go=()=>{const v=$('vbtns');if(!v||!v.firstElementChild){setTimeout(go,500);return}const b=v.firstElementChild;if(b.dataset.p10b)return;b.dataset.p10b=1;b.addEventListener('click',e=>{if(matchMedia('(min-width:768px) and (pointer:fine)').matches){const m=$('bagm8');if(m)m.remove()}},false)};go()})();
 
 
 </script></body></html>
