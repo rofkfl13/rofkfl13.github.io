@@ -8096,7 +8096,7 @@ function infoPost(){const R=document.getElementById('iwroot');if(!R)return;
  R.querySelectorAll('.q2act [data-qe]').forEach(b=>{const t=b.textContent.trim();if(t==='끼기')b.textContent='장착하기';else if(t==='빼기'){b.textContent='해제하기';b.classList.add('off')}});
  R.querySelectorAll('.q2tip .q2ln.mut').forEach(e=>{const m=e.textContent.match(/팔면\s*🪙\s*([\d,]+)/);if(m){const act=e.parentElement.querySelector('.q2act');if(act&&!act.querySelector('.sellp')){const s=document.createElement('button');s.className='sellp';s.textContent='판매 🪙'+m[1];act.prepend(s);e.remove();const qe=act.querySelector('[data-qe]');s.onclick=()=>bagSell(qe&&qe.dataset.qe)}}});
  R.querySelectorAll('.qorbs [data-qo]').forEach(b=>{if(b.dataset.p7)return;b.dataset.p7=1;const n=((b.textContent.match(/(\d+)개/)||[])[1])||0;b.innerHTML=b.dataset.qo==='cx'?`🟣 옵션 재설정 <small>(혼돈 ${n})</small>`:b.dataset.qo==='dv'?`⚪ 수치 재설정 <small>(신성 ${n})</small>`:b.innerHTML});
- const gl=R.querySelector('.gpick .glist');if(gl&&!gl.dataset.p7){gl.dataset.p7=1;try{const sel=R.querySelector('.gsk.sel[data-gs2]')||R.querySelector('[data-gs2]');const [iu,sl]=(sel?sel.dataset.gs2:'|').split('|');const bb=bst(),kind=id=>TSK[id]?'sk':TEL[id]?'el':'sup';const on=(bb.gems||[]).filter(g=>g.at&&g.at.split('|')[0]===iu&&g.at.split('|')[1]!==sl);const has={sk:on.some(g=>kind(g.id)==='sk'),el:on.some(g=>kind(g.id)==='el')};gl.querySelectorAll('[data-gin2]').forEach(bt=>{const g=(bb.gems||[]).find(x=>x.u===bt.dataset.gin2);if(!g)return;const k=kind(g.id);if((k==='sk'&&has.sk)||(k==='el'&&has.el)){bt.classList.add('dupk');if(!bt.querySelector('.dupb'))(bt.querySelector('.gtx')||bt).insertAdjacentHTML('beforeend','<small class="dupb">'+(k==='sk'?'이미 스킬 구슬 장착됨':'이미 속성 구슬 장착됨')+'</small>')}});const shown=new Set([...gl.querySelectorAll('[data-gin2]')].map(b=>b.dataset.gin2));(bb.gems||[]).filter(g=>!g.at&&!shown.has(g.u)).forEach(g=>{const k=kind(g.id);if(!((k==='sk'&&has.sk)||(k==='el'&&has.el)))return;let nm='';try{nm=gName(g.id)}catch(e){nm=g.id}let ic='';try{ic=gIcon(g.id)}catch(e){}gl.insertAdjacentHTML('beforeend','<button class="dupk" disabled><span class="gi">'+ic+'</span><span class="gtx"><b>'+esc(nm)+'</b><small class="dupb">'+(k==='sk'?'이미 스킬 구슬 장착됨':'이미 속성 구슬 장착됨')+'</small></span></button>')})}catch(e){}[...gl.querySelectorAll('.nofit,.dupk')].forEach(e=>gl.appendChild(e));gl.querySelectorAll('small.no').forEach(s=>s.textContent='❌ 현재 무기 장착 불가')}
+ const gl=R.querySelector('.gpick .glist');if(gl&&!gl.dataset.p7){gl.dataset.p7=1;try{const sel=R.querySelector('.gsk.sel[data-gs2]')||R.querySelector('[data-gs2]');const [iu,sl]=(sel?sel.dataset.gs2:'|').split('|');const bb=bst(),kind=id=>TSK[id]?'sk':TEL[id]?'el':'sup';const on=(bb.gems||[]).filter(g=>g.at&&g.at.split('|')[0]===iu&&g.at.split('|')[1]!==sl);const has={sk:on.some(g=>kind(g.id)==='sk'),el:on.some(g=>kind(g.id)==='el')};gl.querySelectorAll('[data-gin2]').forEach(bt=>{const g=(bb.gems||[]).find(x=>x.u===bt.dataset.gin2);if(!g)return;const k=kind(g.id);if((k==='sk'&&has.sk)||(k==='el'&&has.el)){bt.classList.add('dupk');if(!bt.querySelector('.dupb'))(bt.querySelector('.gtx')||bt).insertAdjacentHTML('beforeend','<small class="dupb">'+(k==='sk'?'이미 스킬 구슬 장착됨':'이미 속성 구슬 장착됨')+'</small>')}});const shown=new Set([...gl.querySelectorAll('[data-gin2]')].map(b=>b.dataset.gin2));(bb.gems||[]).filter(g=>!g.at&&!shown.has(g.u)).forEach(g=>{const k=kind(g.id);if(!((k==='sk'&&has.sk)||(k==='el'&&has.el)))return;let nm='';try{nm=gName(g.id)}catch(e){nm=g.id}let ic='';try{ic=gIcon(g.id)}catch(e){}gl.insertAdjacentHTML('beforeend','<button class="dupk" data-gu12="'+g.u+'" disabled><span class="gi">'+ic+'</span><span class="gtx"><b>'+esc(nm)+'</b><small class="dupb">'+(k==='sk'?'이미 스킬 구슬 장착됨':'이미 속성 구슬 장착됨')+'</small></span></button>')})}catch(e){}[...gl.querySelectorAll('.nofit,.dupk')].forEach(e=>gl.appendChild(e));gl.querySelectorAll('small.no').forEach(s=>s.textContent='❌ 현재 무기 장착 불가')}
 }
 (function(){let busy=false,q=false;const run=()=>{q=false;if(busy)return;busy=true;try{infoPost()}catch(e){console.error(e)}busy=false};
  const ob=new MutationObserver(()=>{if(busy||q)return;if(!document.getElementById('iwroot'))return;q=true;setTimeout(run,0)});
@@ -8875,5 +8875,29 @@ body.inbt #pcdock #btqs#btqs button[data-q] small{font-size:9px!important;white-
 body.inbt #pcdock #btqs#btqs button[data-q].qe{font-size:18px!important;background:#fffdf6!important;color:#8C7A6B!important}
 body.inbt #pcdock #btqs#btqs button[data-q]::before{display:block!important;content:attr(data-n)!important;position:absolute;top:-5px;left:3px;background:#4A3B32;color:#fff;font:700 9px/1 sans-serif;padding:2px 4px;border-radius:4px;z-index:2}
 `;document.head.appendChild(st)})();
+
+// ---------- 4) 구슬 등급 표시: 고르기 목록 · 끼운 칸 · 구슬 탭 · 팔기 ----------
+const GQC12=['#7A7A7A','#2F74CC','#C27A00','#E0457A'];
+function gqTag12(g){const q=gq(g);return`<i class="gq12" style="color:${GQC12[q]}">[${GQ[q][0]}]</i> `}
+function gemQ12(){const mb=document.getElementById('mb');if(!mb||!mb.querySelector('[data-gin2],[data-gu12],[data-gs2],[data-gd2],[data-q2gsell]'))return;
+ const by={},at={};(bst().gems||[]).forEach(g=>{by[g.u]=g;if(g.at)at[g.at]=g});
+ mb.querySelectorAll('[data-gin2],[data-gu12]').forEach(e=>{const g=by[e.dataset.gin2||e.dataset.gu12],b=e.querySelector('.gtx b');if(g&&b&&!b.querySelector('.gq12'))b.insertAdjacentHTML('afterbegin',gqTag12(g))});
+ mb.querySelectorAll('.gsk[data-gs2]').forEach(e=>{const g=at[e.dataset.gs2],b=e.querySelector('small');if(g&&b&&!e.querySelector('.gq12'))b.insertAdjacentHTML('beforebegin',gqTag12(g))});
+ mb.querySelectorAll('.glist [data-gd2]').forEach(e=>{const g=by[e.dataset.gd2],b=e.querySelector('.gi');if(g&&b&&!e.querySelector('.gq12'))b.insertAdjacentHTML('afterend',gqTag12(g))});
+ mb.querySelectorAll('[data-q2gsell]').forEach(e=>{const g=by[e.dataset.q2gsell],c=e.closest('.q2card'),b=c&&c.querySelector('.q2nm');if(g&&b&&!b.querySelector('.gq12'))b.insertAdjacentHTML('afterbegin',gqTag12(g))});
+ // 고르기 목록: 같은 구슬끼리 모으고 높은 등급·레벨 먼저 (못 끼는 건 그대로 맨 아래)
+ mb.querySelectorAll('.glist.big').forEach(L=>{if(L.dataset.q12)return;const all=[...L.children].filter(e=>e.dataset.gin2);if(!all.length)return;L.dataset.q12=1;
+  const rest=[...L.children].filter(e=>!all.includes(e)||e.matches('.nofit,.dupk')),ok=all.filter(e=>!rest.includes(e));const ord={};ok.forEach(e=>{const g=by[e.dataset.gin2];if(g&&ord[g.id]==null)ord[g.id]=Object.keys(ord).length});
+  const k=id=>TSK[id]?0:TEL[id]?1:2,G=e=>by[e.dataset.gin2];ok.sort((a,b)=>{const x=G(a),y=G(b);if(!x||!y)return 0;return k(x.id)-k(y.id)||ord[x.id]-ord[y.id]||gq(y)-gq(x)||gLv(y)-gLv(x)});
+  [...ok,...rest].forEach(e=>L.appendChild(e))})}
+(function(){const st=document.createElement('style');st.textContent=`
+#mb .gq12{font-style:normal;font-weight:800;white-space:nowrap}
+#mb .gsk .gq12{font-size:11px;line-height:1.1}
+#mb .glist.big button{background:#fff!important;border:none!important;border-radius:12px!important;box-shadow:0 1px 4px rgba(74,59,50,.14)!important;color:#4A3B32!important}
+#mb .glist:not(.big) button[data-gd2]{background:#fff!important;border:none!important;border-radius:10px!important;box-shadow:0 1px 4px rgba(74,59,50,.14)!important;color:#4A3B32!important}
+#mb .glist:not(.big) button[data-gd2].used{background:#EFE6D8!important}
+#mb .glist:not(.big) button[data-gd2].on{box-shadow:0 0 0 2px #FF7A6B!important}
+`;document.head.appendChild(st);
+const go=()=>{const mb=document.getElementById('mb');if(!mb)return setTimeout(go,300);let q=0;new MutationObserver(()=>{if(q)return;q=1;setTimeout(()=>{q=0;try{gemQ12()}catch(e){console.error(e)}},30)}).observe(mb,{childList:true,subtree:true})};go()})();
 
 </script></body></html>
