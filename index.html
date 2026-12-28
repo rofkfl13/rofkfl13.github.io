@@ -8900,4 +8900,70 @@ function gemQ12(){const mb=document.getElementById('mb');if(!mb||!mb.querySelect
 `;document.head.appendChild(st);
 const go=()=>{const mb=document.getElementById('mb');if(!mb)return setTimeout(go,300);let q=0;new MutationObserver(()=>{if(q)return;q=1;setTimeout(()=>{q=0;try{gemQ12()}catch(e){console.error(e)}},30)}).observe(mb,{childList:true,subtree:true})};go()})();
 
+// ===== pui13.js : 재설정(혼돈·신성·변화) — 기존/새 옵션 비교하고 고르기 =====
+// 재화는 누르는 순간 1개 쓰고, 새 옵션은 [새 옵션 적용]을 눌러야만 저장됨 (닫기·끄기 = 기존 유지)
+var RR13=null;// {u,k,old,nw}
+const RRN13={cx:['옵션 재설정','혼돈','🟣'],dv:['수치 재설정','신성','⚪'],ch:['옵션 재설정','변화','🔵']};
+// 실제 규칙(qUseOrb)을 그대로 돌리고 결과만 꺼낸 뒤 장비는 원래대로
+function rrRoll13(k,it){const old=it.o.map(x=>({...x})),sv=save;let ok=false,nw=null;save=function(){};
+ try{ok=qUseOrb(k,it);nw=it.o.map(x=>({...x}))}finally{save=sv;it.o=old;qReg(it)}
+ if(!ok)return null;save(true);return{old,nw}}
+function rrPow13(it,o){const b=it.o;try{it.o=o;return qPow(it.u)}finally{it.o=b}}
+// 옵션이 나올 수 있는 최소~최대 안에서 상·중·하
+function rrTier13(it,x){try{const U=it.q&&QU[it.q]&&QU[it.q].o.find(a=>a[0]===x.k),R=Math.random;let lo,hi;try{Math.random=()=>0;lo=qVal(x.k,it.f,it.z,U?U[1]:null);Math.random=()=>.999999;hi=qVal(x.k,it.f,it.z,U?U[1]:null)}finally{Math.random=R}
+ if(!(hi>lo))return'';const p=(x.v-lo)/(hi-lo);return p>=.67?'상':p>=.34?'중':'하'}catch(e){return''}}
+// 지금 스킬·기본 공격에 먹히는 옵션인지: 1 적용 / 0 적용 안 됨 / null 언제나 적용되는 일반 옵션
+function rrUse13(it){const b=bst(),t=BEQ[it.u].t,W=t==='w'?it.u:b.eq.w,A=t==='a'?it.u:b.eq.a,wi=qItem(W);
+ const e0=b.eq;let S=[],cls='sw';b.eq={...e0,w:W,a:A};try{S=[tdSlot(0),tdSlot(1)];cls=tdWClass()}catch(e){}finally{b.eq=e0}
+ const el=new Set(),st=new Set(),tg=new Set(['st','wd'].includes(cls)?['ma','pr']:cls==='bw'?['pr']:['me']);const wg=TWG[cls];
+ [W,A].forEach((u,i)=>{const s=S[i];if(!s)return;const D=s.sk&&TSK[s.sk.id],can=D&&(D[2]==='th'||D[2]===wg);if(can)D[3].split(' ').forEach(x=>tg.add(x));
+  if(s.el&&(can||i===0)){el.add(s.el);st.add(s.el);tdGemsAt(u).forEach(g=>{if(FUSD[g.id])FUSD[g.id].forEach(x=>st.add(x))})}});
+ const EL={skf:'fi',ski:'ic',skb:'bo',efi:'fi',eic:'ic',ebo:'bo',eph:'ph'},ST={burnc:'fi',shockc:'bo',freezec:'ic',bleedd:'ph'},TG={skm:'me',skg:'ma',skp:'pr',prs:'pr',area:'ar'};
+ return k=>EL[k]?+el.has(EL[k]):ST[k]?+st.has(ST[k]):TG[k]?+tg.has(TG[k]):null}
+function rrOpen13(u,k){const it=qItem(u);if(!it||!qOrbOK(k,it))return;const r=rrRoll13(k,it);if(!r){toast(`${RRN13[k][1]}이 없어요`);return}RR13={u,k,...r};sfx(1000,.06);rrDraw13(1)}
+function rrDraw13(fresh){const R=RR13;let w=document.getElementById('rr13');if(!R){w&&w.remove();return}const it=qItem(R.u);if(!it){RR13=null;w&&w.remove();return}
+ if(!w){w=document.createElement('div');w.id='rr13';document.body.appendChild(w)}
+ const n=bst().orb[R.k]||0,[ti,nm,ic]=RRN13[R.k],po=rrPow13(it,R.old),pn=rrPow13(it,R.nw),d=pn-po,use=rrUse13(it);let dim=false,hot=false;
+ const card=(o,isN)=>o.map((x,i)=>{const s=use(x.k),q=QO[x.k],tr=rrTier13(it,x);if(s===0)dim=true;if(s===1)hot=true;const p=isN&&R.k==='dv'&&R.old[i]?Math.round((x.v-R.old[i].v)*10)/10:0;
+  return`<div class="ro${s===0?' no':s===1?' hot':''}"><span>${q.n}</span><em>+${x.v}${q.u}${p?`<i class="${p>0?'up':'dn'}">${p>0?'▲':'▼'}</i>`:''}${tr?`<b class="t${tr==='상'?1:tr==='중'?2:3}">${tr}</b>`:''}</em></div>`}).join('');
+ w.innerHTML=`<div class="rrp"><div class="rrh"><b style="color:${QR[it.r][1]}">${esc(qName(it))}</b><span>${ic} ${ti}</span><button class="rx" aria-label="닫기 (기존 유지)">✕</button></div>
+ <div class="rrg"><div class="rrc"><h5>현재 옵션</h5><p>⚔ 전투력 ${po}</p>${card(R.old,0)}</div><div class="rrc nw${fresh?' pop':''}"><h5>새 옵션</h5><p>⚔ 전투력 ${pn} ${d?`<i class="${d>0?'up':'dn'}">${d>0?'▲':'▼'}${Math.abs(d)}</i>`:'<i>그대로</i>'}</p>${card(R.nw,1)}</div></div>
+ ${hot||dim?`<div class="rrl">${hot?'<b class="hot">파란 옵션</b> 지금 공격·스킬에 적용':''}${hot&&dim?' · ':''}${dim?'<b class="no">흐린 옵션</b> 지금은 안 먹혀요':''}</div>`:''}
+ <button class="rra" ${n>0?'':'disabled'}>${n>0?`🔄 한 번 더 재설정 (${nm} ${n})`:`${nm}이 더 없어요`}</button>
+ <div class="rrb"><button class="rk">기존 유지</button><button class="ry">새 옵션 적용</button></div></div>`;
+ w.querySelector('.rk').onclick=w.querySelector('.rx').onclick=()=>rrDone13(false);w.querySelector('.ry').onclick=()=>rrDone13(true);
+ const a=w.querySelector('.rra');a.onclick=()=>{if(d>0&&!a.dataset.ok){a.dataset.ok=1;const t=a.textContent;a.textContent='⚠️ 더 좋은 새 옵션이 사라져요 · 한 번 더 누르기';a.classList.add('warn');setTimeout(()=>{if(a.isConnected){delete a.dataset.ok;a.textContent=t;a.classList.remove('warn')}},2500);return}
+  const i2=qItem(R.u),r=i2&&rrRoll13(R.k,i2);if(!r)return;RR13={...R,...r};sfx(1000,.06);rrDraw13(1)};
+ // 배경은 눌러도 안 닫힘 (실수 방지)
+}
+function rrDone13(yes){const R=RR13;RR13=null;const w=document.getElementById('rr13');w&&w.remove();if(!R)return;const it=qItem(R.u);if(yes&&it){it.o=R.nw;qReg(it);if(BT){const st=stats();BT.hp=Math.min(st.hp,BT.hp)}save(true);sfx(1300,.08);toast('✨ 새 옵션을 적용했어요')}else toast('기존 옵션을 그대로 뒀어요');try{keepScroll(()=>myInfo('bag'))}catch(e){myInfo('bag')}}
+// 재설정 버튼 가로채기 (각성·승급은 옵션이 사라지지 않으니 그대로)
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#mb [data-qo]');if(!b||b.disabled||!RRN13[b.dataset.qo]||!QSEL)return;e.preventDefault();e.stopImmediatePropagation();if(!RR13)rrOpen13(QSEL,b.dataset.qo)},true);
+window.addEventListener('keydown',e=>{if(!RR13||!document.getElementById('rr13'))return;e.stopImmediatePropagation();if(e.code==='Escape'){e.preventDefault();rrDone13(false)}},true);
+// 다른 이유로 창이 닫히면 기존 유지
+{const _c=closeModal;closeModal=function(){if(RR13){RR13=null;const w=document.getElementById('rr13');w&&w.remove()}return _c.apply(this,arguments)}}
+(function(){const st=document.createElement('style');st.textContent=`
+#rr13{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:12px;color:#4A3B32}
+#rr13 *{box-sizing:border-box}
+#rr13 .rrp{background:#FAF6F0;border-radius:18px;padding:14px;width:min(540px,100%);max-height:94vh;max-height:94dvh;overflow:auto;box-shadow:0 12px 34px rgba(40,30,20,.35)}
+#rr13 .rrh{display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:16px}#rr13 .rrh b{flex:1}#rr13 .rx{width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(74,59,50,.2);font-size:14px;padding:0}#rr13 .rrh span{font-size:13px;font-weight:700;color:#6E5D4F}
+#rr13 .rrg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#rr13 .rrc{background:#fff;border-radius:12px;padding:10px;border:2px solid transparent;box-shadow:0 1px 4px rgba(74,59,50,.12)}
+#rr13 .rrc.nw{border-color:#FF7A6B}
+#rr13 h5{margin:0;font-size:14px;color:#4A3B32}#rr13 .nw h5{color:#D2492F}
+#rr13 .rrc p{margin:2px 0 6px;font-size:13px;font-weight:700;color:#B85A14}
+#rr13 i{font-style:normal;font-weight:800;color:#8C7A6B}#rr13 i.up{color:#1F9A4C}#rr13 i.dn{color:#D13B3B}
+#rr13 .ro{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:6px 0;border-top:1px solid #F1E9DD;font-size:13px;font-weight:700}
+#rr13 .ro span{min-width:0;word-break:keep-all;line-height:1.25}#rr13 .ro em{font-style:normal;white-space:nowrap}
+#rr13 .ro.hot span,#rr13 b.hot{color:#2F74CC}#rr13 .ro.no,#rr13 b.no{color:#A79A8C}
+#rr13 .ro em b{font-size:11px;border-radius:6px;padding:1px 5px;margin-left:4px}#rr13 .t1{background:#FFF1C9;color:#8F5B0A}#rr13 .t2{background:#EFE6D8;color:#6E5D4F}#rr13 .t3{background:#F3F0EC;color:#9A8E82}
+#rr13 .rrl{font-size:12px;color:#6E5D4F;margin:8px 2px 0}
+#rr13 button{border:none;border-radius:12px;font-weight:800;font-family:inherit;cursor:pointer;color:#4A3B32}
+#rr13 .rra{width:100%;min-height:42px;margin:10px 0 8px;background:#fff;box-shadow:0 1px 4px rgba(74,59,50,.16);font-size:14px}#rr13 .rra:disabled{opacity:.5;cursor:default}#rr13 .rra.warn{background:#FFF1C9;color:#8F5B0A}
+#rr13 .rrb{display:grid;grid-template-columns:2fr 3fr;gap:8px}#rr13 .rrb button{height:50px;font-size:16px}
+#rr13 .rk{background:#E9E0D3}#rr13 .ry{background:#FF7A6B;color:#fff;box-shadow:0 3px 0 #D9584A}
+#rr13 button:focus-visible{outline:3px solid #2F74CC;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){#rr13 .pop{animation:rr13p .28s ease-out}}@keyframes rr13p{0%{transform:scale(.94);background:#FFF1C9}60%{transform:scale(1.02)}100%{transform:none}}
+`;document.head.appendChild(st)})();
+
 </script></body></html>
