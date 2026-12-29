@@ -9659,5 +9659,11 @@ let WKB24=0;
 // 가방 칸에 잠금 표시
 {const _u=ui22;ui22=function(){_u();document.querySelectorAll('#iwroot [data-qs]').forEach(e=>{const on=itLk22(e.dataset.qs),l=e.querySelector('.lb22');if(on&&!l){e.style.position='relative';e.insertAdjacentHTML('beforeend','<em class="lb22 bg22">🔒</em>')}else if(!on&&l)l.remove()})}}
 (function(){const s=document.createElement('style');s.textContent='.bg22{position:absolute;left:3px;top:2px;font-size:12px!important}';document.head.appendChild(s)})();
+// 마지막 다듬기: 폰 가로 재설정 창 · 작은 폰 숫자 · 폰 가방 메뉴에 훈련장
+(function(){const s=document.createElement('style');s.textContent=`
+@media (max-height:460px){#rr13{padding:6px}#rr13 .rrp{width:min(720px,100%);padding:8px 12px;max-height:97dvh}#rr13 .rrh{margin-bottom:4px}#rr13 .rx{width:32px;height:32px}#rr13 .rrc{padding:6px 10px}#rr13 .rrc p{margin:0 0 2px}#rr13 .ro{padding:3px 0}#rr13 .rrl{margin-top:4px}#rr13 .rra{margin:6px 0;min-height:36px}#rr13 .rrb button{height:42px}}
+#mb.iw8 .z22 .g22 .q2eq{display:none!important}@media (max-width:380px){#mb.iw8 .z22 .q2tip>*{margin-left:0!important;margin-right:0!important}#mb.iw8 .z22 .g22>div{padding:3px 5px;gap:3px;font-size:11px}#mb.iw8 .z22 .g22 b{font-size:12px}#mb.iw8 .z22 .g22 .q2up,#mb.iw8 .z22 .g22 .q2dn{font-size:10.5px;letter-spacing:-.4px}}
+`;document.head.appendChild(s)})();
+{const _b=bagMenu8;bagMenu8=function(){const r=_b.apply(this,arguments);try{const m=$('bagm8');if(m&&!m.querySelector('.tr24')){const b=document.createElement('button');b.className='tr24';b.innerHTML='<span>🎯</span>훈련장';b.onclick=e=>{e.stopPropagation();m.remove();closeModal();trStart21()};m.appendChild(b)}}catch(e){}return r}}
 
 </script></body></html>
