@@ -2699,7 +2699,7 @@ const go=()=>{closeModal();if(BT){BT.paused=false;BT.last=bnow()}};$('bpc').oncl
 const BIN={jy:0,jPrev:false,up:false};
 (function(){const J=document.getElementById('joy');if(!J)return;const f=e=>{const r=J.getBoundingClientRect();BIN.jy=(e.clientY-(r.top+r.height/2))/40};J.addEventListener('pointerdown',f);J.addEventListener('pointermove',f);['pointerup','pointercancel','lostpointercapture'].forEach(t=>J.addEventListener(t,()=>{BIN.jy=0}))})();
 window.addEventListener('keydown',e=>{if(!BT||mOpen||dlg)return;const tg=e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;const c=e.code;
-if(c==='ArrowUp'||c==='KeyW')return;if(c==='Space'){e.preventDefault();BT.hold=true;return}if(c==='KeyR'||c==='KeyZ'){e.preventDefault();e.stopImmediatePropagation();btSkill(0);return}if(c==='KeyC'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)rollKey12();return}if(c==='KeyT'||c==='KeyX'){e.preventDefault();e.stopImmediatePropagation();btSkill(1);return}if((c==='Digit4'||c==='Digit5')&&!e.repeat&&use27(c==='Digit5'?1:0)){e.preventDefault();e.stopImmediatePropagation();return}if(c==='Digit4'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)fEat();return}
+if(c==='ArrowUp'||c==='KeyW')return;if(c==='Space'){e.preventDefault();BT.hold=true;return}if(c==='KeyR'||c==='KeyZ'){e.preventDefault();e.stopImmediatePropagation();btSkill(0);return}if(c==='KeyC'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)rollKey12();return}if(c==='KeyV'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)swap36();return}if(c==='KeyT'||c==='KeyX'){e.preventDefault();e.stopImmediatePropagation();btSkill(1);return}if((c==='Digit4'||c==='Digit5')&&!e.repeat&&use27(c==='Digit5'?1:0)){e.preventDefault();e.stopImmediatePropagation();return}if(c==='Digit4'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)fEat();return}
 if(c==='Digit1'||c==='Digit2'||c==='Digit3'){e.preventDefault();e.stopImmediatePropagation();btUse(+c.slice(5)-1);return}
 if(c==='KeyE'){e.preventDefault();e.stopImmediatePropagation();btSkill(1);return}if(c==='Escape'){e.preventDefault();e.stopImmediatePropagation();btPause();return}
 if(['KeyI','KeyK','KeyN','KeyP','Enter','KeyE','KeyF','KeyG','KeyB','KeyZ','KeyX','KeyQ','KeyC','KeyJ','KeyL','KeyV','KeyH','KeyU','KeyO','KeyY','Tab','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0'].includes(c)){e.preventDefault();e.stopImmediatePropagation()}},true);
@@ -5074,7 +5074,7 @@ setInterval(kbTags,700);
 (function(){const s=document.createElement('style');s.textContent=`body.inbt #rcl #bJ{left:4px!important;bottom:4px!important;top:auto!important;right:auto!important}
 #rcl .rsk.rsk0{left:8px!important;right:auto!important;bottom:76px!important}#rcl .rsk.rsk1{left:auto!important;right:20px!important;bottom:108px!important}#rcl{height:170px}`;document.head.appendChild(s)})();
 (function(){const s=document.createElement('style');s.textContent=`#rcl .rsk{overflow:visible!important}.tipbt{display:none}body.inbt .tip{display:none}body.inbt .tipbt{display:block}body.mob .tipbt{display:none!important}`;document.head.appendChild(s);
- const t=document.querySelector('.tip');if(t)t.insertAdjacentHTML('afterend','<div class="tip tipbt" style="font-size:12px;text-align:center;line-height:1.8;color:#6b8a70">⚔ 던전 키: <b>방향키</b> 이동 · <b>Z</b> 스킬 1 · <b>X</b> 스킬 2 · <b>C</b> 구르기 · <b>Space</b> 기본 공격<br><b>1 2 3</b> 작물 먹기 · <b>M</b> 지도 · <b>Esc</b> 멈춤</div>')})();
+ const t=document.querySelector('.tip');if(t)t.insertAdjacentHTML('afterend','<div class="tip tipbt" style="font-size:12px;text-align:center;line-height:1.8;color:#6b8a70">⚔ 던전 키: <b>방향키</b> 이동 · <b>Z</b> 스킬 1 · <b>X</b> 스킬 2 · <b>C</b> 구르기 · <b>V</b> 세팅 1·2 · <b>Space</b> 기본 공격<br><b>1 2 3</b> 작물 먹기 · <b>M</b> 지도 · <b>Esc</b> 멈춤</div>')})();
 
 // ===== pweap.js : 새 무기 그림 시안 (망치 · 단검 · 완드, 7단계) =====
 const WPAL=[
@@ -6222,7 +6222,7 @@ qShop=function(tab){if(tab==='nb')tab='ar';if(tab)Q2T=tab;if(Q2T==='food'){smith
   if(isSk){h+=`<div class="q2sec" style="background:#c06ae0">✨ 스킬석 <small>🪙 ${fmt(GPR.g)}</small></div>`;
   Object.keys(TSK).filter(k=>!TSK[k][8]&&(Q2G==='all'||TSK[k][2]===Q2G)).forEach(k=>{const d=TSK[k];h+=row(d[1],d[0],{me:'근접',ma:'마법',bw:'활',th:'아무 무기'}[d[2]],`${TKN[TKIND[k]||'t']} · ${d[7]} · ⏱ ${skN17(k).cd}초`,GPR.g,k,'#a050c8')});}
   if(Q2G==='all'||Q2G==='el'){h+=`<div class="q2sec" style="background:#e07a3a">🔥 속성 보석 <small>🪙 3,000</small></div>`;Object.keys(TEL).forEach(k=>{const d=TEL[k];h+=row(d[1],d[0],'',d[3],3000,k,'#d0702a')});}
-  if(Q2G==='all'||Q2G==='sup'){h+=`<div class="q2sec" style="background:#3a8ad0">🔧 보조석 <small>🪙 ${fmt(GPR.s)}</small></div>`;Object.keys(SUPS).filter(k=>!SUPS[k][4]).forEach(k=>{const s=SUPS[k];h+=row(s[1],s[0],supFor(k),s[3],GPR.s,k,'#3a7ac0')});}
+  if(Q2G==='all'||Q2G==='sup'){h+=`<div class="q2sec" style="background:#2f9a6a">🛡 몸통 구슬 · 갑옷에만 끼워요 <small>🪙 ${fmt(GPR.s)}</small></div>`;Object.keys(BD36).forEach(k=>{const s=SUPS[k];h+=row(s[1],s[0],'몸통',s[3],GPR.s,k,'#2f9a6a')});h+=`<div class="q2sec" style="background:#3a8ad0">🔧 보조석 <small>🪙 ${fmt(GPR.s)}</small></div>`;Object.keys(SUPS).filter(k=>!SUPS[k][4]&&!isBd(k)).forEach(k=>{const s=SUPS[k];h+=row(s[1],s[0],supFor(k),s[3],GPR.s,k,'#3a7ac0')});}
   h+='<p class="q2note" style="margin-top:8px">더 귀한 스킬석·보조석은 던전에서만 나와요.</p>'}
  else if(Q2T==='ns'){const on=Object.values(b.eq);const list=b.items.filter(x=>!on.includes(x.u));h+='<p class="q2note">팔면 🪙 코인으로 받아요. 끼고 있는 건 못 팔아요. 끼어 있던 보석은 가방으로 돌아와요.</p>';
   if(!list.length)h+='<div class="muted">팔 수 있는 장비가 없어요</div>';
@@ -11069,7 +11069,7 @@ CR31[0][1]-=2;CR31.push(['bp',2,'📜','8단계 설계도 조각 1개','#5ac8b0'
 {const _p=pull31;pull31=function(){const r=_p();if(r.r&&r.r[0]==='bp'){const b=bst();b.bp8=(b.bp8||0)+1;r.t=`8단계 설계도 조각 (${b.bp8}/${BP32})`}return r}}
 {const _c=cap31;cap31=function(res){_c(res);const b=bst(),n=b.bp8||0,o=mb.querySelector('.v31o');if(!o)return;const d=document.createElement('div');d.className='v32b';d.innerHTML=`<b>📜 8단계 설계도 조각 ${n}/${BP32}</b><small>${BP32}개를 모으면 8단계 장비 1개를 만들어요</small>${n>=BP32?'<button class="gb big ui-p" id="mk32">8단계 장비 만들기</button>':''}`;o.before(d);const k=$('mk32');if(k)k.onclick=()=>{if((b.bp8||0)<BP32)return;b.bp8-=BP32;const it=x8New28(null,70);qAddSafe32(it);save(true);[784,988,1318,1568].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*110));cap31();toast(`📜 ${qName(it)} 완성! 전투 가방에 넣었어요`)}}}
 function qAddSafe32(it){const b=bst();b.items=b.items||[];b.items.push(it);try{qReg(it)}catch(e){}b.own[it.u]=0}
-{const s=document.createElement('style');s.textContent=`.v32b{display:flex;flex-direction:column;gap:4px;background:#eafaf5;border:2px solid #8adcc8;border-radius:14px;padding:8px 12px;margin:8px 0}.v32b small{color:#5a6a64}#vr32{display:block;text-align:center;font-size:12px;color:#8a7a6a;padding:4px}`;document.head.appendChild(s);const f=()=>{const t=$('topb');if(t&&!$('vr32')){const e=document.createElement('span');e.id='vr32';e.textContent='버전 1280';t.appendChild(e)}};f();setTimeout(f,2000)}
+{const s=document.createElement('style');s.textContent=`.v32b{display:flex;flex-direction:column;gap:4px;background:#eafaf5;border:2px solid #8adcc8;border-radius:14px;padding:8px 12px;margin:8px 0}.v32b small{color:#5a6a64}#vr32{display:block;text-align:center;font-size:12px;color:#8a7a6a;padding:4px}`;document.head.appendChild(s);const f=()=>{const t=$('topb');if(t&&!$('vr32')){const e=document.createElement('span');e.id='vr32';e.textContent='버전 1290';t.appendChild(e)}};f();setTimeout(f,2000)}
 function xtree32(){return TS32.xt||(TS32.xt=mkC(40,52,r=>{for(let y=0;y<48;y++){const k=Math.min(4,Math.floor(y/9.6)),q=(y-k*9.6)/9.6,w=Math.min(19,2.5+k*2.7+q*7.2);for(let x=0;x<40;x++){const dx=x+.5-20;if(Math.abs(dx)>w)continue;const e=Math.abs(dx)>w-1||(q>.88&&Math.abs(dx)>w-6);const s=.5-dx/w*.3-(q-.4)*.6+((hash(x>>1,(y>>1)+3)%100)/100-.5)*.34;r(e?'#1c4a34':q<.24&&k>0&&Math.abs(dx)<w*.92&&hash(x>>1,k)%4?'#1f5a3c':s>.78?'#f4fbff':s>.5?'#5cb070':s>.24?'#3c8c54':'#2a6c44',x,y,1,1)}}}))}
 buildBG(1);
 
@@ -11321,5 +11321,102 @@ new MutationObserver(()=>{try{lines35()}catch(e){console.warn('35',e)}}).observe
 // 도구칸을 바꾸면 한 줄로 알려줘요
 {const _t=setTool34;setTool34=function(t){_t(t);if(mOpen)return;const m=t==='auto'?'자동 · 심고 물 주고 수확':t==='seed'?(seed34()?`${IT[seed34()].n} ${cnt(seed34())}개`:''):t==='water'?TL35.can:LN35[t];if(m)ftoast34(m)}}
 {const s=document.createElement('style');s.textContent=`.l35{font-size:12px;color:#8a6a4a}[data-sd] .l35,[data-s34] .l35{font-size:11px;font-weight:600}#mb.sm7 .q2card .sm8s{white-space:normal!important;overflow:visible!important;line-height:1.3;word-break:keep-all}[data-sd] small,[data-s34] small{white-space:nowrap}[data-sd],[data-s34]{padding:6px 8px!important}`;document.head.appendChild(s)}
+// ===== pui36.js : v1290 — 몸통 구슬 6종 · 싸울 때 세팅 1·2 바꾸기(V) · 별자리도 세팅마다 =====
+// ---------- 1) 몸통 구슬 : 등급별 값 [일반, 고급, 희귀, 전설] ----------
+const BD36={bd_def:{n:'방어 구슬',i:'🛡',v:[8,10,12,15],t:v=>`받는 피해 -${v}%`,s:'덜 아파요'},bd_dod:{n:'회피 구슬',i:'🌫',v:[5,7,9,12],t:v=>`${v}% 확률로 공격 회피`,s:'가끔 피해요'},
+ bd_hp:{n:'체력 구슬',i:'❤️',v:[8,11,14,18],t:v=>`최대 체력 +${v}%`,s:'체력이 늘어요'},bd_mp:{n:'마나 구슬',i:'🔷',v:[20,28,36,45],t:v=>`최대 MP +${v}`,s:'MP가 늘어요'},
+ bd_reg:{n:'회복 구슬',i:'💗',v:[.4,.55,.7,.9],t:v=>`초당 체력 ${v}% · MP 회복 +${n36(v*25)}%`,s:'서서히 차요'},bd_mv:{n:'이속 구슬',i:'👟',v:[6,8,10,13],t:v=>`이동 속도 +${v}%`,s:'발이 빨라요'}};
+const n36=v=>Math.round(v*100)/100,isBd=id=>!!BD36[id];
+for(const k in BD36){const d=BD36[k];SUPS[k]=[d.n,d.i,'bd',d.t(d.v[0])]}
+function bdVal(g,u){const d=BD36[g.id];let l=gLv(g);try{l+=gUp28(u)||0}catch(e){}return n36(d.v[gq(g)]*(1+.03*Math.max(0,l-1)))}
+let BC36=null,BU36='',BT36=0;
+// 지금 입은 몸통에 낀 것만 · 같은 종류는 제일 좋은 하나만
+function bd36(){const b=bst(),u=b.eq.a||'',n=performance.now();if(BC36&&BU36===u&&n<BT36)return BC36;const o={};if(u)tdGemsAt(u).forEach(g=>{if(!isBd(g.id)||+g.at.split('|')[1]>=gSock(u))return;const v=bdVal(g,u);if(!(o[g.id]>=v))o[g.id]=v});BC36=o;BU36=u;BT36=n+150;return o}
+{const _s=stats;stats=function(){const s=_s.apply(this,arguments);if(GH26)return s;const o=bd36();if(o.bd_hp)s.hp=Math.round(s.hp*(1+o.bd_hp/100));if(o.bd_mv)s.spd+=o.bd_mv/100;if(o.bd_reg)s.regen=n36((s.regen||0)+s.hp*o.bd_reg/100);if(o.bd_def)s.dr=(s.dr||0)+o.bd_def/100;s.dodge=o.bd_dod||0;return s}}
+{const _m=tdMods;tdMods=function(){const m=_m.apply(this,arguments);if(GH26)return m;const o=bd36();let k=0;eqGems().forEach(g=>{if(isBd(g.id))k+=gq(g)});if(!k&&!o.bd_mp&&!o.bd_reg)return m;const r=Object.assign({},m);if(k)r.all=(r.all||0)-k*GQB;if(o.bd_mp)r.mpMax=(r.mpMax||0)+o.bd_mp;if(o.bd_reg)r.mpRegen=(r.mpRegen||0)+o.bd_reg*.25;return r}}
+{const _h=tdHurt;tdHurt=function(d,from,soft){if(!GH26&&BT&&BT.td&&!BT.dead&&d>0){const p=BT.p,n=bnow(),v=bd36().bd_dod;if(v&&n>=p.inv&&n>=p.rollT&&n>=(BT.inv2||0)&&Math.random()*100<v){p.inv=n+(soft?.35:.5);BT.dod36=(BT.dod36||0)+1;btNum(p.x,p.y-16,'회피!','#9ae8ff',true);try{sfx(1200,.04)}catch(e){}return}}return _h.apply(this,arguments)};btHurt=tdHurt}
+{const _f=supFor;supFor=function(id){return isBd(id)?'몸통 전용':_f(id)}}
+{const _w=supWhy15;supWhy15=function(k,u){if(!isBd(k))return _w(k,u);return BEQ[u]&&BEQ[u].t==='a'?'':'몸통 갑옷에만 끼울 수 있어요'}}
+{const _g=gFit9;gFit9=function(g,t){if(isBd(g.id)){if(t==='w')return[null,'몸통 전용이에요'];const u=bst().eq.a;if(u&&tdGemsAt(u).some(x=>x.id===g.id))return[null,'같은 구슬을 이미 꼈어요']}return _g(g,t)}}
+{const _t=gbTx19;gbTx19=function(id,q){return isBd(id)?BD36[id].t(BD36[id].v[q]):_t(id,q)}}
+{const _p=gbPc19;gbPc19=function(id,q){return isBd(id)?0:_p(id,q)}}
+// 구슬 고르는 창 · 낀 칸 글씨
+function gem36(){const R=document.querySelector('.pop9')||mb,by={};(bst().gems||[]).forEach(g=>by[g.u]=g);
+ document.querySelectorAll('[data-gin2],.gsk[data-gs2],.gdet').forEach(e=>{if(e.dataset.b36)return;let g,u='';if(e.dataset.gin2){g=by[e.dataset.gin2];u=GS2?GS2.u:''}else if(e.dataset.gs2){const[a,i]=e.dataset.gs2.split('|');u=a;g=gAt(a,+i)}else g=typeof GD2!=='undefined'&&by[GD2];if(!g||!isBd(g.id))return;e.dataset.b36=1;const A=u&&BEQ[u]&&BEQ[u].t==='a',tx=BD36[g.id].t(bdVal(g,A?u:bst().eq.a||'')),dup=A&&tdGemsAt(u).some(x=>x!==g&&x.id===g.id&&(!e.dataset.gin2||x.at!==GS2.u+'|'+GS2.i));
+  if(e.dataset.gin2){const t=e.querySelector('.gtx')||e;e.querySelectorAll('.bd21').forEach(x=>x.remove());e.classList.add('g36');{const T=BD36[g.id].t(BD36[g.id].v[0]),w=document.createTreeWalker(e,4);let q;while(q=w.nextNode())if(q.textContent.includes(T))q.textContent=q.textContent.replace(T,tx)}
+   if(A&&!dup){e.classList.remove('dim15','nofit');e.classList.add('syn21');e.insertAdjacentHTML('beforeend','<em class="bd21 ok">추천</em>')}
+   else{if(dup)t.insertAdjacentHTML('beforeend','<small class="n15">⚠ 같은 구슬을 이미 꼈어요</small>');e.classList.add('dim15');e.classList.remove('syn21');e.insertAdjacentHTML('beforeend','<em class="bd21 no">효과 없음</em>')}}
+  else if(e.dataset.gs2){e.title=tx;const v=e.querySelector('.v28');if(v)v.remove();if(A){const best=bdVal(g,u)>=Math.max(...tdGemsAt(u).filter(x=>x.id===g.id).map(x=>bdVal(x,u)));e.insertAdjacentHTML('beforeend',`<em class="v28">${dup&&!best?'겹쳐서 쉬는 중':tx.split(' · ')[0]}</em>`)}}
+  else e.insertAdjacentHTML('beforeend',`<div class="muted" style="font-weight:700;color:#17713A">지금 등급: ${tx} · 같은 구슬은 하나만 적용돼요</div>`)})}
+// 대장장이 보조 구슬 탭 글씨 잘림 막기
+function shop36(){document.querySelectorAll('.q2card [data-q2gb^="bd_"]').forEach(b=>b.closest('.q2card').classList.add('c36'))}
+// 무기 칸에는 못 끼우게
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gin2]');if(!b||!GS2)return;const g=(bst().gems||[]).find(x=>x.u===b.dataset.gin2);if(!g||!isBd(g.id))return;const t=BEQ[GS2.u]&&BEQ[GS2.u].t;if(t!=='a'){e.stopPropagation();e.preventDefault();toast('🛡 몸통 갑옷에만 끼울 수 있어요');return}if(tdGemsAt(GS2.u).some(x=>x.id===g.id&&x!==g&&x.at!==GS2.u+'|'+GS2.i)){e.stopPropagation();e.preventDefault();toast('같은 구슬을 이미 꼈어요')}},true);
+
+// ---------- 2) 별자리도 세팅마다 (포인트는 두 세팅이 똑같이 씀) ----------
+const cp36=s=>({s:s&&s.s||null,a:(s&&Array.isArray(s.a)?s.a:Object.values(s&&s.a||{})).slice()});
+{const _g=preGo;preGo=function(k){const b=bst(),p=preB(),o=p.cur;if(k===o)return _g(k);if(!p.st||typeof p.st!=='object')p.st={};const hr=BT&&BT.cool?BT.hp/BT.cool.hp:0,mr=BT&&BT.mp!=null?BT.mp/mpMax():0;
+ p.st[o]=cp36(sb());if(p.st[k])b.star=cp36(p.st[k]);SPEND=[];SSEL=null;TDFX=null;BC36=null;const r=_g(k);BC36=null;TDFX=null;try{RT28=0}catch(e){}
+ if(BT){BT.cool=stats();if(hr&&!BT.dead&&!BT.tr)BT.hp=Math.max(1,Math.min(BT.cool.hp,BT.cool.hp*hr));if(BT.mp!=null&&!BT.tr)BT.mp=mpMax()*Math.min(1,mr);
+  const p2=BT.p;if(p2&&p2.skT){BT.sk36=BT.sk36||{};BT.sk36[o]=p2.skT.slice();p2.skT=(BT.sk36[k]||[0,0]).slice();try{CD22[0]=CD22[1]=0}catch(e){}}try{tdSkBtn()}catch(e){}}return r}}
+// 세팅 2 별자리는 처음 한 번만 공짜로 비우기
+const free36=()=>{const p=preB();return p.cur==='b'&&!p.fr2&&sb().a.length>0};
+{const _r=starReset23;starReset23=function(){if(!free36())return _r();const n=sb().a.length;uiConfirm({ic:'⭐',t:'세팅 2 별자리를 비울까요?',s:`별 ${n}개가 풀리고 포인트는 전부 돌아와요 · 처음 한 번은 공짜예요 (세팅 1은 그대로)`,okT:'비우기',ok:()=>{const p=preB();if(!free36())return;p.fr2=1;const S2=sb();S2.a=[];SPEND=[];SSEL=null;TDFX=null;save(true);sfx(700,.1);if(BT){BT.cool=stats();BT.hp=Math.min(BT.cool.hp,BT.hp)}toast('⭐ 세팅 2 별자리를 비웠어요');myInfo('star')}})}}
+function star36(){const R=document.getElementById('iwroot');if(!R)return;const w=R.querySelector('.stwrap');if(!w)return;const p=preB(),b=R.querySelector('.rs23');if(b&&free36()&&!b.dataset.f36){b.dataset.f36=1;b.textContent='⭐ 세팅 2 별자리 비우기 (처음 1번 공짜)'}
+ if(!R.querySelector('.s36')){const d=document.createElement('div');d.className='s36';d.innerHTML=`⭐ 지금 <b>${PRN[p.cur]}</b>의 별자리 · 포인트 ${sTotal()}개는 세팅 1·2에서 각각 다 쓸 수 있어요`;w.before(d)}}
+{const _b=statBody;statBody=function(){let h=_b.apply(this,arguments);const o=bd36(),L=Object.keys(o);if(L.length)h+=`<div class="b36 s36">🛡 <b>몸통 구슬</b><br>${L.map(k=>`${BD36[k].i} ${BD36[k].t(o[k])}`).join('<br>')}</div>`;return h}}
+
+// ---------- 3) 싸울 때 바로 바꾸기 ----------
+const WI36={sw:'🗡️',hm:'🔨',dg:'🔪',st:'🪄',wd:'✨',bw:'🏹'};
+const oth36=()=>preB().cur==='a'?'b':'a';
+function owc36(){const p=preB(),T=p.s[oth36()],u=T&&T.eq&&T.eq.w;try{return u&&qItem(u)?wcOf(u):''}catch(e){return''}}
+let SW36=0;
+function swap36(){if(!BT||!BT.td||BT.dead||BT.paused||mOpen||dlg||GH26)return;const n=performance.now(),k=oth36(),p=BT.p;if(n<SW36)return;if(!owc36()){SW36=n+800;btNum(p.x,p.y-16,`${PRN[k]}가 비어 있어요`,'#ffd0a0');toast(`내 정보 위쪽의 ${PRN[k]}를 눌러 장비를 먼저 맞춰 주세요`);return}
+ SW36=n+1000;const t=toast;toast=()=>{};try{preGo(k)}finally{toast=t}const c=tdWClass();btNum(p.x,p.y-18,`${WI36[c]||'🔁'} ${PRN[k]}`,'#ffe89a',true);try{fxA({k:'ring',x:p.x,y:p.y,r:20,c:'#ffe89a',life:.3,grow:1});sfx(880,.05)}catch(e){}if(BT.tr)try{trBar()}catch(e){}btn36()}
+function btn36(){const on=!!(BT&&BT.td&&BT.L),ow=on?owc36():'',k=on?oth36():'b',ic=ow?WI36[ow]:'🔁',tx=k==='a'?'세팅 1':'세팅 2',cd=performance.now()<SW36;let b=document.getElementById('bV36');const rc=document.getElementById('rcl');
+ if(!on||!rc)b&&b.remove();else{if(!b){b=document.createElement('button');b.id='bV36';b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();swap36()});rc.appendChild(b)}const h=`<b>${ic}</b><span>${tx}</span>`;if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}b.classList.toggle('no',!ow);b.classList.toggle('cd',cd)}
+ const dk=document.getElementById('pcdock');if(!dk||!dk.querySelector('[data-pk="s1"]'))return;let c=dk.querySelector('[data-pk="v"]');if(!c){c=document.createElement('div');c.className='pk';c.dataset.pk='v';c.innerHTML='<kbd>V</kbd><b></b><span></span>';c.title='세팅 1·2 바꾸기 (무기·갑옷·구슬·별자리)';c.onclick=swap36;dk.appendChild(c)}
+ const B=c.querySelector('b'),S2=c.querySelector('span');if(B.textContent!==ic)B.textContent=ic;if(S2.textContent!==tx)S2.textContent=tx;c.classList.toggle('no',!ow);c.classList.toggle('cd',cd)}
+setInterval(()=>{try{btn36()}catch(e){}},150);
+{const f=()=>{try{gem36();star36();shop36()}catch(e){console.warn('36',e)}};new MutationObserver(f).observe(document.body,{childList:true,subtree:true})}
+{const s=document.createElement('style');s.textContent=`.s36{background:#FFF6DC;border:1px solid #EAD9A8;border-radius:10px;padding:7px 10px;margin:6px 0;font-size:13px;color:#5a4632;line-height:1.45;word-break:keep-all}
+#bV36{display:none}body.inbt.mob #bV36{display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute!important;right:142px;bottom:92px;width:50px;height:50px;border-radius:50%;border:2.5px solid #C9A26B;background:#FFF1CF;padding:0;font-size:10px;font-weight:800;color:#5a4632;line-height:1.1;z-index:5;touch-action:none}#bV36 b{font-size:19px;line-height:1}body.inbt.mob.land #bV36{right:80px;bottom:158px}#mb .glist.big,.glist.big{display:flex!important;flex-direction:column}.glist.big .g36.syn21{order:-1}.g36 .gb16,.g36 .y15{display:none!important}.c36 .q2ln{white-space:normal!important;overflow:visible!important}#bV36.no,#pcdock [data-pk="v"].no{opacity:.5}#bV36.cd,#pcdock [data-pk="v"].cd{filter:brightness(.8)}`;document.head.appendChild(s)}
+try{GUIDE.push(['싸울 때 세팅 바꾸기','던전에서 V 키(폰은 세팅 버튼)를 누르면 세팅 1 ↔ 2가 바로 바뀌어요. 무기·갑옷·구슬·별자리가 한꺼번에 바뀌고 1초 뒤에 또 바꿀 수 있어요.|별자리도 세팅마다 따로 찍어요. 포인트는 나눠 쓰는 게 아니라 두 세팅이 각각 다 써요.|스킬 쿨타임은 세팅마다 따로 돌아요. 체력과 MP는 남은 비율 그대로예요.']);GUIDE.push(['몸통 구슬','방어·회피·체력·마나·회복·이속 구슬은 몸통 갑옷에만 끼워요. 스킬 구슬이 없어도 바로 적용돼요.|같은 구슬은 제일 좋은 하나만 적용돼요. 대장장이 구슬 탭에서 사거나 던전에서 나와요.'])}catch(e){}
+// ---------- 4) 가까이 때리는 무기 기본 공격 범위 늘리기 ----------
+TBA.sw.r=40;TBA.sw.arc=2.5;TBA.dg.r=31;TBA.dg.arc=1.5;TBA.hm.r=44;
+// ===== pui37.js : v1290 — 공용 창고 ⚔ 장비 칸 (무기·방어구·장신구를 끼끼랑 같이 써요) =====
+const GCAP37=40;let GF37='all';
+const gear37=()=>{const d=(ISL&&ISL.gear)||{},o=[];for(const u in d){try{const r=d[u],it=JSON.parse(r.j);if(!it||!it.u||!QB[it.b])continue;it.o=Array.isArray(it.o)?it.o:Object.values(it.o||{});if(!BEQ[it.u])qReg(it);QPIT[it.u]=it;o.push({it,by:r.by||'',at:r.at||0})}catch(e){}}return o.sort((a,b)=>b.at-a.at)};
+const kind37=it=>{const t=QB[it.b].t;return t==='w'?'w':t==='r'||t==='n'?'x':'a'};
+// 못 넣는 이유
+function why37(it){const b=bst();if(Object.values(b.eq||{}).includes(it.u))return'끼고 있어요';const p=preHas(it.u);if(p)return p+'에 있어요';if(it.lk)return'🔒 잠갔어요';if(it.tn)return'타락 장비는 못 넣어요';return''}
+const base37=it=>{const e=BEQ[it.u],t=QB[it.b].t;return(t==='w'?`공격 ${e.atk} · ${TWN[wcOf(it.u)]} · `:t==='a'?`방어 ${e.def} · `:t==='h'?`방어 ${e.hdef} · 체력 +${e.hhp} · `:t==='s'?`이동 +${Math.round((e.spd||0)*100)}% · `:'')+(qPowTx(it.u)||'')};
+function row37(it,btn,sub){const c=QR[it.r]||QR[0],op=it.o.map(qOptTx).join(' · ');return`<div class="g37" style="--c:${c[1]}"><span class="g37i">${eqImg(it.u,34)}</span><span class="g37b"><b style="color:${c[1]}">${qName(it)}</b> <small class="g37r">${c[0]} · ${it.z+1}단계</small><br><small>${base37(it)}</small>${op?`<br><small class="g37o">${op}</small>`:''}${sub?`<br><small class="g37s">${sub}</small>`:''}</span>${btn}</div>`}
+function gearUI37(){const all=gear37(),b=bst(),F=x=>GF37==='all'||kind37(x)===GF37,G=all.filter(x=>F(x.it)),M=(b.items||[]).filter(F).sort((x,y)=>(why37(x)?1:0)-(why37(y)?1:0)||y.r-x.r||y.z-x.z);
+ const chip=[['all','전체'],['w','🗡 무기'],['a','🛡 방어구'],['x','💍 장신구']].map(([k,n])=>`<button data-uic="-" data-f37="${k}" class="${GF37===k?'on':''}">${n}</button>`).join('');
+ let h=head('📦 공용 창고')+`<p class="v31p">여기 넣은 장비는 <b>끼끼랑 같이</b> 꺼내 쓸 수 있어요. 끼워 둔 구슬은 넣은 사람 가방으로 빠져요.</p><div class="g37f">${chip}</div><div class="g37c"><div><h3>창고 안 ${all.length}/${GCAP37}</h3>`;
+ h+=G.length?G.map(x=>row37(x.it,`<button class="gb" data-uic="-" data-o37="${x.it.u}">꺼내기</button>`,x.by?`${esc(x.by)}가 넣음`:'')).join(''):'<p class="muted">비어 있어요</p>';
+ h+=`</div><div><h3>내 장비 ${b.items.length}/${b.bag||40}</h3>`+(M.length?M.map(it=>{const w=why37(it);return row37(it,w?`<span class="g37n">${w}</span>`:`<button class="gb" data-uic="-" data-i37="${it.u}">넣기</button>`,gemsOn12(it.u).length&&!w?`구슬 ${gemsOn12(it.u).length}개는 내 가방으로 빠져요`:'')}).join(''):'<p class="muted">장비가 없어요</p>')+'</div></div>';
+ const sc=[...mb.querySelectorAll('.g37c>div')].map(e=>e.scrollTop),bx=document.querySelector('#modal .box'),t=mb.querySelector('.g37c')&&bx?bx.scrollTop:0;SR31=1;openModal(h);SR31=1;mb.querySelector('.g37c').dataset.sig=sig37();tabs31('gear');if(bx)bx.scrollTop=t;[...mb.querySelectorAll('.g37c>div')].forEach((e,i)=>e.scrollTop=sc[i]||0);
+ mb.querySelectorAll('[data-f37]').forEach(e=>e.onclick=()=>{GF37=e.dataset.f37;gearUI37()});mb.querySelectorAll('[data-i37]').forEach(e=>e.onclick=()=>put37(e.dataset.i37));mb.querySelectorAll('[data-o37]').forEach(e=>e.onclick=()=>take37(e.dataset.o37))}
+const sig37=()=>Object.keys((ISL&&ISL.gear)||{}).sort().join()+'|'+(bst().items||[]).length;
+const loc37=(u,v)=>{if(!ISL)return;ISL.gear=ISL.gear||{};if(v)ISL.gear[u]=v;else delete ISL.gear[u]};
+// 넣기: 창고에 확실히 들어간 다음에 내 가방에서 빼요
+function put37(u){const it=qItem(u);if(!it)return;const w=why37(it);if(w){toast(w);return}if(Object.keys((ISL&&ISL.gear)||{}).length>=GCAP37){toast(`창고가 꽉 찼어요 (${GCAP37}칸)`);return}
+ once('g37'+u,async()=>{const v={j:JSON.stringify(it),by:S.name,at:nowS()};const r=await NET.tx('island/gear/'+u,c=>c?undefined:v);if(!r.committed){toast('이미 창고에 있어요');return}const b=bst(),i=b.items.findIndex(x=>x.u===u);if(i<0||why37(it)){await NET.tx('island/gear/'+u,()=>null);return}
+  (b.gems||[]).forEach(g=>{if(g.at&&g.at.split('|')[0]===u)g.at=''});b.items.splice(i,1);if(b.own)delete b.own[u];loc37(u,v);save(true);sfx(880,.05);toast(`📦 ${qName(it)}을(를) 창고에 넣었어요`);if(mb.querySelector('.g37c'))gearUI37()})}
+// 꺼내기: 창고에서 먼저 빼고(둘이 동시에 눌러도 한 명만) 내 가방에 넣어요
+function take37(u){if(qBagFull()){toast('전투 가방이 꽉 찼어요. 자리를 비워 주세요');return}
+ once('g37'+u,async()=>{let had=null;const r=await NET.tx('island/gear/'+u,c=>{if(!c)return undefined;had=c;return null});if(!r.committed||!had){loc37(u,null);toast('끼끼가 먼저 꺼냈어요');if(mb.querySelector('.g37c'))gearUI37();return}
+  let it=null;try{it=JSON.parse(had.j)}catch(e){}loc37(u,null);if(!it)return;it.o=Array.isArray(it.o)?it.o:Object.values(it.o||{});if(!qItem(u))qAddSafe32(it);save(true);sfx(990,.05);toast(`🎒 ${qName(it)}을(를) 꺼냈어요`);if(mb.querySelector('.g37c'))gearUI37()})}
+// 친구가 넣거나 빼면 바로 다시 그리기
+setInterval(()=>{try{const e=mb.querySelector('.g37c');if(mOpen&&e&&e.dataset.sig!==sig37())gearUI37()}catch(e){}},400);
+{const _s=store31;store31=function(k){if(k==='gear'||(!k&&!SK31.some(q=>hasF31(q[0]))))return gearUI37();return _s.apply(this,arguments)}}
+{const _t=tabs31;tabs31=function(k){_t(k);const d=mb.querySelector('.v31t');if(!d||d.querySelector('[data-st31="gear"]'))return;const o=d.querySelector('[data-st31="bag"]');o&&o.remove();const b=document.createElement('button');b.dataset.uic='-';b.dataset.st31='gear';b.className=k==='gear'?'on':'';b.innerHTML=`⚔ 장비<small>${Object.keys((ISL&&ISL.gear)||{}).length}/${GCAP37}</small>`;b.onclick=()=>gearUI37();d.prepend(b)}}
+// 던전 입구 보급 상자 · 무기 거치대도 장비 창고로
+{const _l=look;look=function(){const r=_l.apply(this,arguments);if(r&&(r.l==='보급 상자'||r.l==='무기 거치대')&&(!S.scene||S.scene==='out'))return{l:r.l==='보급 상자'?'📦 장비 창고 열기':'⚔ 장비 창고 열기',fn:gearUI37};return r}}
+{const s=document.createElement('style');s.textContent=`.g37f{display:flex;gap:6px;margin:4px 0 8px;flex-wrap:wrap}.g37f button{padding:5px 12px;font-size:13px;border-radius:99px;background:#fff;color:#5a4632;border:1.5px solid #e2d3bd;box-shadow:none}.g37f button.on{background:#4a3b32;color:#fff;border-color:#4a3b32}
+.g37c{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g37c>div{min-width:0}.g37c h3{margin:0 0 6px;font-size:14px}.g37{display:flex;gap:8px;align-items:center;background:#fff;border-radius:12px;border-left:4px solid var(--c);padding:7px 8px;margin-bottom:6px}.g37i{width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;background:#faf5ec;border-radius:9px}.g37b{flex:1;min-width:0;line-height:1.35;font-size:14px;word-break:keep-all}.g37b small{font-size:12px;color:#6e5d4f}.g37b .g37o{color:#7a4ab0}.g37b .g37s{color:#a08468}.g37 .gb{flex:none;min-height:38px;padding:6px 12px;font-size:13px}.g37n{flex:none;font-size:11px;color:#a08468;max-width:74px;text-align:right}#modal .box:has(.g37c){width:min(900px,95vw)!important;max-width:900px!important}@media(max-width:600px){.g37c{grid-template-columns:1fr}}`;document.head.appendChild(s)}
+try{GUIDE.push(['장비 같이 쓰기','던전 입구 📦 공용 창고나 보급 상자를 열면 ⚔ 장비 칸이 있어요. 무기·방어구·장신구를 40개까지 넣고 끼끼랑 같이 꺼내 써요.|끼고 있거나 다른 세팅에 들어 있는 것, 잠근 것, 타락한 장비는 못 넣어요. 끼운 구슬은 넣은 사람 가방으로 빠져요.'])}catch(e){}
 
 </script></body></html>
