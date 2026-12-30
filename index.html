@@ -10806,7 +10806,7 @@ function torch31(X,Y,t){R('#5a3a20',X+7,Y-6,2,14);R('#3a3a44',X+5,Y-8,6,3);const
 
 // ---------- 4) 밤 불빛 (19시~5시): 창문 · 가로등 · 횃불 ----------
 {const _d=draw;draw=function(){_d.apply(this,arguments);try{if(!S||(S.scene||'out')!=='out'||BT||!isNight())return;const cx=Math.max(0,Math.min(MW*T-VW,Math.round(S.px+8-VW/2))),cy=Math.max(0,Math.min(MH*T-VH,Math.round(S.py+8-VH/2))),t=nowS()/1000,g=ctx;g.save();g.translate(-cx,-cy);g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=true;
- const li=(x,y,r,c,a)=>{if(x+r<cx||x-r>cx+VW||y+r<cy||y-r>cy+VH)return;g.globalAlpha=a;g.drawImage(lit30(c),x-r,y-r,r*2,r*2)};
+ const li=(x,y,r,c,a)=>{if(x+r<cx||x-r>cx+VW||y+r<cy||y-r>cy+VH)return;g.globalAlpha=a*.55;g.drawImage(lit30(c),x-r,y-r,r*2,r*2)};
  BLD.forEach(b=>{const W=b.w*T,y=b.y*T+(b.shop?33:30);(b.li32||(b.shop?[14,W-14]:[12,35])).forEach(w=>{li(b.x*T+w,y,20,'#ffc860',.95);li(b.x*T+w,y+16,24,'#ffb040',.45)})});
  PC31.forEach(o=>{const X=o.x*T+8,Y=o.y*T;if(o.k==='lamp'){li(X-4,Y-4,46,'#ffc050',1);li(X-4,Y+12,34,'#ffa838',.6)}else if(o.k==='cap')li(X,Y,24,'#ff8ab0',.7);else if(o.k==='hof'&&o.i===1)li(X,Y-6,44,'#ffd860',.8);else if(o.k==='ftn3'&&o.m)li(X,Y-10,44,'#7ad0ff',.6)});
  for(const k in PZF)if(PZF[k]==='lamp'){const[x,y]=k.split(',').map(Number);li(x*T+4,y*T-4,44,'#ffc050',.9)}[101.6,104.9].forEach(x=>li(x*T+8,5*T-4,44+2*Math.sin(t*8+x),'#ff9238',1));li(98*T,47.5*T,56,'#8ae0e0',.45);
@@ -11070,8 +11070,17 @@ CR31[0][1]-=2;CR31.push(['bp',2,'📜','8단계 설계도 조각 1개','#5ac8b0'
 {const _p=pull31;pull31=function(){const r=_p();if(r.r&&r.r[0]==='bp'){const b=bst();b.bp8=(b.bp8||0)+1;r.t=`8단계 설계도 조각 (${b.bp8}/${BP32})`}return r}}
 {const _c=cap31;cap31=function(res){_c(res);const b=bst(),n=b.bp8||0,o=mb.querySelector('.v31o');if(!o)return;const d=document.createElement('div');d.className='v32b';d.innerHTML=`<b>📜 8단계 설계도 조각 ${n}/${BP32}</b><small>${BP32}개를 모으면 8단계 장비 1개를 만들어요</small>${n>=BP32?'<button class="gb big ui-p" id="mk32">8단계 장비 만들기</button>':''}`;o.before(d);const k=$('mk32');if(k)k.onclick=()=>{if((b.bp8||0)<BP32)return;b.bp8-=BP32;const it=x8New28(null,70);qAddSafe32(it);save(true);[784,988,1318,1568].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*110));cap31();toast(`📜 ${qName(it)} 완성! 전투 가방에 넣었어요`)}}}
 function qAddSafe32(it){const b=bst();b.items=b.items||[];b.items.push(it);try{qReg(it)}catch(e){}b.own[it.u]=0}
-{const s=document.createElement('style');s.textContent=`.v32b{display:flex;flex-direction:column;gap:4px;background:#eafaf5;border:2px solid #8adcc8;border-radius:14px;padding:8px 12px;margin:8px 0}.v32b small{color:#5a6a64}#vr32{display:block;text-align:center;font-size:12px;color:#8a7a6a;padding:4px}`;document.head.appendChild(s);const f=()=>{const t=$('topb');if(t&&!$('vr32')){const e=document.createElement('span');e.id='vr32';e.textContent='버전 1270';t.appendChild(e)}};f();setTimeout(f,2000)}
+{const s=document.createElement('style');s.textContent=`.v32b{display:flex;flex-direction:column;gap:4px;background:#eafaf5;border:2px solid #8adcc8;border-radius:14px;padding:8px 12px;margin:8px 0}.v32b small{color:#5a6a64}#vr32{display:block;text-align:center;font-size:12px;color:#8a7a6a;padding:4px}`;document.head.appendChild(s);const f=()=>{const t=$('topb');if(t&&!$('vr32')){const e=document.createElement('span');e.id='vr32';e.textContent='버전 1271';t.appendChild(e)}};f();setTimeout(f,2000)}
 function xtree32(){return TS32.xt||(TS32.xt=mkC(40,52,r=>{for(let y=0;y<48;y++){const k=Math.min(4,Math.floor(y/9.6)),q=(y-k*9.6)/9.6,w=Math.min(19,2.5+k*2.7+q*7.2);for(let x=0;x<40;x++){const dx=x+.5-20;if(Math.abs(dx)>w)continue;const e=Math.abs(dx)>w-1||(q>.88&&Math.abs(dx)>w-6);const s=.5-dx/w*.3-(q-.4)*.6+((hash(x>>1,(y>>1)+3)%100)/100-.5)*.34;r(e?'#1c4a34':q<.24&&k>0&&Math.abs(dx)<w*.92&&hash(x>>1,k)%4?'#1f5a3c':s>.78?'#f4fbff':s>.5?'#5cb070':s>.24?'#3c8c54':'#2a6c44',x,y,1,1)}}}))}
 buildBG(1);
+
+// ---------- 9) 1271 점검에서 고친 것 ----------
+// 새 물건이나 무대 위에 선 이웃은 가까운 빈칸으로 옮겨요 (예전엔 그 자리에 갇혔어요)
+function free32(x,y,z){for(let r=1;r<9;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const a=x+i,b=y+j;if(a<1||b<1||a>=MW-1||b>=MH-1||(z&&(a<z[0]||a>z[2]||b<z[1]||b>z[3])))continue;if(!isWat(tileAt(a,b))&&OBJ[b*MW+a]<0&&!mine31(a,b)&&at(S.decor,a,b)<0)return[a,b]}return null}
+function npcFix32(){if(!S)return;NPCS.forEach(n=>{if(n.fx||n===WAND)return;const x=Math.floor((n.x+8)/T),y=Math.floor((n.y+12)/T);if(OBJ[y*MW+x]<0&&!isWat(tileAt(x,y)))return;const q=free32(x,y,n.z);if(q){n.x=q[0]*T;n.y=q[1]*T;n.dx=n.dy=0}})}
+npcFix32();setInterval(()=>{try{npcFix32()}catch(e){}},1500);
+// 새 물건 자리에 이미 떨어져 있던 것: 잡초·땅파기 자국은 치우고, 주울 물건은 옆 칸으로
+setInterval(()=>{try{if(!ME||!NET||!ISL||BT)return;for(const p of['weeds','digs']){const o=ISL[p]||{};for(const k in o){const[x,y]=k.split(',').map(Number);if(PC31.has(k)||(p==='digs'&&mine31(x,y))){once('cl32'+p+k,()=>NET.tx('island/'+p+'/'+k,c=>c?null:undefined));return}}}
+ const G=ISL.ground||{};for(const k in G){const g=G[k];if(!g||!PC31.has(g[0]+','+g[1]))continue;const q=free32(g[0],g[1]);if(q)once('cl32g'+k,()=>NET.tx('island/ground/'+k,c=>c&&c[0]===g[0]&&c[1]===g[1]?[q[0],q[1],c[2]]:undefined));return}}catch(e){}},3000);
 
 </script></body></html>
