@@ -9323,7 +9323,7 @@ function trBar(){let b=$('trb21');if(!BT||!BT.tr){b&&b.remove();return}if(!b){b=
 function trDraw(g,m,n){const hit=n<(m.flash||0),w=hit?Math.sin(n*60)*1.2:0,x=Math.round(m.x+w),y=Math.round(m.y),R=(a,b,c,d,k)=>{g.fillStyle=hit?mpShade(k,.22):k;g.fillRect(x+a,y+b,c,d)};
  g.fillStyle='rgba(0,0,0,.28)';g.fillRect(m.x-7,m.y+5,14,3);R(-1,-6,3,13,'#7a4a22');R(-10,-9,21,3,'#8a5a2a');R(-6,-10,13,10,m.tint21||'#c8743a');R(-6,-6,13,1,'#8a4a22');R(-10,-9,3,3,'#f0d080');R(8,-9,3,3,'#f0d080');R(-5,-20,11,10,'#f0d080');R(-3,-16,2,2,'#4a2a14');R(2,-16,2,2,'#4a2a14');R(-2,-13,5,1,'#4a2a14');R(-7,-21,15,2,'#8a5a2a');R(-4,-25,9,4,'#a8703a')}
 function trText(g,m){const T=(t,y,z,c)=>{g.font=`bold ${z}px sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=2.4;g.strokeStyle='#1a1426';g.strokeText(t,m.x0,y);g.fillStyle=c;g.fillText(t,m.x0,y)};
- T('초당 피해 '+fmt(BT.trD||0),m.y0-39,10,'#ffe070');T(BT.trF?`최근 5초 · 합계 ${fmt(BT.trS||0)}`:'때리면 바로 재요',m.y0-30,6.5,'#ffffff')}
+ trPan28()}
 {const _l=lbBuild;lbBuild=function(){_l.apply(this,arguments);const s=document.querySelector('#mb.lbx .lbshop');if(s&&!document.querySelector('#mb [data-tr21]')){const b=document.createElement('button');b.className='lbshop';b.dataset.tr21=1;b.textContent='🎯 훈련장';b.style.marginLeft='auto';b.style.marginRight='6px';b.onclick=()=>trStart21();s.parentNode.insertBefore(b,s)}}}
 
 // ---------- 4) 상태이상: 몸 색 + 그림 ----------
@@ -10393,5 +10393,14 @@ function tnShow28(it,k){let w=document.getElementById('rf16');w&&w.remove();w=do
 .sp28{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.sp28 span{border:2px solid #d8c0e8;border-radius:12px;padding:8px 2px;font-size:22px;text-align:center}.sp28 small{display:block;font-size:10.5px;font-weight:700;line-height:1.25;word-break:keep-all}.sp28 .on{background:#3a1a4a;color:#fff;border-color:#c84aff;transform:scale(1.06)}
 #it27 button u{left:5px!important;top:3px!important;background:none!important;border:0!important;padding:0!important;font-size:9px!important;color:#e8d8c8}body.mob #it27 button u{display:block!important}
 @media (max-width:600px){.t4{grid-template-columns:1fr 1fr}}@media (pointer:coarse) and (max-height:560px){#bf22.bs{top:112px!important}}@media (prefers-reduced-motion:reduce){.b28.glow{animation:none}}`;document.head.appendChild(st)})();
+
+// ---------- 13) 훈련장: 초당 피해를 오른쪽 위 칸에 따로 (버튼·피해 숫자와 안 겹치게) ----------
+function trPan28(){let e=$('trp28');if(!BT||!BT.tr){e&&e.remove();return}if(!e){e=document.createElement('div');e.id='trp28';e.innerHTML='<small>초당 피해</small><b></b><em></em>';$('scr').appendChild(e)}const v=fmt(BT.trD||0),t=BT.trF?`최근 5초 평균<br>합계 ${fmt(BT.trS||0)}`:'허수아비를<br>때리면 재요';if(e.children[1].textContent!==v)e.children[1].textContent=v;if(e.dataset.t!==t){e.dataset.t=t;e.children[2].innerHTML=t}}
+{const _b=trBar;trBar=function(){_b.apply(this,arguments);trPan28()}}
+{const _e=btEnd;btEnd=function(){const r=_e.apply(this,arguments);trPan28();return r}}
+(function(){const s=document.createElement('style');s.textContent=`#trp28{position:absolute;right:10px;top:10px;z-index:7;min-width:104px;background:#1e1830e6;border:2px solid #ffd36a;border-radius:14px;padding:7px 12px 8px;text-align:right;color:#fff;pointer-events:none;line-height:1.2}#trp28 small{display:block;font-size:12px;font-weight:700;color:#ffe9b0}#trp28 b{display:block;font-size:26px;font-weight:900;color:#ffe070;font-variant-numeric:tabular-nums}#trp28 em{display:block;font-style:normal;font-size:11px;color:#d8d0e8;line-height:1.35}
+@media (min-width:601px) and (pointer:fine){#trb21{top:12px!important}}
+@media (max-width:600px),(pointer:coarse) and (max-height:560px){#trp28{right:6px;top:6px;min-width:88px;padding:4px 9px 5px;border-radius:12px}#trp28 b{font-size:20px}#trp28 small,#trp28 em{font-size:10.5px}}
+@media (max-width:600px){#trb21{top:92px!important}body.tr21 #bf22{top:132px!important}}`;document.head.appendChild(s)})();
 
 </script></body></html>
